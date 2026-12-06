@@ -17,6 +17,35 @@ Windows 用户可到 Releases 下载 `Afterimage-14.0.0-setup.exe`（未签名�
 - **让画面动起来：**给图层加关键帧，在时间轴安排片段，输出 GIF 或无声 WebM；静态图可导出 PNG、JPEG 或 WebP。还没有完整的视频剪辑、音轨混音或 MP4 导出。
 - **留住编辑过程：**可同时打开多个工程、从历史节点另开分支，也可使用浏览器本机自动保存恢复进度。重要作品建议另存工程。
 
+## 进阶用法
+
+### 调色与模板
+
+新效果默认只改选中的图层；要处理所有可见图层，明确选「整幅作品」。应用配方会替换当前作用范围的效果链，不影响其他图层。想统一全局色调又方便回头改，可在顶部放一个调整图层：曲线、色阶等作用在它下方的合成画面上，强度与蒙版仍可独立调整。
+
+版式模板会重排当前作品，适合从封面、短信、拼贴等构图开始；想保留原布局时，先另存工程再试。对现有布局只加一个相框或对话框，可用组合贴片。模板中的照片可换图而保留版式，文字也能逐项编辑。
+
+### 动效、物件与导出
+
+- 展开时间轴，拖动片段中间移动时间，拖两端调整入点和出点。至少两个关键帧可控制该图层的位置、旋转、缩放或不透明度；支持线性、平滑、定格，不支持自由贝塞尔曲线。已有关键帧时，画布拖动可用于平移路径；改某一帧请用该帧的数值栏。
+- 物件工坊可用照片替换封面，再拖动转向、滚轮缩放，或翻面和开合。先「保存物件设置到工程」再保存工程 JSON；要把物件做进平面图，可使用「放入编辑器为图片层」。
+- **静态成片**可用 PNG、JPEG 或 WebP，最长边 4096 像素。**短循环**可用 GIF（最长边 480 像素）或无音轨的 WebM（最长边 1200 像素）。WebM 优先使用 WebCodecs 逐帧编码；不支持时回落到需要保持页面在前台的实时录制。GIF 提供误差扩散、有序或关闭抖动三档。
+- 浏览器自动保存用于找回草稿，不是跨设备备份。命名历史节点后可回到该点继续编辑，同时保留已有分支。
+
+## 从页面到成片：代码在哪儿？
+
+网页版、Electron 和安卓壳共享 [`outputs/afterimage-studio/dist/`](outputs/afterimage-studio/dist/index.html) 的工作台。入口载入工程与素材，编辑器把变化写回图层与工程状态，渲染器按当前画质和时间求帧。导出能借用 Worker 的 OffscreenCanvas；该路径失效时回落到主线程。编辑预览仍以 Canvas 2D／CPU 为主，复杂全幅效果和大图可能较慢。
+
+| 模块 | 负责什么 |
+| --- | --- |
+| [`engine.js`](outputs/afterimage-studio/dist/engine.js) · [`templates.js`](outputs/afterimage-studio/dist/templates.js) | 效果和渲染、可编辑的模板与贴片。 |
+| [`project.js`](outputs/afterimage-studio/dist/project.js) · [`project-session.js`](outputs/afterimage-studio/dist/project-session.js) · [`storage.js`](outputs/afterimage-studio/dist/storage.js) | 工程校验、标签与历史分支、IndexedDB 草稿恢复。 |
+| [`render-worker.js`](outputs/afterimage-studio/dist/render-worker.js) · [`gif.js`](outputs/afterimage-studio/dist/gif.js) · [`webm.js`](outputs/afterimage-studio/dist/webm.js) | 逐帧导出、GIF 编码、WebM 容器封装。 |
+| [`object-studio.js`](outputs/afterimage-studio/dist/object-studio.js) | 物件工坊和介质展示。模型、字体和第三方组件见[来源清单](outputs/afterimage-studio/dist/THIRD-PARTY.md)。 |
+| [`desktop/main.cjs`](desktop/main.cjs) · [`capacitor.config.json`](capacitor.config.json) | Electron 启动与资源协议、安卓壳的网页资源配置。 |
+
+在源码目录运行 `npm run serve` 与上面的 Node 本地启动等效。Windows 上如需从源码构建桌面版，可运行 `npm install`、`npm run dist:win`；构建配置在 [`package.json`](package.json)。GitHub Pages 的部署由 [`pages.yml`](.github/workflows/pages.yml) 管理；网页没有 Service Worker，不把首次离线加载作为可用功能。打包的本机版本与网页首访不同。
+
 ## 项目沿革
 
 从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
@@ -26,6 +55,7 @@ Windows 用户可到 Releases 下载 `Afterimage-14.0.0-setup.exe`（未签名�
 ### 2026-12-07 · 面向新读者的文档整理
 
 - 重写项目介绍与首次使用说明，区分已发布功能和限制。核对启动脚本、V14 发布附件和验收记录；本次未修改应用代码、重跑应用测试或重新打包。
+- 对照旧版手册与现有源码补回非破坏式调色、模板和导出等操作细节，并补充共用工作台、工程持久化与逐帧导出的架构导航。历史验收和素材来源继续保留。
 
 <details>
 <summary>以往更新与素材来源</summary>
