@@ -2,9 +2,9 @@
 
 余像是一间在浏览器或本机运行的图像工坊，适合给照片调色、做复古海报和专辑封面，或把静态画面做成短循环。可以先套一套风格配方，再逐层调整、换文字、移元素；不用上传原图，也不会把原图直接改掉。
 
-[下载 V15.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v15.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V15-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
+[下载 V16.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v16.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V16-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
-[V16 动态暗房与操作指南](outputs/V16.md) · [六套动态实拍样片](outputs/V16-motion.gif) · [八套版式](outputs/V16-looks.jpg)
+[V16 动态暗房与操作指南](outputs/V16.md) · [六套动态样片](outputs/V16-motion.gif) · [八套版式](outputs/V16-looks.jpg)
 
 [V15 工作台与验证](outputs/V15.md) · [桌面截图](outputs/V15-workbench.png) · [手机截图](outputs/V15-mobile.png)
 
@@ -12,7 +12,7 @@
 
 **不用安装，也不用准备照片。** [打开网页版](https://3tea-1heart.github.io/afterimage/)，直接使用内置的「旷野来信 · 示例」。选「潮汐暗房」，点「原图对比」并拖动画面上的分界线看变化；再点「导出作品」，选 PNG 和 800 px，可下载一张 800 × 400 的示例图。
 
-Windows 用户可到 Releases 下载 `Afterimage-15.0.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
+Windows 用户可到 Releases 下载 `Afterimage-16.0.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
 
 **导入照片 → 选中图层 → 套用配方 → 调整文字和效果 → 导出。** 想以后接着改，请另存工程 JSON；文件会包含原图和历史分支，只想分享成片就分享导出的图片或视频。
 
@@ -64,7 +64,8 @@ Windows 用户可到 Releases 下载 `Afterimage-15.0.0-setup.exe`（未签名�
 - 12 月 13 日核对 V15 基线并启动重构。新增五种循环效果和六套配方，重排八套可编辑模板。动态面板增加试片、悬停预览与减少动态效果适配。见[操作、动图、样张与参考来源](outputs/V16.md)。
 - 新增标尺、区间循环与导出、裁到区间、复制到播放头。修正分割边界、调整层时间相位、GIF 帧延时累积、手机画布和标尺对齐。笔刷蒙版支持隐藏、恢复、反相、停用、撤销、保存重开与自动化写入。[接口文档](outputs/afterimage-studio/API.md)已更新。
 - WebGL 2 串联 11 种效果，支持自动回退和手动切换。修复材质在导出线程依赖 DOM 的问题。新增[性能复测脚本](tools/benchmark-v16.cjs)与[测试结果](outputs/V16-gpu.json)。单机 800 × 500 四效果链测得 109 / 4.5 ms，个别折射像素存在取样差异。
-- 版本号、锁文件、Android 版本及共享资源同步至 16.0.0。npm test 14 项、V10/13/14 回归、Chrome 多尺寸交互、工程重开与 PNG / GIF / WebM 实际导出通过。已同步本地安卓资源，等待 GitHub 发布核验。未做 Android 真机与 Windows 安装升级验证，尚无压感、音轨混合、MP4。
+- 版本号、锁文件、Android 版本及共享资源同步至 16.0.0。npm test 14 项、V10/13/14 回归、Chrome 多尺寸交互、工程重开与 PNG / GIF / WebM 实际导出通过。[Pages](https://github.com/3tea-1heart/afterimage/actions/runs/49162252017) 与 [Release](https://github.com/3tea-1heart/afterimage/actions/runs/49162254883) 均已发布，标签 v16.0.0 对应 cdcb0da。公网 Chrome 复测区间、蒙版、重开和三种导出通过。
+- [发布核验记录](outputs/V16-verification.json)包含三份附件的 SHA-256。安卓 APK 与网页版 ZIP 逐字节核对 94 个资源。Windows 安装包解出的 ASAR 资源与本地一致，41 个文本文件仅换行符不同。已[启动桌面程序](outputs/V16-windows.png)并确认「极光地形」播放时画面变化。未做 Android 真机与 Windows 安装升级验证，尚无压感、音轨混合、MP4。
 
 ### 2026-12-13 · V15.0.0 · 暗房工作台
 

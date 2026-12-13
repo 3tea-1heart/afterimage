@@ -8,7 +8,9 @@
 - [x] 五种效果和六套配方、悬停预览和界面动效，时间标尺、区间裁切、复制与导出。[动图](outputs/V16-motion.gif) 36 帧。区间样例 GIF 15 帧合计 1000 ms，WebM 30 帧。
 - [x] 基础笔刷蒙版，Chrome 实测隐藏、恢复、反相、停用、撤销、保存重开、透明 PNG 及区间导出。
 - [x] 八套现有模板重排、[逐张看样](outputs/V16-looks.jpg)及动态版工程校验。修复首轮大字裁切，静态与动态均保留可编辑图层。
-- [ ] 总结、GitHub、Pages、Release 和双端产物核验。
+- [x] [总结](outputs/V16.md)与[验收记录](outputs/V16-verification.json)已提交，Pages 49162252017 与 Release 49162254883 发布成功。公开站通过蒙版、区间、重开和三种导出测试。核对三份附件 SHA-256、94 个资源并启动解包的 Windows 应用。
+- [ ] Android 真机安装、手势与分享，Windows 安装升级，跨设备 GPU 兼容性和更多大图压力测试。
+- [ ] 跟进 GitHub Actions 运行时及 setup-java v4 弃用警告，升级后重新验证打包。
 
 ## V15 · 2026-12-13
 

@@ -1,0 +1,112 @@
+{
+  "tag": "v16.0.0",
+  "commit": "cdcb0da0477416777632d213d0404c743813e808",
+  "date": "2026-12-14",
+  "pagesRun": 49162252017,
+  "releaseRun": 49162254883,
+  "release": {
+    "assets": [
+      {
+        "digest": "sha256:d037bbbf8b6be2faf55f1cff9044c647405e1655d7bdaf0be6959a0204fff76c",
+        "name": "Afterimage-16.0.0-setup.exe",
+        "size": 133500337
+      },
+      {
+        "digest": "sha256:ab4ff7ce327a8b417ce0dc528ff1442d7fc0957b26f1b871449fb36583215a01",
+        "name": "Afterimage-v16.0.0-debug.apk",
+        "size": 16737958
+      },
+      {
+        "digest": "sha256:3ec6e82ec4c32e086e2066f0d6ceec4ef2a78aa849dd3bfef38f537299637895",
+        "name": "Afterimage-V16.zip",
+        "size": 18437815
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "余像 AFTERIMAGE V16.0.0 · 动态暗房",
+    "url": "https://github.com/3tea-1heart/afterimage/releases/tag/v16.0.0"
+  },
+  "sha256Verified": true,
+  "tests": {
+    "npm": 14,
+    "v10": 10,
+    "v13": "sessions and commands passed",
+    "v14": 11,
+    "jsSyntax": 50
+  },
+  "gpu": "V16-gpu.json",
+  "browser": {
+    "site": "http://127.0.0.1:4196/",
+    "results": [
+      "V16 / 100 recipes",
+      "comparison drag",
+      "undo + redo",
+      "PNG 800 x 400 / 794759",
+      "search, add caustics",
+      "focus",
+      "right library keyboard resize",
+      "CLI addText + splitprint",
+      "failed batch rollback",
+      "CLI PNG + transparent preview clears",
+      "workspace restore",
+      "6 viewport sizes",
+      "mobile dock, timeline, more menu + theme"
+    ],
+    "errors": []
+  },
+  "pages": {
+    "site": "https://3tea-1heart.github.io/afterimage/",
+    "results": [
+      "V16 / 100 recipes",
+      "comparison drag",
+      "undo + redo",
+      "PNG 800 x 400 / 794759"
+    ],
+    "errors": []
+  },
+  "pagesMotion": {
+    "log": [
+      "settings, animated hover and apply",
+      "I/O, trim, copy, undo",
+      "mask alpha, bypass, invert, restore, undo",
+      "manual save + reopen",
+      "download png",
+      "download gif",
+      "download video",
+      "mobile motion + mask UI, animated album"
+    ],
+    "errors": []
+  },
+  "oneSecondExport": {
+    "start": 1,
+    "end": 2,
+    "png": "800x400 center alpha 0, corner sample 255",
+    "gif": "480x240, 15 frames, 1000ms",
+    "webm": "800x400, 30 fps, decoded 30 frames, frame 0 and 15 differ"
+  },
+  "android": {
+    "apkDistFilesIdenticalToWebZip": 94,
+    "signature": "debug",
+    "deviceTested": false
+  },
+  "windows": {
+    "asar": {
+      "n": 94,
+      "crlf": 41,
+      "version": "16.0.0"
+    },
+    "runtime": {
+      "url": "afterimage://app/index.html",
+      "title": "余像 AFTERIMAGE — 图像工坊",
+      "version": "16.0",
+      "cards": 100,
+      "recipe": "极光地形",
+      "effects": "2",
+      "preview": 700,
+      "errors": [],
+      "motion": true
+    },
+    "verification": "Extracted application started using temporary profile. 41 text files differ in line endings only. Installer not run."
+  }
+}
