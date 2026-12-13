@@ -1,4 +1,4 @@
-# AFTERIMAGE 程序与 AI 接口 v14
+# AFTERIMAGE 程序与 AI 接口 v15
 
 启动本机服务，并在浏览器的“设置”勾选“启用程序 / AI 自动化接口”后保存。编辑器必须保持打开。HTTP 服务仅监听 127.0.0.1；GitHub Pages / EXE 内部页面不运行这个 Node 服务，只保留页面内 API。
 
@@ -13,7 +13,7 @@ node tools/afterimage.mjs project "作品.json"
 node tools/afterimage.mjs png "成片.png"
 ```
 
-CLI 从你明确指定的路径读取图片或命令文件。图片支持 PNG/JPEG/WebP，CLI 上限 14MB；导出 PNG 长边最多 2400px。会覆盖命令中明确指定的输出文件。CLI 从本机 work/local-api-session.json 读取短期令牌，不要提交或分享该文件。服务器重启后令牌更新；运行旧服务时需先重启服务再使用 v13 接口。
+CLI 从你明确指定的路径读取图片或命令文件。图片支持 PNG/JPEG/WebP，CLI 上限 14MB；导出 PNG 长边最多 2400px。会覆盖命令中明确指定的输出文件。CLI 从本机 work/local-api-session.json 读取短期令牌，不要提交或分享该文件。服务器重启后令牌更新；运行旧服务时需先重启服务再使用 v15 接口。
 
 ## 批量修图命令
 
@@ -55,7 +55,9 @@ const png = await window.afterimage.exportPNG(); // Blob
 
 - `POST /api/jobs`：Bearer 令牌，body 为 `{op:"commands",commands:[...]}`、`{op:"project"}` 或 `{op:"png"}`；返回任务 id。
 - `GET /api/jobs/:id`：相同 Bearer 令牌，返回 queued/running/done/failed 与 result/error。PNG result.data 为 Data URL。
-- 队列最多100项，任务5分钟过期，单次请求上限80MiB。CLI 等待最多60秒。关闭 API 后停止领新任务，队列中的任务可在重新启用后执行；不想继续执行时重启服务清空队列。
+- 待领取和执行中合计最多 100 项。创建后 60 秒无人领取即过期。领取后执行窗口为 5 分钟，完成或失败后最多保留最近 100 个结果，最长 5 分钟。CLI 最多等待 60 秒，已经领取的任务仍可能完成，重试前请核实工程。关闭 API 停止新领取，重启本机服务会清空队列。
+- 请求体上限 80 MiB，超过返回 HTTP 413。状态查询省略命令原文，重复提交结果返回 409，过期返回 404。执行出错会返回 failed 和 error。
+- 新增可用于 addEffect 的 splitprint（分区染色）、contours（等高线印相）、infrared（红外假色）及 caustics（水光映射）。参数范围见 [darkroom.js](dist/darkroom.js)。
 - `/api/session` 仅供同源浏览器连接；外部程序通过本机 session 文件获取令牌。校验 Host / Origin，不开放 CORS。服务器没有任意本机路径读取接口，不执行传入脚本。
 - 同一服务请仅打开一个启用 API 的编辑器窗口，避免任务被不同工程消费。
 
