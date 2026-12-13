@@ -1,5 +1,6 @@
 // 导出渲染线程：接收工程文档与位图资源，在 OffscreenCanvas 上逐帧渲染，
 // 每帧以 ImageBitmap 回传主线程（零拷贝转移），主线程只负责显示与编码。
+import {setBackend} from './gpu.js';
 import {render} from './engine.js';
 
 const assets=new Map();
@@ -17,6 +18,7 @@ self.onmessage=async e=>{
   }
   if(data.type!=='render')return;
   try{
+    setBackend(data.backend);
     const out=render(data.doc,assets,data.maxSide||1000,data.time||0,!!data.bypass);
     const width=out.width,height=out.height;
     const bitmap=await toBitmap(out);

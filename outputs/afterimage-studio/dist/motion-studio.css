@@ -1,0 +1,67 @@
+@layer workbench {
+  #libraryContent .template-grid {display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr))!important;gap:16px!important}
+  .template-mode,#brushActions,.range-tools {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .template-mode {padding:10px;background:var(--tint);border-radius:6px;font-weight:600}
+  #libraryContent .template-card {display:flex!important;flex-direction:column;align-items:stretch!important;gap:5px;padding:6px!important;border:1px solid var(--edge)!important;border-radius:8px!important}
+  #libraryContent .template-card canvas {width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:3px!important}
+  #libraryContent .template-card strong {margin:3px 0 0!important;color:var(--ui-text)!important}
+  #libraryContent .template-card small {margin:0 0 4px!important}
+  #motionWorkspace {padding:14px!important;overflow:auto!important}
+  #motionWorkspace h2 {display:flex;align-items:center;gap:12px;margin:0!important}
+  #motionWorkspace h2:after {content:"";height:12px;flex:1;background:repeating-linear-gradient(105deg,var(--ui-focus) 0 3px,transparent 3px 7px);mask-image:linear-gradient(90deg,#000,transparent)}
+  .motion-proofs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 13px}
+  #motionWorkspace .motion-proofs button {display:block!important;position:relative;padding:0 0 7px!important;width:100%!important;overflow:hidden!important;text-align:center!important;border:0!important;margin:0!important;border-radius:7px!important;color:var(--ui-text)!important}
+  #motionWorkspace .motion-proofs button:last-child {grid-column:1/-1}
+  .motion-proofs canvas {display:block;width:100%;margin-bottom:6px;object-fit:cover;max-height:88px}
+  #motionWorkspace .motion-proofs button:is(:hover,:focus-visible) {background-color:var(--tint)!important;outline:1px solid var(--ui-focus)}
+  #motionWorkspace>button[data-motion-fx] {width:auto!important;margin:2px!important;border-radius:5px!important;padding:6px!important}
+  #brushActions {display:none!important}
+  body[data-editor-tool=brushMask] #brushActions {display:flex!important}
+  body[data-editor-tool=brushMask] :is(#selectionOverlay,#paintToolbar>button,#brushColor,#selectionStatus,#paintToolbar label:has(#brushBlock)) {display:none!important}
+  #brushActions select,#brushActions button {min-height:30px!important;color:var(--ui-text)!important;background:var(--soft)!important;border:1px solid var(--edge)!important;padding:4px 7px!important}
+  #brushActions small {color:var(--ui-focus)}
+  #timelinePanel:not([hidden]) {display:flex!important;flex-direction:column!important;gap:7px;padding:9px 13px!important;max-height:min(34vh,308px)!important;overflow:auto!important}
+  #timelinePanel>* {flex-shrink:0!important;margin:0!important}
+  #timelineTracks {order:-1;max-height:104px!important;overflow:auto!important}
+  #sequenceTools {order:-2}
+  #timelinePanel {--track-width:clamp(78px,18%,130px)}
+  #timelinePanel :is(.timeline-row,.ruler-line) {display:grid!important;grid-template-columns:var(--track-width) minmax(0,1fr)!important;gap:8px!important}
+  #clockReadout {font:600 13px/31px monospace;color:var(--ui-focus);text-align:center}
+  #timelinePanel .clip {background:var(--soft)!important;border-color:var(--ui-subtle)!important}
+  #timelinePanel .selected .clip {background:var(--tint)!important;border-color:var(--ui-focus)!important}
+  #timelinePanel .clip span {color:var(--ui-text)!important}
+  #timelinePanel .clip button {background:var(--ui-focus)!important}
+  #timelinePanel .track-playhead {background:#ff7956!important}
+  #timeRuler {position:relative;touch-action:none;cursor:ew-resize;height:31px;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(90deg,var(--edge) 0 1px,transparent 1px 2%) bottom/100% 9px no-repeat}
+  #ticks {display:flex;position:relative;justify-content:space-between;font:10px/20px monospace}
+  #rangeFill {position:absolute;inset-block:0;left:var(--start);width:var(--length);background:var(--tint);border-inline:2px solid var(--ui-focus)}
+  #timeRuler i {position:absolute;left:var(--cursor,0%);top:0;height:100%;width:2px;background:#ff7956}
+  #timeRuler i:after {content:'';position:absolute;left:-4px;border:5px solid transparent;border-top:8px solid #ff7956}
+  #rangeLabel {font:11px/1.3 monospace;color:var(--ui-focus);margin-left:auto}
+  #timelinePanel .timeline-head strong {display:none!important}
+  #timelinePanel :is(.timeline-head>div,.timeline-settings,.range-tools) {display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+  #timelinePanel .range-tools {padding-top:6px}
+  #timelinePanel :is(.timeline-head,.range-tools) button {margin:0!important;padding:5px 8px!important;border:0!important;border-radius:4px!important;color:var(--ui-text)!important}
+  #timelinePanel :is(#markIn,#markOut,#trimWork:enabled) {background:var(--tint)!important;color:var(--ui-focus)!important}
+  #timelinePanel button:disabled {opacity:.48!important}
+  #timelinePanel button:hover:enabled {outline:1px solid var(--ui-focus)}
+  #rangeExportRow[hidden] {display:none!important}
+  @media(max-width:860px){
+    #timelinePanel:not([hidden]) {max-height:40%!important;padding:7px!important}
+    #timelinePanel :is(.timeline-head,.range-tools) button {min-height:31px}
+    #paintToolbar label {min-height:28px}
+    #paintToolbar {padding:5px!important;gap:5px!important}
+    #brushActions {gap:3px}
+  }
+  @media(max-width:860px) and (min-height:560px) {
+    body:not(.focus-mode):not([data-view=canvas]) main:has(#timelinePanel:not([hidden])) {grid-template-rows:clamp(230px,var(--sheet-size,61%),max(230px,100% - 155px)) minmax(0,1fr)!important}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes revealProof {from {opacity:.2;transform:translateY(5px)}to {opacity:1;transform:none}}
+    @keyframes scanMarks {to {background-position:29px 0}}
+    #motionWorkspace:not([hidden]) h2:after {animation:scanMarks 2s linear infinite}
+    #timelinePanel:not([hidden]),.motion-proofs,.template-grid {animation:revealProof .23s ease-out}
+    #libraryContent .template-card {transition:transform .25s ease!important}
+    #libraryContent .template-card:hover {transform:translateY(-3px)}
+  }
+}

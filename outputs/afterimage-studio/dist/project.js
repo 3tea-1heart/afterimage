@@ -1,3 +1,4 @@
+import {validBrushMask} from './brush-mask.js';
 import {validQuad} from './perspective.js';
 import {normalizeObjectConfig} from './object-config.js';
 import {EFFECTS} from './engine.js';
@@ -9,6 +10,7 @@ export function validateProject(v){
  if(typeof v.title!=='string'||v.title.length>300||typeof v.recipe!=='string'||v.recipe.length>100)fail('工程名称无效');
  if(!Array.isArray(v.layers)||v.layers.length>60||!Array.isArray(v.effects)||v.effects.length>40)fail('工程图层或效果超出限制');
  if(!color.test(v.background)||!num(v.duration,1,30)||typeof v.transparent!=='boolean')fail('工程设置无效');
+ if(v.workArea!==undefined){const a=v.workArea;if(!a||!num(a.start,0,v.duration)||!num(a.end,0,v.duration)||a.end-a.start<.049)fail('工作区间无效')}
  const ids=new Set();
  for(const l of v.layers){
   if(!l||!['image','text','sticker','shape','adjustment'].includes(l.type)||!id.test(l.id)||ids.has(l.id))fail('图层类型或标识无效');ids.add(l.id);
@@ -26,6 +28,7 @@ export function validateProject(v){
   if(l.crop!==undefined&&(!l.crop||!num(l.crop.x,0,100)||!num(l.crop.y,0,100)||!num(l.crop.zoom,1,5)))fail('框内裁切参数无效');
   if(l.fit!==undefined&&!['cover','stretch'].includes(l.fit))fail('图片适配方式无效');
   if(l.player!==undefined){const m=l.player;if(l.type!=='image'||!m||typeof m.title!=='string'||m.title.length>300||typeof m.artist!=='string'||m.artist.length>300||!['cloud','charcoal','rose'].includes(m.theme)||!color.test(m.accent)||!num(m.progress,0,1)||!num(m.duration,0,86400)||!num(m.volume,0,1)||typeof m.loop!=='boolean'||m.audio!==undefined&&(typeof m.audio!=='string'||m.audio.length>22000000||!/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(m.audio)))fail('音乐播放组件参数无效');}
+  if(l.brushMask!==undefined&&!validBrushMask(l.brushMask))fail('笔刷蒙版无效');
   if(l.quad!==undefined&&!validQuad(l.quad))fail('透视四角无效或交叉');
   const selection=a=>a&&['rect','ellipse'].includes(a.type)&&['x0','y0','x1','y1'].every(k=>num(a[k],0,1))&&typeof a.invert==='boolean';
   if(l.selection!==undefined&&!selection(l.selection))fail('选区无效');

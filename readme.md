@@ -4,6 +4,8 @@
 
 [下载 V15.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v15.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V15-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
+[V16 动态暗房与操作指南](outputs/V16.md) · [六套动态实拍样片](outputs/V16-motion.gif) · [八套版式](outputs/V16-looks.jpg)
+
 [V15 工作台与验证](outputs/V15.md) · [桌面截图](outputs/V15-workbench.png) · [手机截图](outputs/V15-mobile.png)
 
 ## 试做一张图
@@ -16,7 +18,7 @@ Windows 用户可到 Releases 下载 `Afterimage-15.0.0-setup.exe`（未签名�
 
 ## 可以用它做什么？
 
-- **80 种效果、94 套配方。** 新增分区染色、等高线印相、红外假色与循环水光。手机可在底栏切换画布、素材、调整、图层与动态，更多菜单中可以保存工程。
+- **85 种效果、100 套配方。** 新增热浪漂移、棱镜长虹、同心涟漪、流光等色线和转网双色印。八套版式可勾选动态版。手机可在底栏切换画布、素材、调整、图层与动态，更多菜单中可以保存工程。
 - **修图和排版：**编辑图层、混合模式、曲线、色彩、蒙版和文字，用画笔、修复工具或四角透视处理局部。
 - **做出另一种媒介的质感：**从胶片、像素、CRT 等配方起步，或把照片放进相框、CD、屏幕等物件模板。
 - **让画面动起来：**给图层加关键帧，在时间轴安排片段，输出 GIF 或无声 WebM；静态图可导出 PNG、JPEG 或 WebP。还没有完整的视频剪辑、音轨混音或 MP4 导出。
@@ -39,7 +41,7 @@ Windows 用户可到 Releases 下载 `Afterimage-15.0.0-setup.exe`（未签名�
 
 ## 从页面到成片：代码在哪儿？
 
-网页版、Electron 和安卓壳共享 [`outputs/afterimage-studio/dist/`](outputs/afterimage-studio/dist/index.html) 的工作台。入口载入工程与素材，编辑器把变化写回图层与工程状态，渲染器按当前画质和时间求帧。导出能借用 Worker 的 OffscreenCanvas；该路径失效时回落到主线程。编辑预览仍以 Canvas 2D／CPU 为主，复杂全幅效果和大图可能较慢。
+网页版、Electron 和安卓壳共享 [`outputs/afterimage-studio/dist/`](outputs/afterimage-studio/dist/index.html) 的工作台。入口载入工程与素材，编辑器把变化写回图层与工程状态，渲染器按当前画质和时间求帧。导出能借用 Worker 的 OffscreenCanvas；该路径失效时回落到主线程。11 种效果支持 WebGL 2，设置可切换 CPU。笔刷蒙版按图层坐标存储，按 K 开始画。时间轴上用 I / O 设置工作区间，导出 GIF 或 WebM 可只取该段。
 
 | 模块 | 负责什么 |
 | --- | --- |
@@ -56,6 +58,13 @@ Windows 用户可到 Releases 下载 `Afterimage-15.0.0-setup.exe`（未签名�
 从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。V15 重排桌面和手机工作区，引入实时直方图、分区染色和水光等效果。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
 
 ## 版本与更新历史
+
+### 2026-12-14 · V16.0.0 · 动态暗房
+
+- 12 月 13 日核对 V15 基线并启动重构。新增五种循环效果和六套配方，重排八套可编辑模板。动态面板增加试片、悬停预览与减少动态效果适配。见[操作、动图、样张与参考来源](outputs/V16.md)。
+- 新增标尺、区间循环与导出、裁到区间、复制到播放头。修正分割边界、调整层时间相位、GIF 帧延时累积、手机画布和标尺对齐。笔刷蒙版支持隐藏、恢复、反相、停用、撤销、保存重开与自动化写入。[接口文档](outputs/afterimage-studio/API.md)已更新。
+- WebGL 2 串联 11 种效果，支持自动回退和手动切换。修复材质在导出线程依赖 DOM 的问题。新增[性能复测脚本](tools/benchmark-v16.cjs)与[测试结果](outputs/V16-gpu.json)。单机 800 × 500 四效果链测得 109 / 4.5 ms，个别折射像素存在取样差异。
+- 版本号、锁文件、Android 版本及共享资源同步至 16.0.0。npm test 14 项、V10/13/14 回归、Chrome 多尺寸交互、工程重开与 PNG / GIF / WebM 实际导出通过。已同步本地安卓资源，等待 GitHub 发布核验。未做 Android 真机与 Windows 安装升级验证，尚无压感、音轨混合、MP4。
 
 ### 2026-12-13 · V15.0.0 · 暗房工作台
 

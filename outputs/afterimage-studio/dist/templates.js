@@ -1,20 +1,157 @@
 import {buildChain,PRESETS,makeEffect} from './engine.js';
-export const TEMPLATES=[['eva','终幕 / 大字宣言','黑底宋体 · 非对称排版'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','冷淡柔焦 · 宽白边'],['album','独立专辑 / SIDE A','方形封面 · 编号与曲目'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
+export const TEMPLATES=[['eva','终幕 / 大字宣言','朱红日轮 · 黑底宋体'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','蓝调画册 · 双色题签'],['album','独立专辑 / SIDE A','黄黑双色 · 独立唱片'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
 export const PATCHES=[['rarecard','珍藏卡框'],['quest','任务提示条'],['savepoint','动态存档信标'],['embers','漂浮火星贴纸'],['pixelbot','像素机器人'],['starbadge','闪烁稀有徽章'],['dialog','RPG 对话框'],['window','经典系统窗口'],['selection','蓝色选区贴纸'],['frame','拍立得相框'],['filmframe','电影画框']];
-export function composeTemplate(key,source,make){
+export function composeTemplate(key,source,make,animated=false){
  const layers=[],effects=[];let W=1200,H=1200,bg='#eee9de';
  const shape=(name,x,y,w,h,color,extra={})=>{const l=make('shape',{name,x,y,w,h,color,shape:'rect',...extra});layers.push(l);return l};
  const text=(content,x,y,w,size,color='#252525',extra={})=>{const l=make('text',{name:content.slice(0,24),content,x,y,w,h:size*2,fontSize:size,font:'sans-serif',weight:700,color,stroke:0,strokeColor:'#000000',layout:'normal',animate:false,wrap:true,lineHeight:1.15,...extra});layers.push(l);return l};
- const photo=(x,y,w,h,look,extra={})=>{if(!source)return;const l=make('image',{...source,id:crypto.randomUUID(),name:'照片 · 可替换',x,y,w,h,fit:'cover',rotation:0,opacity:100,hidden:false,locked:false,timing:undefined,motion:undefined,mask:undefined,...extra});layers.push(l);const p=PRESETS.find(p=>p.name===look);if(p)effects.push(...buildChain(p).map(e=>({...e,target:l.id})));return l};
- if(key==='eva'){W=1400;H=1000;bg='#030302';text('請、',390,265,800,375,'#f7f4e7',{font:'serif',weight:900,wrap:false,textScaleX:.85,glow:6,glowColor:'#a08a39'});text('我想',1090,125,600,190,'#f7f4e7',{font:'serif',weight:900,wrap:false,textScaleX:.86,glow:5});text('留\n在\n此\n刻',1250,620,250,165,'#f7f4e7',{font:'serif',weight:900,lineHeight:1.05,textScaleX:.82,glow:5});text('世界尚未結束',540,885,1120,168,'#f7f4e7',{font:'serif',weight:900,wrap:false,textScaleX:.9,glow:5});effects.push(makeEffect('grain',{params:{amount:10,speed:0}}));}
- if(key==='post'){W=1000;H=1500;bg='#ffffff';text('4:41',90,40,110,25,'#323232');text('•••   ▰',900,40,140,23,'#555555');text('‹',65,120,60,64,'#111111');text('Post',260,120,280,43,'#111111',{align:'left'});shape('导航底线',500,185,1000,1,'#eeeeee');const avatar=photo(85,260,100,100,null,{name:'头像 · 可替换',mask:{type:'ellipse',x:50,y:50,w:100,h:100,feather:0,invert:false}});text('你的名字',380,240,460,33,'#151515',{align:'left'});text('@yourname',380,287,460,29,'#777777',{align:'left',weight:400});shape('关注按钮',835,255,220,65,'#111111');text('Follow',835,255,200,30,'#ffffff');text('把今天留在这里。\n这是一段可以编辑的文字。',500,395,920,36,'#202020',{align:'left',weight:400});photo(500,865,920,790,null,{name:'帖子照片 · 可替换'});text('6:34 AM · 26 Jun 26 · 1,124 Views',500,1310,920,27,'#777777',{align:'left',weight:400});shape('分隔线',500,1352,920,1,'#dddddd');text('36 Likes    1 Bookmark',500,1395,920,29,'#303030',{align:'left',weight:400});text('♡             ↗             ☆             ⋯',500,1460,920,36,'#626764');}
- if(key==='memory'){const im=photo(600,550,1200,1100);if(im){effects.push(...[makeEffect('tone',{params:{exposure:0,contrast:-8,saturation:-22,warmth:9}}),makeEffect('digital2008')].map(e=>({...e,target:im.id})));}shape('旧相纸底边',600,1150,1200,100,'#e9e9df');const label=text('best memories 2008',600,1151,1170,78,'#424b8e',{weight:400,wrap:false,glow:3,glowColor:'#696ea3'});effects.push({...makeEffect('digital2008',{params:{resolution:500,amount:90}}),target:label.id});}
- if(key==='phone'){W=1250;H=1120;bg='#010701';for(let k=0;k<5;k++)shape('信号强度',260+k*23,170-k*9,12,18+k*18,'#75bca1');text('pinyin',440,245,480,66,'#b5d6b2',{font:'monospace',align:'left',weight:500});shape('电池外框',1000,210,95,49,'#b5d6b2');shape('电池暗部',992,210,66,33,'#010701');shape('电池触点',1053,210,10,24,'#b5d6b2');text('14/900',935,292,250,58,'#77d4b8',{font:'monospace',weight:400});shape('发光液晶屏',635,600,800,570,'#b9d7b1');text('等我五分钟抽根烟再\n走好不好？',635,440,770,65,'#183c25',{align:'left',font:'monospace',weight:400,lineHeight:1.15});const im=photo(635,650,740,360,'掌机来信',{hidden:true,name:'屏幕照片 · 显示后可替换'});text('选项',330,970,220,66,'#b9d8b3',{font:'monospace',weight:400});text('清除',960,970,220,66,'#b9d8b3',{font:'monospace',weight:400});const a=9*Math.PI/180;for(const l of layers){const dx=l.x-625,dy=l.y-560;l.x=625+dx*Math.cos(a)-dy*Math.sin(a);l.y=560+dx*Math.sin(a)+dy*Math.cos(a);l.rotation=9;}effects.push(makeEffect('lcdphoto'));}
- if(key==='game'){W=1600;H=1000;bg='#130d29';const gamePhoto=photo(800,500,1600,1000);if(gamePhoto){effects.push(...[makeEffect('dither'),makeEffect('tritone')].map(e=>({...e,target:gamePhoto.id,...(e.type==='tritone'?{color:'#26114c',color2:'#ef38c7'}:{})})));}shape('对白外框',800,805,1460,290,'#ece6f8');shape('对白底色',800,805,1440,270,'#20183c',{opacity:92});text('旅人',240,715,260,40,'#f9c3ef');text('故事仍在继续。\n你要在这里保存回忆吗？    ▼',800,830,1300,49,'#ffffff',{align:'left'});}
- if(key==='millennium'){W=1600;H=1100;bg='#ffffff';photo(800,520,1330,840,'千禧数码');text('2002 / SUMMER',1390,1035,300,18,'#a6aaa9',{weight:400});}
- if(key==='album'){bg='#e4e0d7';photo(600,530,1080,940,'冷银暗房');text('AFTER HOURS',600,180,1000,110,'#f9efdd',{font:'serif'});shape('橙色标签',1010,880,150,150,'#ef592e');text('A',1010,880,140,90,'#201d1b');text('SIDE A / 01     留声 / 2026',600,1100,1080,33,'#252525',{align:'left'});}
- if(key==='collage'){bg='#e6dcc5';photo(430,530,650,810,'夜景胶片',{rotation:-9,shadow:20});photo(880,660,460,600,'冷银暗房',{rotation:12,shadow:15});shape('纸胶带',370,160,350,70,'#c1ad80',{opacity:68,rotation:-13});shape('纸签',480,1050,830,130,'#f9f3e5',{rotation:-3});text('碎片也能组成一首歌',480,1050,760,55,'#303b35',{font:'serif',rotation:-3});}
- return {width:W,height:H,background:bg,layers,effects};
+ const photo=(x,y,w,h,look,extra={})=>{if(!source)return;const l=make('image',{...source,keyframes:undefined,quad:undefined,crop:undefined,brushMask:undefined,groupId:undefined,player:undefined,selection:undefined,shadow:0,blend:'source-over',id:crypto.randomUUID(),name:'照片 · 可替换',x,y,w,h,fit:'cover',rotation:0,opacity:100,hidden:false,locked:false,timing:undefined,motion:undefined,mask:undefined,...extra});layers.push(l);const p=PRESETS.find(p=>p.name===look);if(p)effects.push(...buildChain(p).map(e=>({...e,target:l.id})));return l};
+ const mono={font:'monospace',weight:400,wrap:false},title={font:'serif',wrap:false,weight:900};
+ const ink='#161817',paper='#f5f0df',red='#f14c2f',blue='#173d9b';
+ const rule=(x,y,w,color,h=2)=>shape('界线',x,y,w,h,color);
+ const dot=(x,y,d,color,name='圆点')=>shape(name,x,y,d,d,color,{shape:'circle'});
+ const tag=(str,x,y,w,size,c,align='center')=>text(str,x,y,w,size,c,{...mono,align});
+ const fx=(layer,type,params={},colors={})=>{
+   if(!layer)return;
+   const e=makeEffect(type);Object.assign(e.params,params);
+   effects.push({...e,target:layer.id,...colors});
+ };
+ const breathe=(l,dx,dy,scale=100,rotation=0)=>{
+   if(animated&&l)l.motion={enabled:true,dx,dy,scale,rotation};
+ };
+ const moveFx=(l,type,params)=>{if(animated)fx(l,type,params)};
+ if(key==='eva'){
+   W=1400;H=1000;bg='#100f0e';
+   tag('AFTERIMAGE     /     THE LAST REEL',386,60,650,25,paper,'left');
+   tag('FIN.   06',1220,60,230,25,paper,'right');
+   rule(700,100,1280,paper);
+   breathe(dot(1015,387,467,'#df3821','朱色日轮'),-65,0,104);
+   text('請、',426,357,780,379,paper,{...title,textScaleX:.94,glow:6,glowColor:'#ffbf80'});
+   text('我想',958,248,570,207,paper,{...title,textScaleX:.95});
+   text('留\n在\n此\n刻',1275,436,170,139,paper,{...title,lineHeight:1.02});
+   tag('A LETTER AT THE END OF THE WORLD',470,620,810,29,paper,'left');
+   text('世界尚未結束',698,821,1360,215,paper,{...title,textScaleX:.99});
+   rule(700,965,1280,red,6);
+   effects.push(makeEffect('grain',{params:{amount:13,speed:animated?1:0}}));
+ }
+ if(key==='post'){
+   W=1000;H=1420;bg='#fbfaf7';
+   tag('4:41',113,48,132,27,ink,'left');tag('5G   ▰',886,48,120,24,ink,'right');
+   text('‹',62,126,62,65,ink);
+   text('Post',500,128,300,40,ink);rule(500,182,914,'#dfdfda');
+   photo(100,273,106,106,null,{name:'头像 · 可替换',crop:{x:50,y:36,zoom:1.7},mask:{type:'ellipse',x:50,y:50,w:100,h:100,feather:0,invert:false}});
+   text('沿途放映室',433,251,500,35,ink,{align:'left'});
+   tag('@roadside.fm',433,300,500,27,'#646569','left');
+   shape('关注按钮',848,272,196,66,ink);text('Follow',848,272,182,28,'#ffffff');
+   text('傍晚六点，公路把最后一束光送到了山口。',500,396,908,39,ink,{align:'left',weight:500});
+   const pic=photo(500,790,908,660,null,{name:'帖子照片 · 可替换'});
+   moveFx(pic,'mirage',{amount:39});
+   tag('6:34 PM  /  26 JUN 2026',347,1179,600,26,'#656965','left');
+   tag('1,124 Views',806,1179,290,26,ink,'right');
+   rule(500,1233,908,'#dfdfda');text('♡   36',141,1310,190,37,red,{align:'left'});
+   text('↗   12',435,1310,190,37,ink,{align:'left'});
+   text('☆   8',845,1310,190,37,ink,{align:'right'});
+ }
+ if(key==='memory'){
+   W=1200;H=1270;bg='#f2eee0';
+   const im=photo(600,540,1108,970,null);
+   fx(im,'tone',{contrast:-13,saturation:-18,warmth:18});
+   fx(im,'digital2008',{amount:78,resolution:520});
+   moveFx(im,'filmweave',{amount:38});
+   text("’08  07  23",925,956,368,48,'#ffb442',{...mono,weight:700,glow:4,glowColor:'#a72e12',align:'right'});
+   text('best memories 2008',587,1112,1080,91,'#384884',{...title,weight:500,align:'left'});
+   rule(600,1174,1106,'#6872a6');
+   tag('PHOTO ALBUM    /    SUMMER TRIP',436,1210,775,23,'#425089','left');
+   tag('014 / 036',995,1210,308,23,'#425089','right');
+   effects.push(makeEffect('grain',{params:{amount:10,speed:0}}));
+ }
+ if(key==='phone'){
+   W=1250;H=1120;bg='#06130f';
+   const mint='#b5d6a7',deep='#173826';
+   shape('机身边线',625,551,993,898,'#32453d');
+   shape('深色机身',625,551,985,890,'#071812');
+   for(let k=0;k<5;k++)shape('信号强度',238+k*23,219-k*9,12,18+k*18,mint);
+   tag('pinyin',535,202,344,47,mint,'left');
+   shape('电池外框',958,197,107,49,mint);
+   shape('电池暗部',958,197,93,35,deep);shape('电池余量',941,197,54,26,mint);shape('电池触点',1016,197,10,24,mint);
+   shape('发光液晶屏',625,554,820,572,mint);
+   tag('SMS',344,328,177,43,deep,'left');tag('14 / 900',878,328,232,38,deep,'right');rule(625,374,746,deep,4);
+   text('等我五分钟，\n再走好不好？',627,533,744,76,deep,{font:'monospace',weight:500,align:'left',lineHeight:1.28});
+   breathe(shape('输入光标',722,575,9,82,deep),11,0,75);
+   photo(626,728,727,149,'冷银暗房',{hidden:true,name:'屏幕照片 · 显示后可替换'});
+   tag('选项',347,907,230,55,mint,'left');tag('清除',901,907,230,55,mint,'right');
+   const a=7*Math.PI/180;
+   for(const l of layers){const dx=l.x-625,dy=l.y-560;l.x=625+dx*Math.cos(a)-dy*Math.sin(a);l.y=560+dx*Math.sin(a)+dy*Math.cos(a);l.rotation=7}
+   effects.push(makeEffect('lcdphoto',{params:{pitch:3,amount:47}}));
+   if(animated)effects.push(makeEffect('filmweave'));
+ }
+ if(key==='game'){
+   W=1600;H=1000;bg='#151435';
+   const pic=photo(800,500,1600,1000);
+   fx(pic,'digital2008',{resolution:350,amount:85});fx(pic,'tritone',{pivot:52},{color:'#14143d',color2:'#be517f'});
+   moveFx(pic,'auroraInk',{scale:4,amount:36});
+   shape('状态栏',248,83,374,66,'#171737');
+   tag('SAVE   /   03',252,84,345,36,'#ffeaba');
+   for(let i=0;i<3;i++)dot(1392+i*54,83,28,i===2?'#49336e':'#ffdf99','生命');
+   shape('阴影',812,816,1452,288,'#10122c');
+   shape('对白外框',800,804,1452,288,'#ffe6b2');
+   shape('对白底色',800,804,1432,268,'#191735');
+   rule(800,686,1402,'#7c538a',5);
+   shape('姓名牌',274,658,287,78,'#ffb47d');
+   text('旅人',274,658,260,43,'#261539');
+   text('山谷的风停了。\n你要在这里保存回忆吗？',799,811,1276,54,'#fff1d9',{align:'left',font:'monospace',lineHeight:1.45});
+   breathe(text('▼',1414,858,93,47,'#ffcc72'),0,17);
+ }
+ if(key==='millennium'){
+   W=1600;H=1100;bg='#ecf2f5';
+   const im=photo(800,492,1388,782,null);
+   fx(im,'tone',{warmth:-28,saturation:-29,contrast:-14,exposure:.25});fx(im,'digital2008',{resolution:850,amount:46});
+   moveFx(im,'tidal',{amount:33,scale:5});
+   tag('AFTERIMAGE    /    CITY FILES',455,65,697,23,blue,'left');
+   tag('VOL.  02',1312,65,362,23,blue,'right');
+   text('千禧街角',337,977,466,86,blue,{...title,align:'left'});
+   tag('2002 / SUMMER',1239,950,507,44,blue,'right');
+   tag('1 4 : 3 0     + 0 8 : 0 0',1239,1008,510,22,blue,'right');
+   for(let i=0;i<4;i++)shape('色标',633+i*45,977,37,67,['#163b99','#5482cd','#a1bcf0','#d2e0ed'][i]);
+   rule(800,1054,1388,blue);
+ }
+ if(key==='album'){
+   bg='#f3ce48';
+   const pic=photo(600,600,1200,1200,null);
+   fx(pic,'duotone',{amount:100},{color:'#151919',color2:'#eeba39'});
+   moveFx(pic,'fluted',{scale:14,amount:36});
+   shape('标题底版',600,213,1200,426,'#efc641');
+   text('AFTER',453,125,830,233,ink,{weight:900,wrap:false,align:'left',textScaleX:1.01});
+   text('HOURS',453,326,830,228,ink,{weight:900,wrap:false,align:'left',textScaleX:1.01});
+   tag('HI  /  FI',1037,84,230,29,ink,'right');
+   tag('33⅓ RPM',1037,130,230,29,ink,'right');
+   breathe(dot(1034,288,212,red,'唱片标签'),0,0,107);
+   text('A',1034,287,207,153,ink,{...title});
+   shape('下缘',600,1136,1200,128,ink);
+   tag('SIDE A  /  01',260,1137,423,38,paper,'left');
+   tag('留声   •   PRIVATE PRESS',845,1138,612,32,paper,'right');
+   effects.push(makeEffect('grain',{params:{amount:16,speed:0}}));
+ }
+ if(key==='collage'){
+   bg='#dbd1b9';
+   for(let j=0;j<12;j++)rule(600,96+j*93,1200,'#c7bea9');
+   tag('FIELD NOTES   /   07',420,62,711,29,'#435249','left');
+   dot(1082,90,85,'#b94b35','印章');text('旅',1082,89,80,48,paper,{font:'serif'});
+   const card=(x,y,w,h,rot,look)=>{
+     shape('相纸',x,y,w+40,h+75,'#faf7ee',{rotation:rot,shadow:17});
+     const pic=photo(x,y-10,w,h,look,{rotation:rot});
+     moveFx(pic,'filmweave',{amount:20});
+   };
+   card(422,546,632,767,-9,'夜景胶片');card(855,637,466,563,11,'冷银暗房');
+   shape('纸胶带',364,155,317,66,'#b9aa78',{opacity:79,rotation:-13});
+   shape('纸胶带',920,320,243,73,'#c6b98b',{opacity:84,rotation:16});
+   shape('纸签',525,1028,884,137,'#f7f2dc',{rotation:-3,shadow:5});
+   text('碎片也能组成一首歌',525,1028,810,71,'#303b35',{font:'serif',rotation:-3});
+   tag('DAY   03',1018,1135,216,31,'#785140','right');
+   effects.push(makeEffect('grain',{params:{amount:12,speed:0}}));
+ }
+ return {width:W,height:H,background:bg,transparent:false,layers,effects};
+
 }
 export function composePatch(key,W,H,make){const a=[],s=Math.min(W,H),x=W/2,y=H*.72,w=W*.78,h=s*.24;const rect=(name,x,y,w,h,color,opacity=100)=>a.push(make('shape',{name,x,y,w,h,color,opacity,shape:'rect'}));const txt=(content,x,y,w,size,color)=>a.push(make('text',{name:content,content,x,y,w,h:size*2,fontSize:Math.max(8,size),font:'monospace',weight:500,color,stroke:0,strokeColor:'#000000',layout:'normal',animate:false}));
  if(key==='rarecard'){const edge=s*.025;for(const [xx,yy,ww,hh] of [[x,y-h,w,edge],[x,y+h,w,edge],[x-w/2,y,edge,h*2],[x+w/2,y,edge,h*2]])rect('珍藏卡金边',xx,yy,ww,hh,'#d5b878');txt('RARE / 001     ✦',x,y+h*.8,w*.9,s*.035,'#f5dba1');}

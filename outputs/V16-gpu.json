@@ -1,0 +1,100 @@
+{
+  "gpu": {
+    "preference": "webgl",
+    "passes": 66,
+    "batches": 27,
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "disabled": "",
+    "types": [
+      "mirage",
+      "fluted",
+      "tidal",
+      "auroraInk",
+      "orbitPress",
+      "tone",
+      "film",
+      "duotone",
+      "cyanotype",
+      "splitprint",
+      "caustics"
+    ]
+  },
+  "deltas": {
+    "mirage": [
+      0.0001,
+      35,
+      0
+    ],
+    "fluted": [
+      0,
+      0,
+      0
+    ],
+    "tidal": [
+      0.0002,
+      32,
+      0
+    ],
+    "auroraInk": [
+      0.0011,
+      1,
+      0
+    ],
+    "orbitPress": [
+      0.0473,
+      1,
+      0
+    ],
+    "tone": [
+      0,
+      0,
+      0
+    ],
+    "film": [
+      0.0009,
+      1,
+      0
+    ],
+    "duotone": [
+      0.0082,
+      1,
+      0
+    ],
+    "cyanotype": [
+      0.0014,
+      1,
+      0
+    ],
+    "splitprint": [
+      0.0008,
+      1,
+      0
+    ],
+    "caustics": [
+      0.0027,
+      1,
+      0
+    ]
+  },
+  "ms": {
+    "cpu": 109,
+    "webgl": 4.5
+  },
+  "checks": {
+    "layer": {
+      "passes": 1,
+      "maskedCenter": false,
+      "outerChanged": true
+    },
+    "global": {
+      "passes": 1,
+      "maskedCenter": false,
+      "outerChanged": true
+    },
+    "adjustment": {
+      "passes": 1,
+      "maskedCenter": true,
+      "outerChanged": true
+    }
+  }
+}

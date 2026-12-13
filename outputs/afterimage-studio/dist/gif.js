@@ -80,10 +80,10 @@ export function encodeGif({width,height,frames,delay=8}){
  out.push(0xf7,0,0); // global palette, 256 colors
  out.push(...PALETTE);
  out.push(0x21,0xff,0x0b,...new TextEncoder().encode('NETSCAPE2.0'),0x03,0x01,0,0,0); // loop forever
- for(const frame of frames){
+ for(const [index,frame] of frames.entries()){
   const data=lzw(frame);
   out.push(0x21,0xf9,0x04,0x04); // graphic control: disposal 1, no transparency
-  u16(delay);out.push(0,0);
+  u16(Math.round((index+1)*delay)-Math.round(index*delay));out.push(0,0);
   out.push(0x2c);u16(0);u16(0);u16(width);u16(height);out.push(0);
   out.push(8);
   pushBlock(out,data);

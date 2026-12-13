@@ -1,4 +1,4 @@
-# AFTERIMAGE 程序与 AI 接口 v15
+# AFTERIMAGE 程序与 AI 接口 v16
 
 启动本机服务，并在浏览器的“设置”勾选“启用程序 / AI 自动化接口”后保存。编辑器必须保持打开。HTTP 服务仅监听 127.0.0.1；GitHub Pages / EXE 内部页面不运行这个 Node 服务，只保留页面内 API。
 
@@ -92,3 +92,15 @@ await afterimage.refreshPreview(); // 刷新当前预览，返回预览像素尺
 `selection` 为 `{type:'rect'|'ellipse',x0,y0,x1,y1,invert:false}`，坐标为原图0至1。`paint` 为笔触数组，每项包含 `tool:'paint'|'erase'|'mosaic'`、`radius`（相对原图长边）、`hardness`、`opacity`、`color`、`block`、`points:[{x,y}]`，可附该笔触自己的selection。最多200笔、4096点/笔。
 
 音乐组件保持image图层类型，增加 `player`，含title/artist/theme(cloud/charcoal/rose)/accent/progress/duration/volume/loop，可含内嵌audio。请读取界面创建的组件获取完整结构；音频最大约15MB，不支持HTTP URL。自动化接口仍需设置中明确启用；新字段沿用整批校验与失败回滚。
+
+## V16 局部蒙版和区间
+
+页面接口版本为 `16.0`。工程可含 `workArea`，其中 start、end 是秒数，位于总时长内，区间至少约 0.05 秒。在时间轴用 I / O 设置。用 setCanvas 更改总时长会清除区间。
+
+setLayer 的 values 可写入 brushMask，以下例子会在图层中心遮去一个圆形区域。将 id 替换为目标图层的实际 id。
+
+```json
+[{"op":"setLayer","id":"layer-id","values":{"brushMask":{"invert":false,"disabled":false,"strokes":[{"mode":"hide","radius":0.12,"hardness":0.7,"opacity":1,"points":[{"x":0.5,"y":0.5}]}]}}}]
+```
+
+笔触 mode 为 hide 或 show，在反相前依序累积遮挡或恢复。x、y 是图层局部归一化坐标，radius 相对图层长边，硬度和不透明度取 0 至 1。最多 200 笔，每笔 1 至 4096 点。可设置 disabled 临时跳过蒙版。新的 addEffect 类型包括 mirage、fluted、tidal、auroraInk 和 orbitPress。

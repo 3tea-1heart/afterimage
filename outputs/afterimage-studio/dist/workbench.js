@@ -1,6 +1,7 @@
 // Layout and view-only controls. Document state stays in the editor.
 const $ = id => document.getElementById(id);
 const paths = {
+  brushMask:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v18M8 5v14M5 8v8',
   select:'M5 3l14 10-6 .6-3 6z',
   move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
   scale:'M4 10V4h6M14 20h6v-6M4 4l16 16M14 4h6v6M4 14v6h6',
