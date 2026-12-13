@@ -1,0 +1,77 @@
+{
+  "tag": "v15.0.0",
+  "commit": "46995df855e6ee108bef86416378bf982d684005",
+  "date": "2026-12-13",
+  "pagesRun": 49125465646,
+  "releaseRun": 49125470722,
+  "assets": [
+    {
+      "name": "Afterimage-15.0.0-setup.exe",
+      "size": 133487290,
+      "sha256": "1d48d26b3bbd7902d4befeaf73833fa543011ca19f2dff175676ae79dfb88fcc"
+    },
+    {
+      "name": "Afterimage-v15.0.0-debug.apk",
+      "size": 16718794,
+      "sha256": "87063d92f73fe240b0d68f7c285f15777dd14a3bc5662579fc8b8df89606a3e7"
+    },
+    {
+      "name": "Afterimage-V15.zip",
+      "size": 13628716,
+      "sha256": "25a30080b2ad84708689e071bb5070831a05e307da75cbc24028c0668f760cc6"
+    }
+  ],
+  "browser": {
+    "site": "http://127.0.0.1:4196/",
+    "results": [
+      "V15 / 94 recipes",
+      "comparison drag",
+      "undo + redo",
+      "PNG 800 x 400 / 794721",
+      "search, add caustics",
+      "focus",
+      "right library keyboard resize",
+      "CLI addText + splitprint",
+      "failed batch rollback",
+      "CLI PNG + transparent preview clears",
+      "workspace restore",
+      "6 viewport sizes",
+      "mobile dock, timeline, more menu + theme"
+    ],
+    "errors": []
+  },
+  "publicSite": {
+    "site": "https://3tea-1heart.github.io/afterimage/",
+    "results": [
+      "V15 / 94 recipes",
+      "comparison drag",
+      "undo + redo",
+      "PNG 800 x 400 / 794721"
+    ],
+    "errors": []
+  },
+  "windowsFromPublishedInstaller": {
+    "url": "afterimage://app/index.html",
+    "title": "余像 AFTERIMAGE — 图像工坊",
+    "version": "15.0",
+    "cards": 94,
+    "recipe": "海拔手记",
+    "effects": "2",
+    "preview": 1000,
+    "errors": []
+  },
+  "checks": {
+    "v15": 8,
+    "v14": 11,
+    "v10": 10,
+    "apkExactWebFiles": 88,
+    "windowsWebFiles": 88,
+    "windowsTextLineEndingOnly": 31,
+    "zipCRC": "ok"
+  },
+  "notTested": [
+    "Windows installer wizard",
+    "Android device installation, storage, sharing and upgrade",
+    "Safari"
+  ]
+}

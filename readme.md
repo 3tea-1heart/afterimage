@@ -2,7 +2,7 @@
 
 余像是一间在浏览器或本机运行的图像工坊，适合给照片调色、做复古海报和专辑封面，或把静态画面做成短循环。可以先套一套风格配方，再逐层调整、换文字、移元素；不用上传原图，也不会把原图直接改掉。
 
-[下载 V14.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v14.0.0) · [工作台预览](outputs/V14-workbench.png) · [验收记录](outputs/V14-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
+[下载 V15.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v15.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V15-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
 [V15 工作台与验证](outputs/V15.md) · [桌面截图](outputs/V15-workbench.png) · [手机截图](outputs/V15-mobile.png)
 
@@ -10,7 +10,7 @@
 
 **不用安装，也不用准备照片。** [打开网页版](https://3tea-1heart.github.io/afterimage/)，直接使用内置的「旷野来信 · 示例」。选「潮汐暗房」，点「原图对比」并拖动画面上的分界线看变化；再点「导出作品」，选 PNG 和 800 px，可下载一张 800 × 400 的示例图。
 
-Windows 用户可到 Releases 下载 `Afterimage-14.0.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
+Windows 用户可到 Releases 下载 `Afterimage-15.0.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
 
 **导入照片 → 选中图层 → 套用配方 → 调整文字和效果 → 导出。** 想以后接着改，请另存工程 JSON；文件会包含原图和历史分支，只想分享成片就分享导出的图片或视频。
 
@@ -53,7 +53,7 @@ Windows 用户可到 Releases 下载 `Afterimage-14.0.0-setup.exe`（未签名�
 
 ## 项目沿革
 
-从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
+从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。V15 重排桌面和手机工作区，引入实时直方图、分区染色和水光等效果。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
 
 ## 版本与更新历史
 
@@ -61,7 +61,7 @@ Windows 用户可到 Releases 下载 `Afterimage-14.0.0-setup.exe`（未签名�
 
 - 重排工具栏、素材库、画布与检查器。手机采用五个工作区和可调分隔线。增加 RGB 直方图、可直接拖动的对比线、首次取色和按格式显示的导出选项。修正浅色主题对比度、透明预览残影、缩放与平移、搜索定位和面板键盘方向。
 - 增加 4 个效果和 6 套配方，更新预览精度与缩略图策略，保留快速模式。修复重开失败、效果数上限、CLI 文字样式和本机队列过期、回传与容量问题。同步 package、Android 版本、接口说明和测试入口。
-- 本地验证通过 npm test 8 项、V14 回归 11 项、V10 渲染 10 项、V13 会话与命令、39 个 JS 模块语法、Chrome 多尺寸交互和真实 CLI / PNG 导出。新增[总结与截图](outputs/V15.md)。安卓资源同步 88 个文件一致。待核验本版 GitHub 发布。安卓真机与商店签名未覆盖，视频和音轨待办保留。
+- 本地验证通过 npm test 8 项、V14 回归 11 项、V10 渲染 10 项、V13 会话与命令、39 个 JS 模块语法、Chrome 多尺寸交互和真实 CLI / PNG 导出。新增[总结与截图](outputs/V15.md)。安卓资源同步 88 个文件一致。[Pages 部署](https://github.com/3tea-1heart/afterimage/actions/runs/49125465646)和 [App 构建发布](https://github.com/3tea-1heart/afterimage/actions/runs/49125470722)已通过。[v15.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v15.0.0) 包含 Windows EXE、Android debug APK 和本机网页版 ZIP。线上 Chrome 导出 800×400 PNG 成功，三个附件摘要一致，回下载的 Windows 程序已启动并应用配方，APK 内 88 个网页文件与发布源码一致。未执行安装向导。安卓真机与商店签名未覆盖，视频和音轨待办保留。
 
 ### 2026-12-07 · 面向新读者的文档整理
 
