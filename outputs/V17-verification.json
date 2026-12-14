@@ -1,0 +1,276 @@
+{
+  "release": "v17.0.0",
+  "date": "2026-12-15",
+  "commit": "75937079c569e0233f5c6e45378616ff19fcce25",
+  "actions": {
+    "pages": "https://github.com/3tea-1heart/afterimage/actions/runs/49337137627",
+    "release": "https://github.com/3tea-1heart/afterimage/actions/runs/49337147583"
+  },
+  "counts": {
+    "effects": 90,
+    "recipes": 108,
+    "templates": 11,
+    "patches": 11
+  },
+  "local": {
+    "nodeTestsPassed": 21,
+    "jsSyntaxPassed": 60,
+    "privateProjectsOpenedAndRendered": 4,
+    "workspace": {
+      "site": "http://127.0.0.1:4196/",
+      "results": [
+        "V17 / 108 recipes",
+        "comparison drag",
+        "undo + redo",
+        "PNG 800 x 400 / 794759",
+        "search, add caustics",
+        "focus",
+        "right library keyboard resize",
+        "CLI addText + splitprint",
+        "failed batch rollback",
+        "CLI PNG + transparent preview clears",
+        "workspace restore",
+        "6 viewport sizes",
+        "mobile dock, timeline, more menu + theme"
+      ],
+      "errors": []
+    },
+    "editing": {
+      "results": [
+        "hover preview and unchanged history state",
+        "one-time append + replace",
+        "palette mapping + undo/redo",
+        "custom keyboard + selection, feather, inversion + gradient",
+        "reload + mobile palette"
+      ],
+      "errors": []
+    },
+    "files": {
+      "test17.bmp": {
+        "format": "BMP",
+        "size": [
+          800,
+          400
+        ],
+        "frames": 1,
+        "ms": 0
+      },
+      "test17.tif": {
+        "format": "TIFF",
+        "size": [
+          800,
+          400
+        ],
+        "frames": 1,
+        "ms": 0
+      },
+      "converted17.png": {
+        "format": "PNG",
+        "size": [
+          800,
+          400
+        ],
+        "frames": 1,
+        "ms": 0
+      },
+      "test17.gif": {
+        "format": "GIF",
+        "size": [
+          612,
+          306
+        ],
+        "frames": 17,
+        "ms": 5000
+      },
+      "reel17.gif": {
+        "format": "GIF",
+        "size": [
+          656,
+          766
+        ],
+        "frames": 36,
+        "ms": 3000
+      },
+      "test17.mp4": {
+        "size": [
+          800,
+          400
+        ],
+        "frames": 60,
+        "fps": 12.0
+      }
+    },
+    "capSyncByteIdenticalAssets": 106
+  },
+  "photoshop": {
+    "version": "20.0.4",
+    "size": [
+      1600,
+      800
+    ],
+    "nativeTextLayer": true,
+    "changedContentsReadBack": true,
+    "xmpSurvivedSaveAs": true,
+    "mergeResult": {
+      "text": "AFTERIMAGE PS 17",
+      "effects": [
+        "inkDrift",
+        "grain"
+      ],
+      "brushMaskStrokes": 1,
+      "durationSeconds": 5
+    }
+  },
+  "online": {
+    "workspace": {
+      "site": "https://3tea-1heart.github.io/afterimage/",
+      "results": [
+        "V17 / 108 recipes",
+        "comparison drag",
+        "undo + redo",
+        "PNG 800 x 400 / 794759"
+      ],
+      "errors": []
+    },
+    "editing": {
+      "results": [
+        "hover preview and unchanged history state",
+        "one-time append + replace",
+        "palette mapping + undo/redo",
+        "custom keyboard + selection, feather, inversion + gradient",
+        "reload + mobile palette"
+      ],
+      "errors": []
+    },
+    "motion": {
+      "log": [
+        "settings, animated hover and apply",
+        "I/O, trim, copy, undo",
+        "mask alpha, bypass, invert, restore, undo",
+        "manual save + reopen",
+        "download png",
+        "download gif",
+        "download video",
+        "mobile motion + mask UI, animated album"
+      ],
+      "errors": []
+    },
+    "files": {
+      "online17.bmp": {
+        "format": "BMP",
+        "size": [
+          800,
+          400
+        ],
+        "frames": 1,
+        "ms": 0
+      },
+      "online17.tif": {
+        "format": "TIFF",
+        "size": [
+          800,
+          400
+        ],
+        "frames": 1,
+        "ms": 0
+      },
+      "convertedLive17.png": {
+        "format": "PNG",
+        "size": [
+          800,
+          400
+        ],
+        "frames": 1,
+        "ms": 0
+      },
+      "online17.gif": {
+        "format": "GIF",
+        "size": [
+          612,
+          306
+        ],
+        "frames": 17,
+        "ms": 5000
+      },
+      "reel17.gif": {
+        "format": "GIF",
+        "size": [
+          656,
+          766
+        ],
+        "frames": 36,
+        "ms": 3000
+      },
+      "online17.mp4": {
+        "size": [
+          800,
+          400
+        ],
+        "frames": 60,
+        "fps": 12.0
+      }
+    },
+    "psdOpenedAs": [
+      "embedded project",
+      "editable layers",
+      "composite"
+    ],
+    "tiffToPngRgbIdentical": true,
+    "gifAndMp4ReimportedAsLoop": true,
+    "workAreaSeconds": [
+      1,
+      2
+    ],
+    "gifFramesInRange": 15,
+    "webmFramesInRange": 30
+  },
+  "github": {
+    "assets": [
+      {
+        "digest": "sha256:8e6547aa6b00ff29f8033b1b53d993ec6473602be0e68c35f57c6896bed10ad0",
+        "name": "Afterimage-17.0.0-setup.exe",
+        "size": 133695074
+      },
+      {
+        "digest": "sha256:8185dc890b7b04b96615f4c50ffe3a46cec7a0989cbcd270bc549c463edc13f5",
+        "name": "Afterimage-v17.0.0-debug.apk",
+        "size": 17008585
+      },
+      {
+        "digest": "sha256:2c80673e3166e7c02686709ef1f43360cde0661a776ee755b03bf68019a5faf6",
+        "name": "Afterimage-V17.zip",
+        "size": 19961100
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "余像 AFTERIMAGE V17.0.0 · 走版与换色",
+    "url": "https://github.com/3tea-1heart/afterimage/releases/tag/v17.0.0"
+  },
+  "assetsVerifiedBySha256": true,
+  "apkPublicFilesIdenticalToZip": 106,
+  "windows": {
+    "asar": {
+      "n": 106,
+      "crlf": 56,
+      "version": "17.0.0"
+    },
+    "extractedApp": {
+      "url": "afterimage://app/index.html",
+      "title": "余像 AFTERIMAGE — 图像工坊",
+      "version": "17.0",
+      "cards": 108,
+      "recipe": "寄往夏末",
+      "effects": "2",
+      "preview": 700,
+      "errors": [],
+      "motion": true
+    }
+  },
+  "notTested": [
+    "Windows installer and in-place upgrade",
+    "Android physical device and sharing",
+    "Complete Photoshop feature fidelity",
+    "Every font or browser codec"
+  ]
+}

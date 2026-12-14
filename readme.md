@@ -2,7 +2,7 @@
 
 余像是一间在浏览器或本机运行的图像工坊，适合给照片调色、做复古海报和专辑封面，或把静态画面做成短循环。可以先套一套风格配方，再逐层调整、换文字、移元素；不用上传原图，也不会把原图直接改掉。
 
-[下载 V16.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v16.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V16-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
+[下载 V17.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v17.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V17-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
 [V17 走版与换色指南](outputs/V17.md) · [八套动态配方](outputs/V17-motion.gif) · [三套模板及配方样片](outputs/V17-looks.jpg) · [桌面换色](outputs/V17-colors.png) · [手机换色](outputs/V17-mobile.png)
 
@@ -68,7 +68,9 @@ Windows 用户可到 Releases 下载 `Afterimage-17.0.0-setup.exe`（未签名�
 - 静图独立转格式、BMP / TIFF、视频和动图采样、MP4、GIF 自定义尺寸与帧数。PSD 支持常规文字、基础明暗调整、像素蒙版和工程嵌入。Photoshop 修改后的唯一同名文字可以合回原效果与时间轴。
 - [操作指南](outputs/V17.md)、[API 说明](outputs/afterimage-studio/API.md)、[编解码依赖许可](outputs/afterimage-studio/dist/THIRD-PARTY.md)和重建脚本已更新。Electron / Android 版本为 17.0.0，Android 版本码 170000。
 - 21 项自动测试、60 个 JS 文件解析、Chrome 六档窗口、四份旧工程渲染、CLI 失败回滚与导出通过。Photoshop 20.0.4 实际打开、改字、另存后合并成功。独立解码确认 GIF 为 612 × 306、17 帧、5 秒，MP4 为 800 × 400、12 fps、60 帧，TIFF 转 PNG 的 RGB 一致。
-- 本地 Android 同步后 106 项资源逐字节一致。公开站与发布包待核验。字体依赖本机，视频无声，复杂 PSD 图层不可保证等价，Windows 安装升级与 Android 真机待测。
+- [Pages](https://github.com/3tea-1heart/afterimage/actions/runs/49337137627) 与 [Release](https://github.com/3tea-1heart/afterimage/actions/runs/49337147583) 已发布。公开站实测换色、改键、试映、蒙版、区间与重开，下载并读回 BMP、TIFF、GIF、MP4 和 PSD。区间导出的 GIF 共 15 帧、1 秒，WebM 共 30 帧。
+- [交付记录](outputs/V17-verification.json)含三个附件的 SHA-256，均已核对。Android 本地同步及 APK 均核对 106 个资源。解包 Windows 安装程序后启动应用，确认 108 张配方卡与「寄往夏末」播放，106 个资源除文本换行符外均与源码一致。Windows 安装升级与 Android 真机待测。字体依赖本机，视频无声，复杂 PSD 图层不可保证等价。
+- 另在本机整理四份私人作品的色卡与四组配色变奏，已检查桌面与窄屏展示。私人色卡、用户工程、照片与本机字体文件未上传。
 
 ### 2026-12-14 · V17 开发记录
 
