@@ -1,0 +1,285 @@
+{
+  "version": "17.1.0",
+  "date": "2026-12-15",
+  "commit": "c28ed5832e87a3b63d3b484991987645843b0594",
+  "pagesRun": "https://github.com/3tea-1heart/afterimage/actions/runs/49345075934",
+  "releaseRun": "https://github.com/3tea-1heart/afterimage/actions/runs/49345082168",
+  "chatGPTSite": {
+    "url": "https://afterimage-studio-victus.starry-globe-7276.chatgpt.site",
+    "version": 2,
+    "deployment": "succeeded",
+    "public": true,
+    "sourceCommit": "4f3a3e26e66ca601772ab36d8f08816f4f2d895c"
+  },
+  "counts": {
+    "effects": 93,
+    "recipes": 114,
+    "templates": 15,
+    "lettering": 6,
+    "decals": 10
+  },
+  "githubReadme": {
+    "imagesLoaded": 4,
+    "webpBytes": 732468
+  },
+  "local": {
+    "nodeTestsPassed": 26,
+    "ui": {
+      "site": "http://127.0.0.1:4196/",
+      "results": [
+        "V17.1 / 114 recipes",
+        "comparison drag",
+        "undo + redo",
+        "PNG 800 x 400 / 794413",
+        "search, add caustics",
+        "focus",
+        "right library keyboard resize",
+        "CLI addText + splitprint",
+        "failed batch rollback",
+        "CLI PNG + transparent preview clears",
+        "workspace restore",
+        "6 viewport sizes",
+        "mobile dock, timeline, more menu + theme"
+      ],
+      "errors": []
+    },
+    "editing": {
+      "results": [
+        "hover preview and unchanged history state",
+        "one-time append + replace",
+        "palette mapping + undo/redo",
+        "custom keyboard + selection, feather, inversion + gradient",
+        "reload + mobile palette"
+      ],
+      "errors": []
+    },
+    "motion": {
+      "log": [
+        "settings, animated hover and apply",
+        "I/O, trim, copy, undo",
+        "mask alpha, bypass, invert, restore, undo",
+        "manual save + reopen",
+        "download png",
+        "download gif",
+        "download video",
+        "mobile motion + mask UI, animated album"
+      ],
+      "errors": []
+    },
+    "newFeatures": {
+      "url": "http://127.0.0.1:4243/",
+      "errors": [],
+      "old": [
+        [
+          "image",
+          "chrome",
+          "comet"
+        ],
+        [
+          "discFoil",
+          "grain"
+        ],
+        6
+      ],
+      "bytes": 766429,
+      "restored": [
+        [
+          "shape",
+          "image",
+          "text",
+          "laser",
+          "soleil",
+          "face",
+          "comet",
+          "twinkle",
+          "text",
+          "text",
+          "shape",
+          "text"
+        ],
+        [
+          "discFoil"
+        ],
+        7
+      ]
+    },
+    "legacyWorkspaceMigration": {
+      "open": 1,
+      "closed": 1,
+      "undoPassed": true
+    }
+  },
+  "live": {
+    "pages": {
+      "url": "https://3tea-1heart.github.io/afterimage/",
+      "errors": [],
+      "old": [
+        [
+          "image",
+          "chrome",
+          "comet"
+        ],
+        [
+          "discFoil",
+          "grain"
+        ],
+        6
+      ],
+      "bytes": 766422,
+      "restored": [
+        [
+          "shape",
+          "image",
+          "text",
+          "laser",
+          "soleil",
+          "face",
+          "comet",
+          "twinkle",
+          "text",
+          "text",
+          "shape",
+          "text"
+        ],
+        [
+          "discFoil"
+        ],
+        7
+      ]
+    },
+    "chatGPT": {
+      "url": "https://afterimage-studio-victus.starry-globe-7276.chatgpt.site/",
+      "errors": [],
+      "old": [
+        [
+          "image",
+          "chrome",
+          "comet"
+        ],
+        [
+          "discFoil",
+          "grain"
+        ],
+        6
+      ],
+      "bytes": 766425,
+      "restored": [
+        [
+          "shape",
+          "image",
+          "text",
+          "laser",
+          "soleil",
+          "face",
+          "comet",
+          "twinkle",
+          "text",
+          "text",
+          "shape",
+          "text"
+        ],
+        [
+          "discFoil"
+        ],
+        7
+      ]
+    },
+    "pagesPng": {
+      "site": "https://3tea-1heart.github.io/afterimage/",
+      "results": [
+        "V17.1 / 114 recipes",
+        "comparison drag",
+        "undo + redo",
+        "PNG 800 x 400 / 794413"
+      ],
+      "errors": []
+    }
+  },
+  "benchmark": {
+    "description": "Chrome. Median milliseconds per isolated 900 x 450 effect after four warm-up frames. Storage estimate with bundled demo plus four original documents. bytes refers to the demo JSON.",
+    "v17": {
+      "v": "17.0",
+      "stats": {
+        "inkDrift": 44.4,
+        "duskBits": 25.6,
+        "riverLights": 56.6,
+        "scanWeft": 9.6
+      },
+      "bytes": 8028188,
+      "storage": {
+        "entries": 5,
+        "pool": 7,
+        "nodes": 2002,
+        "jsonBytes": 40886326,
+        "usage": 29003776
+      }
+    },
+    "v17.1": {
+      "v": "17.1",
+      "stats": {
+        "inkDrift": 15.3,
+        "duskBits": 10.9,
+        "riverLights": 42.8,
+        "scanWeft": 8.4
+      },
+      "bytes": 1023161,
+      "storage": {
+        "entries": 5,
+        "pool": 7,
+        "nodes": 2002,
+        "jsonBytes": 33881755,
+        "usage": 14831616
+      }
+    },
+    "unchangedPixelTests": 64,
+    "maxAbsoluteChannelError": 0
+  },
+  "downloads": {
+    "assets": [
+      {
+        "digest": "sha256:f2844119d30ed500b410dd39a9895aa43de8b9c3cf2df1f79f237b5e0012dfed",
+        "name": "Afterimage-17.1.0-setup.exe",
+        "size": 133706392
+      },
+      {
+        "digest": "sha256:6b014f58c2d3c701fb505d2495f5d2c1334f53c3cc67adbdb121c82d5fbd8245",
+        "name": "Afterimage-v17.1.0-debug.apk",
+        "size": 17023103
+      },
+      {
+        "digest": "sha256:33b2ac251951aa4c9ba6516c50fa659dc531fd8d44fad8dffe230880a85498b3",
+        "name": "Afterimage-V17.1.zip",
+        "size": 21683359
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "余像 AFTERIMAGE V17.1.0 · 千禧电台",
+    "url": "https://github.com/3tea-1heart/afterimage/releases/tag/v17.1.0"
+  },
+  "matchedSHA256": 3,
+  "apkAndWebMatchingFiles": 111,
+  "windows": {
+    "archive": {
+      "n": 111,
+      "crlf": 62,
+      "version": "17.1.0"
+    },
+    "launched": {
+      "url": "afterimage://app/index.html",
+      "title": "余像 AFTERIMAGE — 图像工坊",
+      "version": "17.1",
+      "cards": 114,
+      "recipe": "光盘里的海",
+      "effects": "2",
+      "preview": 700,
+      "errors": [],
+      "motion": true
+    }
+  },
+  "notTested": [
+    "Android device and share sheet",
+    "Windows installation and upgrade",
+    "All devices or large project stress tests"
+  ]
+}

@@ -2,7 +2,7 @@
 
 余像是一间在浏览器或本机运行的图像工坊，适合给照片调色、做复古海报和专辑封面，或把静态画面做成短循环。可以先套一套风格配方，再逐层调整、换文字、移元素；不用上传原图，也不会把原图直接改掉。
 
-[下载 V17.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v17.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V17-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
+[下载 V17.1.0](https://github.com/3tea-1heart/afterimage/releases/tag/v17.1.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V17.1-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
 [ChatGPT 个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site) · [V17.1 千禧电台指南](outputs/V17.1.md) · [版式与配方](outputs/V17.1-looks.jpg) · [艺术字工作台](outputs/V17.1-type.png)
 
@@ -83,7 +83,8 @@ Windows 用户可到 Releases 下载 `Afterimage-17.1.0-setup.exe`（未签名�
 - 参考 29 份去重素材，加入六套可编辑艺术字、十张矢量贴纸、四套可切换动态版的模板、三种效果和六套配方。[实拍与操作指南](outputs/V17.1.md)含版式、工作台与限制。
 - 优化四种动态处理、图层缓存、无蒙版图层合成、自动保存与示例图编码。工作区分离二进制素材与历史并只更新变化的素材。导出面板新增 AIZ 紧凑工程，JSON 继续可用。五个标签的 Chrome 存储估算从 29.0 MB 降至 14.8 MB。耗时与占用随设备和工程变化。
 - 26 项测试、64 组新旧像素对比、桌面和窄屏操作、AIZ 往返、旧工作区迁移与撤销、时间轴、蒙版和 CLI 回滚均已验证。Android 同步后 111 个文件与网页资源一致。版本 17.1.0，Android 版本码 170100。
-- 正在核对个人首页、Pages 与发行包。Windows 安装升级和 Android 真机体验待测。
+- [个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site)已在原址更新为站点版本 2。与 [Pages](https://github.com/3tea-1heart/afterimage/actions/runs/49345075934) 分别实测艺术字、贴纸、紧凑工程重开、动画与手机布局。GitHub 页面已核实四张示例图实际加载。
+- [发布任务](https://github.com/3tea-1heart/afterimage/actions/runs/49345082168)成功。[验收记录](outputs/V17.1-verification.json)含三份附件的 SHA-256。Windows 解包后实测 114 张配方卡与「光盘里的海」动态播放，111 项资源除换行外一致。APK 同样 111 项与网页版 ZIP 逐字节相符。Windows 安装升级和 Android 真机体验待测。
 
 ### 2026-12-15 · V17.0.0 · 走版与换色
 
