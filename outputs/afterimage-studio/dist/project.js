@@ -1,3 +1,4 @@
+import {validMap} from './press.js';
 import {validBrushMask} from './brush-mask.js';
 import {validQuad} from './perspective.js';
 import {normalizeObjectConfig} from './object-config.js';
@@ -17,6 +18,13 @@ export function validateProject(v){
   if(typeof l.name!=='string'||l.name.length>300)fail('图层名称无效');
   if(!num(l.x,-32768,32768)||!num(l.y,-32768,32768)||!num(l.w,1,32768)||!num(l.h,1,32768)||!num(l.rotation,-360,360)||!num(l.opacity,0,100)||!num(l.shadow??0,0,100))fail('图层参数无效');
   if(!['source-over','multiply','screen','overlay','soft-light','difference','lighter'].includes(l.blend))fail('混合模式无效');
+  if(l.filmstrip!==undefined){
+   const s=l.filmstrip;
+   if(l.type!=='image'||!s||![s.w,s.h,s.cols,s.count].every(n=>Number.isInteger(n)&&n>=1)||s.w>640||s.h>640||s.count>90||s.cols>10||!num(s.length,.001,30))fail('动态片段无效');
+  }
+  if(l.fontFamily!==undefined&&(typeof l.fontFamily!=='string'||!/^[\w\u3400-\u9fff .-]{1,80}$/.test(l.fontFamily)))fail('字体名称无效');
+  if(l.psFont!==undefined&&(typeof l.psFont!=='string'||!/^[\w.-]{1,80}$/.test(l.psFont)))fail('字体标识无效');
+  if(l.italic!==undefined&&typeof l.italic!=='boolean')fail('文字倾斜无效');
   if(l.mask!==undefined){const m=l.mask;if(!m||!['none','ellipse','rect'].includes(m.type)||!num(m.x,-100,200)||!num(m.y,-100,200)||!num(m.w,1,200)||!num(m.h,1,200)||!num(m.feather,0,200)||typeof m.invert!=='boolean')fail('蒙版参数无效')}
   if(l.timing!==undefined){const z=l.timing;if(!z||!num(z.start,0,30)||!num(z.end,0,30)||z.end-z.start<.049||!num(z.fadeIn,0,30)||!num(z.fadeOut,0,30))fail('时间片段无效');for(const k of ['sourceStart','sourceEnd'])if(z[k]!==undefined&&!num(z[k],-30,60))fail('片段源时间无效')}
   if(l.motion!==undefined){const m=l.motion;if(!m||typeof m.enabled!=='boolean'||!num(m.dx,-4096,4096)||!num(m.dy,-4096,4096)||!num(m.rotation,-360,360)||!num(m.scale,10,300))fail('运动参数无效')}
@@ -30,9 +38,9 @@ export function validateProject(v){
   if(l.player!==undefined){const m=l.player;if(l.type!=='image'||!m||typeof m.title!=='string'||m.title.length>300||typeof m.artist!=='string'||m.artist.length>300||!['cloud','charcoal','rose'].includes(m.theme)||!color.test(m.accent)||!num(m.progress,0,1)||!num(m.duration,0,86400)||!num(m.volume,0,1)||typeof m.loop!=='boolean'||m.audio!==undefined&&(typeof m.audio!=='string'||m.audio.length>22000000||!/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(m.audio)))fail('音乐播放组件参数无效');}
   if(l.brushMask!==undefined&&!validBrushMask(l.brushMask))fail('笔刷蒙版无效');
   if(l.quad!==undefined&&!validQuad(l.quad))fail('透视四角无效或交叉');
-  const selection=a=>a&&['rect','ellipse'].includes(a.type)&&['x0','y0','x1','y1'].every(k=>num(a[k],0,1))&&typeof a.invert==='boolean';
+  const selection=a=>a&&(a.feather===undefined||num(a.feather,0,200))&&(a.sourceSide===undefined||num(a.sourceSide,1,200000))&&['rect','ellipse'].includes(a.type)&&['x0','y0','x1','y1'].every(k=>num(a[k],0,1))&&typeof a.invert==='boolean';
   if(l.selection!==undefined&&!selection(l.selection))fail('选区无效');
-  if(l.paint!==undefined){if(l.type!=='image'||!Array.isArray(l.paint)||l.paint.length>200)fail('绘画笔触无效');for(const z of l.paint)if(!z||!['paint','erase','mosaic'].includes(z.tool)||!num(z.radius,.00001,.5)||!num(z.hardness,0,1)||!num(z.opacity,0,1)||!color.test(z.color)||!num(z.block,.001,.5)||!Array.isArray(z.points)||!z.points.length||z.points.length>4096||z.points.some(p=>!num(p.x,0,1)||!num(p.y,0,1))||z.selection!==undefined&&!selection(z.selection))fail('绘画笔触参数无效');}
+  if(l.paint!==undefined){if(l.type!=='image'||!Array.isArray(l.paint)||l.paint.length>200)fail('绘画笔触无效');for(const z of l.paint)if(!z||!['paint','erase','mosaic','gradient','fill','clear'].includes(z.tool)||z.tool==='gradient'&&(!color.test(z.end)||!['linear','radial','fade'].includes(z.style)||z.points?.length!==2)||!num(z.radius,.00001,.5)||!num(z.hardness,0,1)||!num(z.opacity,0,1)||!color.test(z.color)||!num(z.block,.001,.5)||!Array.isArray(z.points)||!z.points.length||z.points.length>4096||z.points.some(p=>!num(p.x,0,1)||!num(p.y,0,1))||z.selection!==undefined&&!selection(z.selection))fail('绘画笔触参数无效');}
   if(l.heals!==undefined){if(l.type!=='image'||!Array.isArray(l.heals)||l.heals.length>500)fail('修复笔触无效');for(const h of l.heals)if(!h||!num(h.x,0,1)||!num(h.y,0,1)||!num(h.r,.00001,.5)||!num(h.strength,0,1)||typeof h.auto!=='boolean'||!['heal','clone'].includes(h.mode)||!h.auto&&(!num(h.sx,0,1)||!num(h.sy,0,1)))fail('修复笔触参数无效');}
   if(l.type==='image'){if(typeof l.src!=='string'||!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(l.src))fail('工程只接受内嵌图片');}
   else if(!color.test(l.color))fail('图层颜色无效');
@@ -46,6 +54,7 @@ export function validateProject(v){
  for(const e of v.effects){
   const spec=e&&EFFECTS[e.type];if(!spec||!id.test(e.id)||effectIds.has(e.id))fail('效果标识无效');effectIds.add(e.id);
   if(typeof e.enabled!=='boolean'||(e.target!=='all'&&!ids.has(e.target)))fail('效果作用范围无效');
+  if(e.map!==undefined&&!validMap(e.map))fail('换色方案无效');
   for(const p of spec.params)if(!num(e.params?.[p.key],p.min,p.max))fail('效果参数超出范围');
   if(spec.color&&!color.test(e.color)||spec.color2&&!color.test(e.color2))fail('效果颜色无效');
  }

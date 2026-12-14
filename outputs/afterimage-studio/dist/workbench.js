@@ -1,6 +1,7 @@
 // Layout and view-only controls. Document state stays in the editor.
 const $ = id => document.getElementById(id);
 const paths = {
+  gradient:'M3 4h18v16H3zM6 5v14M9 5v14M12 5v14M16 5v14',
   brushMask:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3v18M8 5v14M5 8v8',
   select:'M5 3l14 10-6 .6-3 6z',
   move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
@@ -124,7 +125,7 @@ export function mountWorkbench({settingsButton,motionButton}) {
     $('gifDither').closest('label').hidden=!gif;
     $('exportQuality').closest('label').hidden=gif||format.value==='png';
     $('exportSize').closest('label').hidden=gif;
-    $('exportDialog').querySelector('.small').textContent=gif?'最长边 480 px，最多约 120 帧。GIF 不保留透明度。':video?'无声 WebM，最长边 1200 px。实时录制时请保持窗口在前台。':'按作品比例渲染，最长边 4096 px。';
+    $('exportDialog').querySelector('.small').textContent=gif?'可设置长边、帧率与总帧数。GIF 不保留透明度。':video?'无声 WebM，最长边 1200 px。实时录制时请保持窗口在前台。':'按作品比例渲染，最长边 4096 px。';
   }
   format.addEventListener('change',updateExport);
   updateExport();

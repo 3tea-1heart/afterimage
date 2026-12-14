@@ -73,7 +73,7 @@ function pushBlock(out,data){
 }
 
 export function encodeGif({width,height,frames,delay=8}){
- const out=[];
+ const parts=[],out=[];
  const u16=v=>out.push(v&255,(v>>8)&255);
  out.push(...[0x47,0x49,0x46,0x38,0x39,0x61]); // GIF89a
  u16(width);u16(height);
@@ -86,10 +86,10 @@ export function encodeGif({width,height,frames,delay=8}){
   u16(Math.round((index+1)*delay)-Math.round(index*delay));out.push(0,0);
   out.push(0x2c);u16(0);u16(0);u16(width);u16(height);out.push(0);
   out.push(8);
-  pushBlock(out,data);
+  pushBlock(out,data);parts.push(Uint8Array.from(out));out.length=0;
  }
- out.push(0x3b);
- return Uint8Array.from(out);
+ const bytes=new Uint8Array(parts.reduce((n,p)=>n+p.length,1));let at=0;
+ for(const p of parts){bytes.set(p,at);at+=p.length}bytes[at]=0x3b;return bytes;
 }
 
 export const GIF_PALETTE=PALETTE;

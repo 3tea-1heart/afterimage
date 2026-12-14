@@ -1,5 +1,5 @@
 import {buildChain,PRESETS,makeEffect} from './engine.js';
-export const TEMPLATES=[['eva','终幕 / 大字宣言','朱红日轮 · 黑底宋体'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','蓝调画册 · 双色题签'],['album','独立专辑 / SIDE A','黄黑双色 · 独立唱片'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
+export const TEMPLATES=[['nightbus','夜行车票','热敏纸 · 检票联'],['sender','发送失败','荧光屏 · 错误报告'],['bloom','花火图谱','网格 · 双色展览海报'],['eva','终幕 / 大字宣言','朱红日轮 · 黑底宋体'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','蓝调画册 · 双色题签'],['album','独立专辑 / SIDE A','黄黑双色 · 独立唱片'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
 export const PATCHES=[['rarecard','珍藏卡框'],['quest','任务提示条'],['savepoint','动态存档信标'],['embers','漂浮火星贴纸'],['pixelbot','像素机器人'],['starbadge','闪烁稀有徽章'],['dialog','RPG 对话框'],['window','经典系统窗口'],['selection','蓝色选区贴纸'],['frame','拍立得相框'],['filmframe','电影画框']];
 export function composeTemplate(key,source,make,animated=false){
  const layers=[],effects=[];let W=1200,H=1200,bg='#eee9de';
@@ -20,6 +20,56 @@ export function composeTemplate(key,source,make,animated=false){
    if(animated&&l)l.motion={enabled:true,dx,dy,scale,rotation};
  };
  const moveFx=(l,type,params)=>{if(animated)fx(l,type,params)};
+ if(key==='nightbus'){
+   W=1600;H=800;bg='#f0e4cb';
+   const dark='#213439',orange='#c04e30';
+   const pic=photo(584,386,1100,510);
+   fx(pic,'inkDrift',{detail:24,amount:96,speed:animated?1:0},{color:orange,color2:dark});
+   tag('NIGHT SERVICE   /   ONE WAY',400,73,730,34,dark,'left');
+   tag('01    24:00',954,73,362,37,orange,'right');
+   for(let n=0;n<12;n++)shape('裁切线',1176,32+66*n,3,21,dark);
+   text('去往无人车站',410,709,750,78,dark,{...title,align:'left'});
+   tag('NO. 083719',912,718,422,38,dark,'right');
+   text('夜行',1386,106,344,124,orange,title);
+   rule(1386,218,326,dark,4);
+   tag('PLATFORM',1386,272,320,38,dark);
+   text('07',1386,406,338,215,dark,{wrap:false});
+   for(let i=0;i<28;i++)shape('条码',1233+11.2*i,602,i%3===0?7:i%5===0?5:2,114,dark);
+   tag('KEEP THIS TICKET',1386,707,320,28,dark);
+ }
+ if(key==='sender'){
+   W=1400;H=1080;bg='#16181e';
+   const mint='#c7ff8d',pic=photo(700,515,1296,750);
+   fx(pic,'duskBits',{amount:94,detail:22,speed:animated?1:0},{color:'#11172b',color2:mint});
+   moveFx(pic,'scanWeft',{amount:52});
+   tag('AF://UNDELIVERED',430,76,755,42,mint,'left');
+   tag('TX   0 / 1',1136,76,412,32,mint,'right');
+   shape('警告窗口',700,521,710,238,'#16181e');
+   shape('标题栏',700,423,710,58,mint);
+   tag('TRANSMISSION ERROR',588,425,452,31,ink,'left');
+   text('×',1010,422,62,48,ink);
+   text('信号消失在这里。',700,546,660,71,mint,{font:'monospace'});
+   tag('> RETRY',208,978,302,48,mint,'left');
+   breathe(shape('终端光标',308,977,24,54,mint),16,0,70);
+   tag('LAST SEEN  /  03:17',1020,978,650,32,mint,'right');
+ }
+ if(key==='bloom'){
+   W=1200;H=1500;bg='#212042';
+   const sun='#ffc85f',lime='#d4e1fa',pic=photo(600,642,1070,838);
+   fx(pic,'duotone',{amount:95},{color:'#232048',color2:'#c799bf'});
+   moveFx(pic,'riverLights',{detail:58,amount:74});
+   tag('EXHIBITION    /    06',405,104,680,38,lime,'left');
+   tag('20:00  —  23:00',918,104,432,32,lime,'right');
+   for(let n=0;n<18;n++){
+    const a=n*Math.PI/9,r=180;
+    const ray=shape('放射线',857+Math.cos(a)*r,523+Math.sin(a)*r,140,5,sun,{rotation:n*20});
+    breathe(ray,Math.cos(a)*30,Math.sin(a)*30,80);
+   }
+   dot(857,523,114,sun);
+   text('花火圖譜',602,1218,1100,240,sun,{...title,textScaleX:1.05});
+   rule(600,1370,1070,lime);
+   tag('THE ATLAS OF LIGHT      /      SUMMER ARCHIVE',600,1430,1070,36,lime);
+ }
  if(key==='eva'){
    W=1400;H=1000;bg='#100f0e';
    tag('AFTERIMAGE     /     THE LAST REEL',386,60,650,25,paper,'left');

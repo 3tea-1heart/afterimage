@@ -1,4 +1,4 @@
-# AFTERIMAGE 程序与 AI 接口 v16
+# AFTERIMAGE 程序与 AI 接口 v17
 
 启动本机服务，并在浏览器的“设置”勾选“启用程序 / AI 自动化接口”后保存。编辑器必须保持打开。HTTP 服务仅监听 127.0.0.1；GitHub Pages / EXE 内部页面不运行这个 Node 服务，只保留页面内 API。
 
@@ -95,7 +95,7 @@ await afterimage.refreshPreview(); // 刷新当前预览，返回预览像素尺
 
 ## V16 局部蒙版和区间
 
-页面接口版本为 `16.0`。工程可含 `workArea`，其中 start、end 是秒数，位于总时长内，区间至少约 0.05 秒。在时间轴用 I / O 设置。用 setCanvas 更改总时长会清除区间。
+V16 引入以下字段。工程可含 `workArea`，其中 start、end 是秒数，位于总时长内，区间至少约 0.05 秒。在时间轴用 I / O 设置。用 setCanvas 更改总时长会清除区间。
 
 setLayer 的 values 可写入 brushMask，以下例子会在图层中心遮去一个圆形区域。将 id 替换为目标图层的实际 id。
 
@@ -104,3 +104,12 @@ setLayer 的 values 可写入 brushMask，以下例子会在图层中心遮去�
 ```
 
 笔触 mode 为 hide 或 show，在反相前依序累积遮挡或恢复。x、y 是图层局部归一化坐标，radius 相对图层长边，硬度和不透明度取 0 至 1。最多 200 笔，每笔 1 至 4096 点。可设置 disabled 临时跳过蒙版。新的 addEffect 类型包括 mirage、fluted、tidal、auroraInk 和 orbitPress。
+
+## V17 · 工程字段与兼容性
+
+页面接口版本为 `17.0`，JSON 工程仍为 version 1。建议使用同版或新版编辑器。旧版无法识别下列新效果与笔触。
+
+- 新效果 ID 有 `scanWeft`、`inkDrift`、`duskBits`、`riverLights` 和 `remap`。色卡用 `effect.map` 保存 1 至 8 对原色、目标色，例如 `[["#161821","#162856"],["#faf1e0","#fad795"]]`。
+- 图片层 `filmstrip` 的 w、h、cols、count、length 分别表示帧宽高、列数、帧数和秒数。图片源是内嵌帧图集。选区含 feather，paint 新增 gradient、fill、clear。
+- 文字可带 fontFamily、psFont、italic 和 weight。字体数据保留在本机，工程仅记名称。
+- PSD、视频及其他格式转换从编辑器操作。HTTP / CLI 导出仍为 PNG。请参阅 [V17 操作指南](../V17.md)。

@@ -50,7 +50,7 @@ export function sequenceTools({doc,selected,clock,seek,notice,edit}){
     $('rangeLabel').textContent=(state.workArea?'循环 ':'全长 ')+r.start.toFixed(2)+' – '+r.end.toFixed(2)+' s';
     $('trimWork').disabled=!state.workArea;
     $('rangeReset').disabled=!state.workArea;
-    $('rangeExportRow').hidden=!state.workArea||!['gif','video'].includes($('exportFormat').value);
+    $('rangeExportRow').hidden=!state.workArea||!['gif','video','mp4'].includes($('exportFormat').value);
     $('rangeExport').options[1].textContent='工作区间 · '+r.length.toFixed(2)+' 秒';
     $('timelineToggle').textContent=(state.workArea?'区间':'时间轴')+($('timelinePanel').hidden?' ▾':' ▴');
   }

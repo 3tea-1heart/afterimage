@@ -24,3 +24,11 @@
 - `vendor/GLTFLoader.js` · 119,634 bytes · SHA256 `515e48b60852e33284cae6d0560fda59ad7e1d16956c88f207da5f83470b2bec`
 - `vendor/BufferGeometryUtils.js` · 36,986 bytes · SHA256 `f07a335d7603eb09a46536fd8492bcb7ae8ef9c99b9c06e9910b2958f0b87310`
 - `vendor/RoomEnvironment.js` · 5,093 bytes · SHA256 `d1883079b621491972d304d0b0737cd7e1ce0947ebf0233f46d900b3af61e4d4`
+
+## V17 · 按需加载的本地编解码组件
+
+[许可全文](vendor/CODECS-LICENSE.txt)随网页版及应用分发。以下组件通过 esbuild 打包为浏览器 ES 模块，未修改上游源码。源码仓库中的 tools/codecs17/package-lock.json 记录各版本与校验值。在 tools/codecs17 中运行 npm ci --ignore-scripts 和 node build.cjs 即可重建。
+
+- [ag-psd 34.2.6](https://github.com/Agamnentzar/ag-psd) 与 [UTIF 3.1.0](https://github.com/photopea/UTIF.js) 用于 PSD 和 TIFF，沿用 MIT 许可。另含 base64-js、pako 2.1.0 和 1.0.11。
+- [Mediabunny 1.66.7 对应源码下载](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz)适用 [MPL 2.0](https://mozilla.org/MPL/2.0/)，用来封装浏览器编码的 MP4。
+- 菜单中的额外字体引用用户设备上已安装的字体。发行包不附带私人字体、参考工程或用户导入的照片。

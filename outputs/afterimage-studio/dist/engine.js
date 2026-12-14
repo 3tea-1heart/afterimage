@@ -1,4 +1,6 @@
 import {applyBrushMask} from './brush-mask.js';
+import {PRESS,PRESS_LOOKS,printFrame} from './press.js';
+import {fontCSS} from './type.js';
 import {KINETIC,MOTION_PRINTS,kineticCPU} from './kinetic.js';
 import {runEffects,gpuStatus} from './gpu.js';
 import {DARKROOM, PRINTS, develop} from './darkroom.js';
@@ -47,7 +49,7 @@ export const EFFECTS={
  cycle:{name:'色相循环',cat:'实验',icon:'◎',desc:'周期性变色，非索引色动画',params:[p('hue','起始色相',0,360,0),p('turns','每循环圈数',0,4,1),p('amount','混合强度',0,100,100)]},
  kaleido:{name:'镜像万花筒',cat:'实验',icon:'✺',desc:'用镜像扇区重组图像',params:[p('segments','扇区数量',2,12,6),p('rotation','旋转角度',0,360,0),p('speed','每循环圈数',0,2,0)]}
 };
-Object.assign(EFFECTS,KINETIC,DARKROOM,PHOTO_MOTION,MOTION_EFFECTS,GAME_EFFECTS,MATERIAL_EFFECTS,ART_EFFECTS,EXTRA_EFFECTS,COLLECTION_EFFECTS,OPTICS_EFFECTS);
+Object.assign(EFFECTS,PRESS,KINETIC,DARKROOM,PHOTO_MOTION,MOTION_EFFECTS,GAME_EFFECTS,MATERIAL_EFFECTS,ART_EFFECTS,EXTRA_EFFECTS,COLLECTION_EFFECTS,OPTICS_EFFECTS);
 export const makeEffect=(type,params={})=>({id:crypto.randomUUID(),type,enabled:true,open:false,target:'all',params:Object.fromEntries(EFFECTS[type].params.map(x=>[x.key,x.value])),...((EFFECTS[type].color)?{color:EFFECTS[type].color}:{}),...((EFFECTS[type].color2)?{color2:EFFECTS[type].color2}:{}),...params});
 const fx=(type,params={},rest={})=>({type,params,...rest});
 export const PRESETS=[
@@ -64,7 +66,7 @@ export const PRESETS=[
  {name:'银盐幽灵',en:'SILVER GHOST',cat:'实验',chain:[fx('tone',{contrast:12,saturation:-100,warmth:0}),fx('solarize',{threshold:135,amount:90}),fx('duotone',{amount:70},{color:'#253440',color2:'#d3ded6'})]},
  {name:'酸性色流',en:'CHROMA DRIFT',cat:'实验',chain:[fx('tone',{contrast:20,saturation:50,warmth:0}),fx('cycle',{hue:25,turns:1,amount:100}),fx('grain',{amount:8,speed:0})]}
 ];
-PRESETS.unshift(...MOTION_PRINTS,...PRINTS);
+PRESETS.unshift(...PRESS_LOOKS,...MOTION_PRINTS,...PRINTS);
 PRESETS.push(...PHOTO_PRESETS,...GAME_PRESETS,...ART_PRESETS,...EXTRA_PRESETS,...COLLECTION_PRESETS,...OPTICS_PRESETS);
 PRESETS.push(
 {name:'余烬漂浮',en:'AFTER THE FIRE',cat:'实验',desc:'暖色胶片、漂浮火星与轻微暗角',chain:[fx('film',{amount:35,fade:7}),fx('embers',{amount:60,count:90,speed:1,seed:23}),fx('vignette',{amount:22,size:65})]},
@@ -89,9 +91,9 @@ export function applyEffect(c,e,t=0,duration=5){if(!e.enabled)return c;const w=c
  case 'solarize':mapPixels(c,(a,i)=>{for(let j=0;j<3;j++)if(a[i+j]>p.threshold)a[i+j]=a[i+j]*(1-p.amount/100)+(255-a[i+j])*p.amount/100});break;
  case 'pixel':{const size=Math.max(1,p.size*s),sm=canvas(w/size,h/size),cx=sm.getContext('2d');cx.drawImage(c,0,0,sm.width,sm.height);x.clearRect(0,0,w,h);x.imageSmoothingEnabled=false;x.drawImage(sm,0,0,w,h);x.imageSmoothingEnabled=true;break;}
  case 'dither':{const matrix=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],size=Math.max(1,Math.round(p.size*s));mapPixels(c,(a,i,xx,yy)=>{const n=(matrix[(Math.floor(yy/size)%4)*4+Math.floor(xx/size)%4]/16-.5)*p.amount/100*255/(p.levels-1);const v=Math.round(clamp(lum(a,i)+n)/255*(p.levels-1))*255/(p.levels-1);a[i]=a[i+1]=a[i+2]=v});break;}
- case 'rgb':{const im=x.getImageData(0,0,w,h),a=im.data,b=new Uint8ClampedArray(a),v=p.amount*s*(p.speed?(.7+.3*Math.sin(t*p.speed*Math.PI*2)):1),dx=Math.round(Math.cos(p.angle*Math.PI/180)*v),dy=Math.round(Math.sin(p.angle*Math.PI/180)*v);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4,r=(Math.max(0,Math.min(h-1,yy+dy))*w+Math.max(0,Math.min(w-1,xx+dx)))*4,bl=(Math.max(0,Math.min(h-1,yy-dy))*w+Math.max(0,Math.min(w-1,xx-dx)))*4;a[i]=b[r];a[i+2]=b[bl+2]}x.putImageData(im,0,0);break;}
+ case 'rgb':{const im=x.getImageData(0,0,w,h),a=im.data,b=new Uint8ClampedArray(a),v=p.amount*s*(p.speed?(.7+.3*Math.sin(t/duration*Math.max(1,Math.round(duration*p.speed))*Math.PI*2)):1),dx=Math.round(Math.cos(p.angle*Math.PI/180)*v),dy=Math.round(Math.sin(p.angle*Math.PI/180)*v);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4,r=(Math.max(0,Math.min(h-1,yy+dy))*w+Math.max(0,Math.min(w-1,xx+dx)))*4,bl=(Math.max(0,Math.min(h-1,yy-dy))*w+Math.max(0,Math.min(w-1,xx-dx)))*4;a[i]=b[r];a[i+2]=b[bl+2]}x.putImageData(im,0,0);break;}
  case 'crt':{const spacing=Math.max(2,p.spacing*s),offset=(t*p.speed*25)%spacing;x.save();x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(0,0,0,${p.amount/100*.65})`;for(let yy=offset;yy<h;yy+=spacing)x.fillRect(0,yy,w,Math.max(1,spacing*.35));x.restore();break;}
- case 'glitch':{const z=copy(),seed=Math.floor(t*p.speed*8);for(let k=0;k<p.bands;k++){const yy=Math.floor(noise(k,2,seed)*h),hh=Math.max(1,Math.floor(noise(k,3,seed)*h*.04)),dx=(noise(k,4,seed)-.5)*p.amount*s*2;x.clearRect(0,yy,w,hh);x.drawImage(z,0,yy,w,Math.min(hh,h-yy),dx,yy,w,Math.min(hh,h-yy));}break;}
+ case 'glitch':{const z=copy(),seed=Math.floor((t%duration)*p.speed*8);for(let k=0;k<p.bands;k++){const yy=Math.floor(noise(k,2,seed)*h),hh=Math.max(1,Math.floor(noise(k,3,seed)*h*.04)),dx=(noise(k,4,seed)-.5)*p.amount*s*2;x.clearRect(0,yy,w,hh);for(const offset of [dx,dx+(dx>0?-w:w)])x.drawImage(z,0,yy,w,Math.min(hh,h-yy),offset,yy,w,Math.min(hh,h-yy));}break;}
  case 'vignette':{const grad=x.createRadialGradient(w/2,h/2,Math.min(w,h)*p.size/200,w/2,h/2,Math.hypot(w,h)/2);grad.addColorStop(0,'transparent');grad.addColorStop(1,`rgba(0,0,0,${p.amount/100})`);x.save();x.globalCompositeOperation='source-atop';x.fillStyle=grad;x.fillRect(0,0,w,h);x.restore();break;}
  case 'light':{const cx=w*p.x/100,cy=h*p.y/100,rad=Math.max(w,h)*p.size/100,co=rgb(e.color),g=x.createRadialGradient(cx,cy,0,cx,cy,rad);g.addColorStop(0,`rgba(${co.join(',')},${p.amount/100})`);g.addColorStop(1,`rgba(${co.join(',')},0)`);x.save();x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,w,h);x.restore();break;}
  case 'bars':x.save();x.fillStyle='#080b09';x.fillRect(0,0,w,h*p.amount/100);x.fillRect(0,h*(1-p.amount/100),w,h*p.amount/100);x.restore();break;
@@ -103,15 +105,22 @@ export function applyEffect(c,e,t=0,duration=5){if(!e.enabled)return c;const w=c
  case 'minimum':{const im=x.getImageData(0,0,w,h),a=im.data,b=new Uint8ClampedArray(a),r=Math.max(1,Math.round(p.radius*s));for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4;for(let j=0;j<3;j++){let v=255;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const q=(Math.max(0,Math.min(h-1,yy+dy))*w+Math.max(0,Math.min(w-1,xx+dx)))*4;v=Math.min(v,b[q+j])}a[i+j]=v;}}x.putImageData(im,0,0);break;}
  case 'cycle':{const z=copy();x.save();x.clearRect(0,0,w,h);x.filter='none';x.globalAlpha=1-p.amount/100;x.drawImage(z,0,0);x.globalAlpha=p.amount/100;x.filter=`hue-rotate(${p.hue+t/duration*loopCycles(p.turns)*360}deg)`;x.globalCompositeOperation='lighter';x.drawImage(z,0,0);x.restore();break;}
  case 'kaleido':{const im=x.getImageData(0,0,w,h),a=im.data,b=new Uint8ClampedArray(a),sector=Math.PI*2/p.segments,rot=p.rotation*Math.PI/180+t/duration*loopCycles(p.speed)*Math.PI*2;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=xx-w/2,dy=yy-h/2,r=Math.hypot(dx,dy);let ang=((Math.atan2(dy,dx)+rot)%sector+sector)%sector;ang=Math.min(ang,sector-ang);const sx=Math.max(0,Math.min(w-1,Math.round(w/2+r*Math.cos(ang)))),sy=Math.max(0,Math.min(h-1,Math.round(h/2+r*Math.sin(ang)))),i=(yy*w+xx)*4,q=(sy*w+sx)*4;for(let j=0;j<4;j++)a[i+j]=b[q+j]}x.putImageData(im,0,0);break;}
- default:if(KINETIC[e.type])return kineticCPU(c,e,t,duration);if(DARKROOM[e.type])return develop(c,e,t,duration);if(PHOTO_MOTION[e.type])return applyPhotoMotion(c,e,t,duration);if(MOTION_EFFECTS[e.type])return applyMotionFx(c,e,t,duration);if(GAME_EFFECTS[e.type])return applyGameArt(c,e,t,duration);if(MATERIAL_EFFECTS[e.type])return applyMaterial(c,e);if(ART_EFFECTS[e.type])return applyArt(c,e);if(OPTICS_EFFECTS[e.type])return applyOptics(c,e,t,duration);return COLLECTION_EFFECTS[e.type]?applyCollection(c,e,t,duration):applyExtra(c,e,t,duration);
+ default:if(PRESS[e.type])return printFrame(c,e,t,duration);if(KINETIC[e.type])return kineticCPU(c,e,t,duration);if(DARKROOM[e.type])return develop(c,e,t,duration);if(PHOTO_MOTION[e.type])return applyPhotoMotion(c,e,t,duration);if(MOTION_EFFECTS[e.type])return applyMotionFx(c,e,t,duration);if(GAME_EFFECTS[e.type])return applyGameArt(c,e,t,duration);if(MATERIAL_EFFECTS[e.type])return applyMaterial(c,e);if(ART_EFFECTS[e.type])return applyArt(c,e);if(OPTICS_EFFECTS[e.type])return applyOptics(c,e,t,duration);return COLLECTION_EFFECTS[e.type]?applyCollection(c,e,t,duration):applyExtra(c,e,t,duration);
  }return c;
 }
+function filmFrame(image,s,t){
+ if(!s||!image)return image;
+ const i=Math.min(s.count-1,Math.floor((Math.max(0,t)%s.length)*s.count/s.length));
+ const c=canvas(s.w,s.h);
+ c.getContext('2d').drawImage(image,(i%s.cols)*s.w,Math.floor(i/s.cols)*s.h,s.w,s.h,0,0,s.w,s.h);
+ return c;
+}
 export function drawLayer(ctx,l,assets,t,duration){l=layerPose(l,t,duration);ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.rotation*Math.PI/180);ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend||'source-over';if(l.shadow){ctx.shadowColor='#0009';ctx.shadowBlur=l.shadow;ctx.shadowOffsetX=l.shadow*.35;ctx.shadowOffsetY=l.shadow*.6;}
- if(l.type==='image'){const raw=assets.get(l.src),im=raw?paintedImage(repairedImage(raw,l.heals),l.paint,JSON.stringify(l.heals||[])):null;if(l.player){drawMusicPlayer(ctx,l,im);}else if(im){if(l.fit==='cover'){const crop=cropRect(im,l);ctx.drawImage(im,crop.x,crop.y,crop.w,crop.h,-l.w/2,-l.h/2,l.w,l.h)}else ctx.drawImage(im,-l.w/2,-l.h/2,l.w,l.h)};}
- else if(l.type==='text'||l.type==='sticker'){if(l.glow){ctx.shadowColor=l.glowColor||'#c5a953';ctx.shadowBlur=l.glow;}ctx.scale(l.textScaleX||1,1);ctx.fillStyle=l.color;ctx.strokeStyle=l.strokeColor||'#17231e';ctx.lineWidth=l.stroke||0;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${l.weight||700} ${l.fontSize}px ${l.font==='monospace'?'Consolas, Microsoft YaHei, monospace':l.font==='serif'?'SimSun, serif':'Arial, Microsoft YaHei, sans-serif'}`;const content=l.content||'';if(l.layout==='circle'){const chars=Array.from(content),radius=Math.max(20,l.w/2),off=l.animate?t/duration*Math.PI*2:0;chars.forEach((ch,i)=>{const a=-Math.PI/2+i*Math.PI*2/Math.max(chars.length,1)+off;ctx.save();ctx.translate(Math.cos(a)*radius,Math.sin(a)*radius);ctx.rotate(a+Math.PI/2);if(l.stroke)ctx.strokeText(ch,0,0);ctx.fillText(ch,0,0);ctx.restore()});}else{const lines=wrapLines(ctx,content,l.w,l.wrap!==false);ctx.textAlign=l.align||'center';lines.forEach((line,i)=>{const y=(i-(lines.length-1)/2)*l.fontSize*(l.lineHeight||1.35);if(l.animate){let chars=Array.from(line),width=ctx.measureText(line).width,xx=-width/2;for(let j=0;j<chars.length;j++){const cw=ctx.measureText(chars[j]).width,yy=y+Math.sin(j*.55+t/duration*Math.PI*2)*l.fontSize*.2;if(l.stroke)ctx.strokeText(chars[j],xx+cw/2,yy);ctx.fillText(chars[j],xx+cw/2,yy);xx+=cw}}else{const tx=l.align==='left'?-l.w/2:l.align==='right'?l.w/2:0;if(l.stroke)ctx.strokeText(line,tx,y);ctx.fillText(line,tx,y)}})}}
+ if(l.type==='image'){const raw=filmFrame(assets.get(l.src),l.filmstrip,t),im=raw?paintedImage(repairedImage(raw,l.heals),l.paint,JSON.stringify(l.heals||[])):null;if(l.player){drawMusicPlayer(ctx,l,im);}else if(im){if(l.fit==='cover'){const crop=cropRect(im,l);ctx.drawImage(im,crop.x,crop.y,crop.w,crop.h,-l.w/2,-l.h/2,l.w,l.h)}else ctx.drawImage(im,-l.w/2,-l.h/2,l.w,l.h)};}
+ else if(l.type==='text'||l.type==='sticker'){if(l.glow){ctx.shadowColor=l.glowColor||'#c5a953';ctx.shadowBlur=l.glow;}ctx.scale(l.textScaleX||1,1);ctx.fillStyle=l.color;ctx.strokeStyle=l.strokeColor||'#17231e';ctx.lineWidth=l.stroke||0;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=fontCSS(l);const content=l.content||'';if(l.layout==='circle'){const chars=Array.from(content),radius=Math.max(20,l.w/2),off=l.animate?t/duration*Math.PI*2:0;chars.forEach((ch,i)=>{const a=-Math.PI/2+i*Math.PI*2/Math.max(chars.length,1)+off;ctx.save();ctx.translate(Math.cos(a)*radius,Math.sin(a)*radius);ctx.rotate(a+Math.PI/2);if(l.stroke)ctx.strokeText(ch,0,0);ctx.fillText(ch,0,0);ctx.restore()});}else{const lines=wrapLines(ctx,content,l.w,l.wrap!==false);ctx.textAlign=l.align||'center';lines.forEach((line,i)=>{const y=(i-(lines.length-1)/2)*l.fontSize*(l.lineHeight||1.35);if(l.animate){let chars=Array.from(line),width=ctx.measureText(line).width,xx=-width/2;for(let j=0;j<chars.length;j++){const cw=ctx.measureText(chars[j]).width,yy=y+Math.sin(j*.55+t/duration*Math.PI*2)*l.fontSize*.2;if(l.stroke)ctx.strokeText(chars[j],xx+cw/2,yy);ctx.fillText(chars[j],xx+cw/2,yy);xx+=cw}}else{const tx=l.align==='left'?-l.w/2:l.align==='right'?l.w/2:0;if(l.stroke)ctx.strokeText(line,tx,y);ctx.fillText(line,tx,y)}})}}
  else if(l.type==='shape'){ctx.fillStyle=l.color;ctx.strokeStyle=l.color;ctx.lineWidth=l.stroke||4;if(l.shape==='line'){ctx.beginPath();ctx.moveTo(-l.w/2,-l.h/2);ctx.lineTo(l.w/2,l.h/2);ctx.stroke();}else if(l.shape==='circle'){ctx.beginPath();ctx.ellipse(0,0,l.w/2,l.h/2,0,0,Math.PI*2);ctx.fill()}else ctx.fillRect(-l.w/2,-l.h/2,l.w,l.h);}
  ctx.restore();}
-function applyLayerMask(c,l,scale,t,duration){
+export function applyLayerMask(c,l,scale,t,duration){
  applyBrushMask(c,l,scale);const m=l.mask;if(!m||m.type==='none')return;const pose=layerPose(l,t,duration),mask=canvas(c.width,c.height),mx=mask.getContext('2d');
  mx.save();mx.scale(scale,scale);mx.translate(pose.x,pose.y);mx.rotate(pose.rotation*Math.PI/180);mx.translate(pose.w*(m.x-50)/100,pose.h*(m.y-50)/100);mx.fillStyle='#fff';mx.filter=m.feather?`blur(${m.feather*scale}px)`:'none';
  const mw=pose.w*m.w/100,mh=pose.h*m.h/100;if(m.type==='ellipse'){mx.beginPath();mx.ellipse(0,0,mw/2,mh/2,0,0,Math.PI*2);mx.fill()}else mx.fillRect(-mw/2,-mh/2,mw,mh);mx.restore();
@@ -133,7 +142,7 @@ function effectSig(effects){
  let out='';
  for(const e of effects){const p=e.params||{};out+=e.type;
   for(const k of Object.keys(p).sort())out+='|'+k+'='+p[k];
-  if(e.color)out+='|c='+e.color;if(e.color2)out+='|c2='+e.color2;if(e.enabled===false)out+='|off';
+  if(e.map)out+=JSON.stringify(e.map);if(e.color)out+='|c='+e.color;if(e.color2)out+='|c2='+e.color2;if(e.enabled===false)out+='|off';
   out+=';'}
  return out;
 }
@@ -142,7 +151,7 @@ function layerSig(l){
 }
 // 只有带运动参数的效果与文字动画会随时间变化，其余效果在整个时间轴上是静态的。
 function timeBound(l,effects){if(effects.some(e=>PHOTO_MOTION[e.type]&&e.params.speed>0))return true;
- if(l.animate)return true;
+ if(l.animate||l.filmstrip)return true;
  for(const e of effects){const p=e.params||{};if(p.speed>0||(e.type==='cycle'&&p.turns>0))return true}
  return false;
 }
@@ -161,7 +170,7 @@ export function render(doc,assets,maxSide=1000,t=0,bypass=false){
  for(const source of doc.layers){const alpha=clipAlpha(source,t,doc.duration);if(source.hidden||alpha<=0)continue;const evaluated=layerPose(source,t,doc.duration),l={...evaluated,opacity:evaluated.opacity*alpha,keyframes:undefined,motion:undefined};if(source.type==='adjustment'){if(bypass)continue;const adjusted=canvas(w,h);adjusted.getContext('2d').drawImage(c,0,0);runEffects(adjusted,doc.effects.filter(e=>e.target===source.id),Math.max(0,t-(source.timing?.sourceStart??source.timing?.start??0)),doc.duration,applyEffect);const masked=(source.brushMask&&!source.brushMask.disabled)||(source.mask&&source.mask.type!=='none');if(masked)applyLayerMask(adjusted,l,sc,t,doc.duration);if(!l.blend||l.blend==='source-over'){const original=ctx.getImageData(0,0,w,h),a=original.data,b=adjusted.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<a.length;i+=4){const amount=l.opacity/100*(masked?(a[i+3]?Math.min(1,b[i+3]/a[i+3]):0):1);for(let k=0;k<3;k++)a[i+k]=a[i+k]*(1-amount)+b[i+k]*amount;}ctx.putImageData(original,0,0);}else{ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(adjusted,0,0);ctx.restore();}continue;}const effects=bypass?[]:doc.effects.filter(e=>e.target===l.id&&e.enabled);const localTime=Math.max(0,t-(source.timing?.sourceStart??source.timing?.start??0));if(l.quad){const pose=layerPose(l,t,doc.duration),lw=Math.max(1,Math.min(4096,Math.round(pose.w))),lh=Math.max(1,Math.min(4096,Math.round(pose.h))),pad=Math.ceil(Math.max(0,...effects.map(effectPad))*(lw/1200))+2,localLayer={...source,quad:undefined,x:lw/2+pad,y:lh/2+pad,w:lw,h:lh,rotation:0,opacity:100,blend:'source-over',motion:undefined,keyframes:undefined,timing:undefined},local=render({...doc,width:lw+pad*2,height:lh+pad*2,transparent:true,layers:[localLayer],effects:effects.map(e=>({...e,target:localLayer.id}))},assets,Math.max(1,Math.max(lw+pad*2,lh+pad*2)*sc),localTime,bypass),q=documentQuad(pose).map(([x,y])=>[x*sc,y*sc]),out=warp(local,q,w,h,[pad*sc,pad*sc,lw*sc,lh*sc]);ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(out,0,0);ctx.restore();continue;}
   if(effects.length){
    const pose=layerPose(l,t,doc.duration),lw=Math.max(1,Math.round(pose.w*sc)),lh=Math.max(1,Math.round(pose.h*sc)),pad=Math.ceil(Math.max(0,...effects.map(effectPad))*(lw/1200))+2;
-   const key=gpuStatus().preference+'#'+layerSig(source)+'#'+effectSig(effects)+'#'+lw+'x'+lh+'+'+pad+'+'+Math.round(sc*1000)+'+'+doc.duration+'#'+(timeBound(source,effects)?Math.round(localTime*30)/30:0);
+   const key=gpuStatus().preference+'#'+layerSig(source)+'#'+effectSig(effects)+'#'+lw+'x'+lh+'+'+pad+'+'+Math.round(sc*1000)+'+'+doc.duration+'#'+(timeBound(source,effects)?Math.round(localTime*1000)/1000:0);
    const local=cachedLocal(key,()=>{
     const box=canvas(lw+pad*2,lh+pad*2),ox=box.getContext('2d',{willReadFrequently:true});
     ox.translate(pad,pad);ox.scale(lw/pose.w,lh/pose.h);
@@ -173,9 +182,9 @@ export function render(doc,assets,maxSide=1000,t=0,bypass=false){
    if((l.brushMask&&!l.brushMask.disabled)||(l.mask&&l.mask.type!=='none'))applyLayerMask(lc,l,sc,t,doc.duration);
    ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(lc,0,0);ctx.restore();
   }else if((l.brushMask&&!l.brushMask.disabled)||(l.mask&&l.mask.type!=='none')){
-   const lc=canvas(w,h),lx=lc.getContext('2d');lx.scale(sc,sc);drawLayer(lx,{...l,opacity:100,blend:'source-over'},assets,t,doc.duration);lx.setTransform(1,0,0,1,0,0);applyLayerMask(lc,l,sc,t,doc.duration);
+   const lc=canvas(w,h),lx=lc.getContext('2d');lx.scale(sc,sc);drawLayer(lx,{...l,opacity:100,blend:'source-over'},assets,localTime,doc.duration);lx.setTransform(1,0,0,1,0,0);applyLayerMask(lc,l,sc,t,doc.duration);
    ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(lc,0,0);ctx.restore();
-  }else{ctx.save();ctx.scale(sc,sc);drawLayer(ctx,l,assets,t,doc.duration);ctx.restore()}
+  }else{ctx.save();ctx.scale(sc,sc);drawLayer(ctx,l,assets,localTime,doc.duration);ctx.restore()}
  }
  if(!bypass)runEffects(c,doc.effects.filter(e=>e.target==='all'),t,doc.duration,applyEffect);return c;
 }

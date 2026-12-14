@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "ag-psd": "^34.2.6",
+    "esbuild": "^0.28.2",
+    "mediabunny": "^1.66.7",
+    "utif": "^3.1.0"
+  }
+}
