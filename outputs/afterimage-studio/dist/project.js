@@ -1,3 +1,4 @@
+import {LETTERS,DECALS} from './millennium.js';
 import {validMap} from './press.js';
 import {validBrushMask} from './brush-mask.js';
 import {validQuad} from './perspective.js';
@@ -22,6 +23,9 @@ export function validateProject(v){
    const s=l.filmstrip;
    if(l.type!=='image'||!s||![s.w,s.h,s.cols,s.count].every(n=>Number.isInteger(n)&&n>=1)||s.w>640||s.h>640||s.count>90||s.cols>10||!num(s.length,.001,30))fail('动态片段无效');
   }
+  if(l.lettering!==undefined&&(l.type!=='text'||typeof l.lettering!=='string'||!Object.hasOwn(LETTERS,l.lettering)))fail('艺术字样式无效');
+  if(l.depth!==undefined&&!num(l.depth,0,28))fail('立体厚度无效');
+  if(l.decal!==undefined&&(l.type!=='shape'||typeof l.decal!=='string'||!Object.hasOwn(DECALS,l.decal)))fail('贴纸样式无效');
   if(l.fontFamily!==undefined&&(typeof l.fontFamily!=='string'||!/^[\w\u3400-\u9fff .-]{1,80}$/.test(l.fontFamily)))fail('字体名称无效');
   if(l.psFont!==undefined&&(typeof l.psFont!=='string'||!/^[\w.-]{1,80}$/.test(l.psFont)))fail('字体标识无效');
   if(l.italic!==undefined&&typeof l.italic!=='boolean')fail('文字倾斜无效');

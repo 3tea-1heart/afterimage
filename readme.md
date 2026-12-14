@@ -4,6 +4,22 @@
 
 [下载 V17.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v17.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V17-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
+[ChatGPT 个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site) · [V17.1 千禧电台指南](outputs/V17.1.md) · [版式与配方](outputs/V17.1-looks.jpg) · [艺术字工作台](outputs/V17.1-type.png)
+
+## 作者作品
+
+[![晚自习，色相循环、木版纹理与蓝晒印相](outputs/gallery/study.webp)](outputs/gallery/study.webp)
+
+**晚自习**　蓝晒印相、纸纹、色相循环与电影裁边。
+
+| [![铃音与大阪](outputs/gallery/osaka.webp)](outputs/gallery/osaka.webp) | [![三途川](outputs/gallery/river.webp)](outputs/gallery/river.webp) | [![代码被诅咒了](outputs/gallery/curse.webp)](outputs/gallery/curse.webp) |
+| :--- | :--- | :--- |
+| **铃音与大阪** · 像素排序与双色套印 | **三途川** · 流光等色线与浮世绘木版 | **代码被诅咒了** · 信号故障与棱镜长虹 |
+
+点击打开大图。四幅静态成片直接从作者的余像工程导出，作品版权归各自权利人，代码许可不涵盖这些示例。
+
+## 以往版本
+
 [V17 走版与换色指南](outputs/V17.md) · [八套动态配方](outputs/V17-motion.gif) · [三套模板及配方样片](outputs/V17-looks.jpg) · [桌面换色](outputs/V17-colors.png) · [手机换色](outputs/V17-mobile.png)
 
 [V16 动态暗房与操作指南](outputs/V16.md) · [六套动态样片](outputs/V16-motion.gif) · [八套版式](outputs/V16-looks.jpg)
@@ -14,13 +30,13 @@
 
 **不用安装，也不用准备照片。** [打开网页版](https://3tea-1heart.github.io/afterimage/)，直接使用内置的「旷野来信 · 示例」。选「潮汐暗房」，点「原图对比」并拖动画面上的分界线看变化；再点「导出作品」，选 PNG 和 800 px，可下载一张 800 × 400 的示例图。
 
-Windows 用户可到 Releases 下载 `Afterimage-17.0.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
+Windows 用户可到 Releases 下载 `Afterimage-17.1.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
 
 **导入照片 → 选中图层 → 套用配方 → 调整文字和效果 → 导出。** 想以后接着改，请另存工程 JSON；文件会包含原图和历史分支，只想分享成片就分享导出的图片或视频。
 
 ## 可以用它做什么？
 
-- **90 种效果、108 套配方。** 试试时隙织影、走版印刷、暮色点阵、渡灯和色卡映射。11 套版式可勾选动态版。手机可在底栏切换画布、素材、调整、图层与动态，更多菜单中可以保存工程。
+- **93 种效果、114 套配方、15 套版式。** 试试镭射箔、雪夜显像、碳粉复印与色卡映射。打开「元素」添加六种千禧艺术字与十张矢量贴纸。版式可勾选动态版。手机可在底栏切换画布、素材、调整、图层与动态，更多菜单中可以保存工程。
 - **修图和排版：**编辑图层、混合模式、曲线、色彩、蒙版和文字，用画笔、修复工具或四角透视处理局部。
 - **做出另一种媒介的质感：**从胶片、像素、CRT 等配方起步，或把照片放进相框、CD、屏幕等物件模板。
 - **让画面动起来：**给图层加关键帧，在时间轴安排片段，输出 GIF、无声 WebM 或受设备支持的 MP4。可采样视频和 GIF 为循环图层，仍缺完整视频轨和音轨混音。
@@ -60,6 +76,14 @@ Windows 用户可到 Releases 下载 `Afterimage-17.0.0-setup.exe`（未签名�
 从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。V15 重排桌面和手机工作区，引入实时直方图、分区染色和水光等效果。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
 
 ## 版本与更新历史
+
+### 2026-12-15 · V17.1.0 · 千禧电台
+
+- 在 GitHub 介绍页加入作者指定的四幅作品成片，预览使用 WebP，未提交工程、个人素材库或参考截图。新增个人首页站点同步约定，继续使用原站点地址与可见范围。
+- 参考 29 份去重素材，加入六套可编辑艺术字、十张矢量贴纸、四套可切换动态版的模板、三种效果和六套配方。[实拍与操作指南](outputs/V17.1.md)含版式、工作台与限制。
+- 优化四种动态处理、图层缓存、无蒙版图层合成、自动保存与示例图编码。工作区分离二进制素材与历史并只更新变化的素材。导出面板新增 AIZ 紧凑工程，JSON 继续可用。五个标签的 Chrome 存储估算从 29.0 MB 降至 14.8 MB。耗时与占用随设备和工程变化。
+- 26 项测试、64 组新旧像素对比、桌面和窄屏操作、AIZ 往返、旧工作区迁移与撤销、时间轴、蒙版和 CLI 回滚均已验证。Android 同步后 111 个文件与网页资源一致。版本 17.1.0，Android 版本码 170100。
+- 正在核对个人首页、Pages 与发行包。Windows 安装升级和 Android 真机体验待测。
 
 ### 2026-12-15 · V17.0.0 · 走版与换色
 

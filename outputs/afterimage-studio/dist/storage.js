@@ -1,3 +1,4 @@
+import {readWorkspace,writeWorkspace} from './workspace-codec.js';
 // Local draft persistence. IndexedDB keeps multi-megabyte base64 photos out of localStorage.
 const DB = 'afterimage-studio', STORE = 'drafts', KEY = 'current';
 let opening = null;
@@ -44,5 +45,12 @@ export async function clearDraft() {
   try { await run('readwrite', s => s.delete(KEY)); return true; } catch { return false; }
 }
 
-export async function saveWorkspace(bundle){try{await run('readwrite',s=>s.put(bundle,'workspace-v13'));return true}catch{return false}}
-export async function loadWorkspace(){try{const db=await openDb();return await new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readonly').objectStore(STORE).get('workspace-v13');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}catch{return null}}
+let blocked=false;
+export async function saveWorkspace(bundle,serialized){
+ if(blocked)return false;
+ try{await writeWorkspace(await openDb(),bundle,serialized);return true}catch{return false}
+}
+export async function loadWorkspace(){
+ try{return await readWorkspace(await openDb())}
+ catch(e){blocked=true;throw e}
+}

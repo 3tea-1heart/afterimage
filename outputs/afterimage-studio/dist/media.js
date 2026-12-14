@@ -166,7 +166,7 @@ export function mountMedia(save){
   catch(e){status.textContent='转换失败 · '+e.message}
   finally{$('convertOnly').disabled=$('doExport').disabled=false}
  };
- $('exportFormat').insertAdjacentHTML('beforeend','<option value="bmp">BMP · 24 位</option><option value="tif">TIFF · RGBA</option><option value="psd">PSD · Photoshop 工程</option><option value="mp4">MP4 · H.264 无声</option>');
+ $('exportFormat').insertAdjacentHTML('beforeend','<option value="bmp">BMP · 24 位</option><option value="tif">TIFF · RGBA</option><option value="aiz">AIZ · 紧凑余像工程</option><option value="psd">PSD · Photoshop 工程</option><option value="mp4">MP4 · H.264 无声</option>');
  $('gifDither').closest('label').insertAdjacentHTML('beforebegin',`<div id="gifPlan" hidden>
  <label>长边 px<input id="gifSide" type="number" min="16" max="2048" value="480"></label>
  <label>帧率 fps<input id="gifFPS" type="number" min="1" max="50" value="15"></label>
@@ -176,14 +176,14 @@ export function mountMedia(save){
  const update=()=>{
   const f=$('exportFormat').value;
   if(!$('doExport').disabled)$('exportStatus').textContent='';
-  $('convertRow').hidden=['gif','mp4','video','psd'].includes(f);
+  $('convertRow').hidden=['gif','mp4','video','psd','aiz'].includes(f);
   $('gifPlan').hidden=f!=='gif';$('movieRate').hidden=!['video','mp4'].includes(f);$('embedRow').hidden=f!=='psd';
-  if(['psd','tif','bmp'].includes(f))$('exportQuality').closest('label').hidden=true;
-  if(f==='psd')$('exportSize').closest('label').hidden=true;
-  const desc={gif:'填写总帧数会覆盖帧率。最多 4800 万总像素，GIF 不保留透明度。',psd:'原尺寸 RGB · 含可见成片与隐藏的编辑组。分享前留意隐藏内容。',mp4:'需要 H.264 编码支持，长边最高 1920，自动对齐偶数像素。',bmp:'24 位位图，透明区填充背景色。'};
+  if(['aiz','psd','tif','bmp'].includes(f))$('exportQuality').closest('label').hidden=true;
+  if(f==='psd'||f==='aiz')$('exportSize').closest('label').hidden=true;
+  const desc={aiz:'保留图层、素材与分支历史。用打开工程读取，需要新版余像。分享成片请改选图片。',gif:'填写总帧数会覆盖帧率。最多 4800 万总像素，GIF 不保留透明度。',psd:'原尺寸 RGB · 含可见成片与隐藏的编辑组。分享前留意隐藏内容。',mp4:'需要 H.264 编码支持，长边最高 1920，自动对齐偶数像素。',bmp:'24 位位图，透明区填充背景色。'};
   if(desc[f])$('exportDialog').querySelector('.small').textContent=desc[f];
  };
  $('exportFormat').addEventListener('change',update);$('exportOpen').addEventListener('click',update);
- $('imageFile').accept='image/*,video/*,.tif,.tiff,.psd,.avif,.bmp,.mov,.mp4,.webm';
- $('projectFile').accept='.json,.psd,application/json';
+ $('imageFile').accept='image/*,video/*,.tif,.tiff,.psd,.aiz,.avif,.bmp,.mov,.mp4,.webm';
+ $('projectFile').accept='.json,.psd,.aiz,application/json,application/gzip';
 }

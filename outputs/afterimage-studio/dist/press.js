@@ -56,27 +56,63 @@ export function printFrame(c,e,t,duration){
   remap(a,e.map||[['#191932','#171239'],['#eeeeee','#ffd396']],p);
   x.putImageData(img,0,0);return c;
  }
- const b=a.slice(),u=Math.min(w,h),d=p.detail/100,phase=Math.PI*2*Math.round(p.speed)*(t%duration)/duration;
+ const b=(type==='inkDrift'||type==='scanWeft')?new Uint8ClampedArray(w*4):a.slice(),u=Math.min(w,h),d=p.detail/100,phase=Math.PI*2*Math.round(p.speed)*(t%duration)/duration;
  const size=Math.max(1,Math.round(u*(.002+d*.018))),lo=e.color&&rgb(e.color),hi=e.color2&&rgb(e.color2);
  const {sin,cos,round,floor}=Math;
+ // Rows and columns are separable. Four column lookup tables replace four
+ // transcendental operations per pixel, without quantising time or colour.
+ const pitch=Math.PI*2/(size+1.5);
+ const table=f=>Float64Array.from({length:w},(_,i)=>f(i*pitch));
+ let ca,sa,cb,sb,cc,cs;
+ if(type==='inkDrift'){
+  ca=table(cos);sa=table(sin);cb=table(x=>cos(.31*x));sb=table(x=>sin(.31*x));
+  cc=table(x=>cos(.4*x));cs=table(x=>sin(.4*x));
+ }
+ const stripe=Math.max(1,round(u/230));
+ const lights=type==='riverLights'?Float64Array.from({length:Math.ceil(w/stripe)},(_,j)=>phase+j*.47+2*sin(j*1.8)):null;
+ const bins=type==='duskBits'?new Float64Array(Math.ceil(w/size)):null;
  for(let y=0,i=0;y<h;y++){
   const row=y/h,band=floor(row*(12+160*d));
   const slip=round(u*(.011*sin(band*12+phase)+.068*sin(phase+row*9)**15)*(.6+.4*cos(phase*2+row*13)));
   const shift=round(u*.009*sin(row*7-phase));
+  if(ca){
+   const c1=cos(y*.31*pitch+phase),s1=sin(y*.31*pitch+phase),c2=cos(y*pitch),s2=sin(y*pitch);
+   const c3=cos(y*.4*pitch),s3=sin(y*.4*pitch),c4=cos(y*pitch-phase),s4=sin(y*pitch-phase);
+   b.set(a.subarray(i,i+w*4));
+   for(let col=0;col<w;col++,i+=4){
+    if(!a[i+3])continue;
+    const m=lum(a,i)/255,j=clamp(col+shift,w-1)*4;
+    const red=clamp((1-lum(b,j)/255)*1.24+.22*(ca[col]*c1-sa[col]*s1+cb[col]*c2+sb[col]*s2));
+    const blue=clamp((1-m)*1.6-.18+.21*(sa[col]*c3-ca[col]*s3+cs[col]*c4+cc[col]*s4));
+    for(let k=0;k<3;k++){
+     const pigment=(1-red*(1-lo[k]/255))*(1-blue*(1-hi[k]/255));
+     a[i+k]+=amount*((254-k*10)*pigment-a[i+k]);
+    }
+   }
+   continue;
+  }
+  if(!lights&&!bins)b.set(a.subarray(i,i+w*4));
+  const by=floor(y/size);
+  if(bins)for(let bx=0;bx<bins.length;bx++){
+   const value=lum(b,(by*size*w+bx*size)*4)/255;
+   bins[bx]=clamp(floor(value*5+bayer[(by%4)*4+bx%4]/16+.52*sin(phase+value*6+row*4))/5);
+  }
+  let step=0,line=-1;
   for(let col=0;col<w;col++,i+=4){
    if(!a[i+3])continue;
-   const m=lum(b,i)/255;
+   const m=lum(a,i)/255;
    if(type==='scanWeft'){
-    const j=i+(clamp(col+slip,w-1)-col)*4;
+    const j=clamp(col+slip,w-1)*4;
     const v=amount*(.15+.85*Math.sqrt(m));
     for(let k=0;k<3;k++){
-     const index=k===0?i+(clamp(col+slip+shift,w-1)-col)*4:j;
+     const index=k===0?clamp(col+slip+shift,w-1)*4:j;
      if(b[index+3])a[i+k]+=v*(b[index+k]-a[i+k]);
     }
    }else if(type==='riverLights'){
-    const line=floor(col/Math.max(1,round(u/230)));
-    const wave=(.5+.5*sin(phase+line*.47+2*sin(line*1.8)+row*5))**2;
-    const step=wave*u*(.004+.043*d);
+    if(floor(col/stripe)!==line){
+     line=floor(col/stripe);
+     step=(.5+.5*sin(lights[line]+row*5))**2*u*(.004+.043*d);
+    }
     let v=m,best=i;
     for(let n=1;n<=5;n++){
      const off=i-Math.min(y,round(step*n))*4*w;
@@ -85,19 +121,8 @@ export function printFrame(c,e,t,duration){
     }
     const strength=amount*clamp((v-m)*2)*clamp(v*1.7);
     for(let k=0;k<3;k++)a[i+k]+=strength*(b[best+k]-a[i+k]);
-   }else if(type==='inkDrift'){
-    const j=i+(clamp(col+shift,w-1)-col)*4;
-    const pitch=Math.PI*2/(size+1.5);
-    const red=clamp((1-lum(b,j)/255)*1.24+.22*(cos((col+y*.31)*pitch+phase)+cos((y-col*.31)*pitch)));
-    const blue=clamp((1-m)*1.6-.18+.21*(sin((col-y*.4)*pitch)+sin((y+col*.4)*pitch-phase)));
-    for(let k=0;k<3;k++){
-     const pigment=(1-red*(1-lo[k]/255))*(1-blue*(1-hi[k]/255));
-     a[i+k]+=amount*((254-k*10)*pigment-a[i+k]);
-    }
    }else{
-    const bx=floor(col/size),by=floor(y/size),j=(by*size*w+bx*size)*4;
-    const value=lum(b,j)/255;
-    const tint=clamp(floor(value*5+bayer[(by%4)*4+bx%4]/16+.52*sin(phase+value*6+row*4))/5);
+    const tint=bins[floor(col/size)];
     for(let k=0;k<3;k++)a[i+k]+=amount*(lo[k]+(hi[k]-lo[k])*tint-a[i+k]);
    }
   }

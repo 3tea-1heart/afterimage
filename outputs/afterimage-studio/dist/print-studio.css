@@ -67,3 +67,10 @@
 }
 
 #convertRow:not([hidden]){margin-top:14px;display:grid;gap:6px;text-align:center}#convertRow small{opacity:.8;line-height:1.5}
+
+.y2k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.y2k .section-label{grid-column:1/-1;margin:7px 0}
+.y2k button{min-width:0;height:auto!important;display:grid!important;justify-items:center;padding:6px 4px!important;gap:3px}
+.y2k button canvas{width:100%;aspect-ratio:2;height:auto;object-fit:contain;background:#21212d;border-radius:4px}
+.letter-settings{display:grid;gap:6px;padding-top:10px;font-size:13px}
+.letter-settings input{width:100%}

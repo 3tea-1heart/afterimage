@@ -1,3 +1,4 @@
+import {RASTER,raster} from './raster-lab.js';
 import {PRESS,printFrame} from './press.js';
 import {makeEffect} from './engine.js';
 import {kineticCPU,KINETIC} from './kinetic.js';
@@ -13,7 +14,7 @@ export function motionProofs(pane,source,isPlaying){
   const w=source.width*scale,h=source.height*scale;
   still.getContext('2d').drawImage(source,(192-w)/2,(112-h)/2,w,h);
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
-  for(const type of [...Object.keys(PRESS).filter(k=>k!=='remap'),...Object.keys(KINETIC)]){
+  for(const type of [...Object.keys(RASTER),...Object.keys(PRESS).filter(k=>k!=='remap'),...Object.keys(KINETIC)]){
     const tile=pane.querySelector('[data-motion-fx="'+type+'"]'),effect=makeEffect(type);
     gallery.append(tile);
     const c=document.createElement('canvas');
@@ -21,7 +22,7 @@ export function motionProofs(pane,source,isPlaying){
     const ctx=c.getContext('2d',{willReadFrequently:true});
     const frame=t=>{
       ctx.clearRect(0,0,192,112);ctx.drawImage(still,0,0);
-      (PRESS[type]?printFrame:kineticCPU)(c,effect,t,3);
+      (RASTER[type]?raster:PRESS[type]?printFrame:kineticCPU)(c,effect,t,3);
     };
     frame(0);
     let id,last;

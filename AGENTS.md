@@ -9,3 +9,4 @@
 - 不要修改用户原始参考图片。产品源码目前位于 `outputs/afterimage-studio/dist/`。
 
 - 本轮与历史需求统一维护在根目录 `TODO.md`。每次完成或发现事项同步状态与验证证据；保留未完成项，不把基础版写成最终完成。
+- 每次版本更新同时发布到 ChatGPT 个人首页已有的「余像 AFTERIMAGE · 图像工坊」公开站点，沿用 afterimage-studio-victus.starry-globe-7276.chatgpt.site 的站点身份与可见范围。把同一份 dist 与 GitHub Pages、Windows、Android 同步，分别核对版本和记录结果。不要发布用户的源工程、工作区、字体或参考截图。

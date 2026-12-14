@@ -107,9 +107,13 @@ setLayer 的 values 可写入 brushMask，以下例子会在图层中心遮去�
 
 ## V17 · 工程字段与兼容性
 
-页面接口版本为 `17.0`，JSON 工程仍为 version 1。建议使用同版或新版编辑器。旧版无法识别下列新效果与笔触。
+页面接口版本为 `17.1`，JSON 工程仍为 version 1。建议使用同版或新版编辑器。旧版无法识别下列新效果与笔触。
 
 - 新效果 ID 有 `scanWeft`、`inkDrift`、`duskBits`、`riverLights` 和 `remap`。色卡用 `effect.map` 保存 1 至 8 对原色、目标色，例如 `[["#161821","#162856"],["#faf1e0","#fad795"]]`。
 - 图片层 `filmstrip` 的 w、h、cols、count、length 分别表示帧宽高、列数、帧数和秒数。图片源是内嵌帧图集。选区含 feather，paint 新增 gradient、fill、clear。
 - 文字可带 fontFamily、psFont、italic 和 weight。字体数据保留在本机，工程仅记名称。
 - PSD、视频及其他格式转换从编辑器操作。HTTP / CLI 导出仍为 PNG。请参阅 [V17 操作指南](../V17.md)。
+
+## V17.1 · 千禧电台
+
+新处理为 discFoil、lostTV、toner。普通文字的 lettering 支持 chrome、laser、bubble、racer、wire、soleil，depth 取 0 至 28。矢量贴纸存为 shape 图层上的 decal 字段。AIZ 为带重复图片引用的 gzip 工程，通过编辑器打开，HTTP / CLI 保持现有接口。见[格式和实测说明](../V17.1.md)。

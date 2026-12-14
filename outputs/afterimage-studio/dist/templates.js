@@ -1,5 +1,7 @@
 import {buildChain,PRESETS,makeEffect} from './engine.js';
-export const TEMPLATES=[['nightbus','夜行车票','热敏纸 · 检票联'],['sender','发送失败','荧光屏 · 错误报告'],['bloom','花火图谱','网格 · 双色展览海报'],['eva','终幕 / 大字宣言','朱红日轮 · 黑底宋体'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','蓝调画册 · 双色题签'],['album','独立专辑 / SIDE A','黄黑双色 · 独立唱片'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
+export const TEMPLATES=[
+ ['mixdisc','随身听 2002','银蓝视窗 · 迷你播放器'],['neonflyer','千禧派对','镭射艺术字 · 音乐传单'],
+ ['linkloss','等你上线','雪夜信号 · 像素短信'],['diary','夹页来信','横线纸张 · 贴纸剪报'],['nightbus','夜行车票','热敏纸 · 检票联'],['sender','发送失败','荧光屏 · 错误报告'],['bloom','花火图谱','网格 · 双色展览海报'],['eva','终幕 / 大字宣言','朱红日轮 · 黑底宋体'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','蓝调画册 · 双色题签'],['album','独立专辑 / SIDE A','黄黑双色 · 独立唱片'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
 export const PATCHES=[['rarecard','珍藏卡框'],['quest','任务提示条'],['savepoint','动态存档信标'],['embers','漂浮火星贴纸'],['pixelbot','像素机器人'],['starbadge','闪烁稀有徽章'],['dialog','RPG 对话框'],['window','经典系统窗口'],['selection','蓝色选区贴纸'],['frame','拍立得相框'],['filmframe','电影画框']];
 export function composeTemplate(key,source,make,animated=false){
  const layers=[],effects=[];let W=1200,H=1200,bg='#eee9de';
@@ -20,6 +22,72 @@ export function composeTemplate(key,source,make,animated=false){
    if(animated&&l)l.motion={enabled:true,dx,dy,scale,rotation};
  };
  const moveFx=(l,type,params)=>{if(animated)fx(l,type,params)};
+ const decal=(name,x,y,w,color,rotation=0,h=w)=>shape(name,x,y,w,h,color,{decal:name,rotation});
+ const display=(s,x,y,w,size,color,ink,style,extra={})=>text(s,x,y,w,size,color,{weight:900,strokeColor:ink,depth:12,lettering:style,wrap:false,animate:animated,...extra});
+ if(key==='mixdisc'){
+  W=1200;H=1320;bg='#cdd9fc';
+  const rim='#152d80',chrome='#f6ffff',silver='#a8bdef';
+  shape('播放器外壳',600,642,1112,1156,rim);
+  shape('银色斜面',600,642,1102,1146,chrome);
+  shape('播放器面板',600,642,1088,1132,silver);
+  shape('蓝色标题栏',600,120,1088,88,'#2f5dc5');
+  tag('AFTERIMAGE   /   Media Player',488,118,790,35,chrome,'left');
+  tag('—  □  ×',1006,116,224,41,chrome);
+  shape('播放底板',600,563,1050,763,'#10152c');
+  const pic=photo(600,548,1016,694);fx(pic,'lostTV',{detail:25,amount:65,speed:animated?1:0});
+  display('ON REPEAT',596,788,940,112,'#2670c7','#11205b','chrome',{fontFamily:'Impact'});
+  rule(599,980,1024,rim,8);rule(283,980,392,'#50f9f7',8);
+  breathe(dot(479,980,30,chrome),414,0);
+  dot(161,1091,151,rim);dot(161,1091,139,chrome);dot(161,1091,129,'#3663c1');tag('▶',168,1090,120,51,chrome);
+  tag('01    /    循环播放',531,1063,503,37,rim,'left');tag('02:14    ━━━━━━━━   04:50',605,1127,650,31,rim,'left');
+  breathe(decal('disc',1010,1098,164,'#6667ee',-9),0,0,100,42);
+  tag('STEREO        44.1 kHz        ●        AFTERIMAGE  FM',600,1265,1100,25,rim);
+ }
+ if(key==='neonflyer'){
+  W=1120;H=1420;bg='#e8ff37';
+  const black='#15102e',rose='#ea2193';
+  shape('内页',560,710,1056,1356,black);
+  const pic=photo(560,659,1010,984);fx(pic,'discFoil',{detail:54,amount:82,speed:animated?1:0});
+  tag('MIDNIGHT   /   DANCE CLUB       ★       SAT.   02 AUG.',560,95,1040,30,'#e8ff37');
+  display('千禧派对',541,364,958,203,rose,black,'laser',{rotation:-10});
+  display('FEEL THE BEAT',550,979,1012,132,'#ff5528',black,'soleil',{rotation:-9,fontFamily:'Impact',textScaleX:.85});
+  breathe(decal('face',891,659,238,'#ffe833',14),0,-36,107,-14);
+  breathe(decal('comet',239,689,270,'#ff51af',-10),12,-26,96,14);
+  decal('twinkle',959,207,117,'#fffce4');
+  tag('OPEN 23:00',289,1235,456,55,'#ff70c8','left');
+  tag('舞池尽头见',804,1235,490,53,'#e8ff37','right');
+  rule(560,1300,977,'#e8ff37',3);
+  tag('REMIX EDITION      +      SYNTH POP      +      ALL NIGHT LONG',560,1341,998,25,'#f8f6ff');
+ }
+ if(key==='linkloss'){
+  W=1440;H=960;bg='#11112a';
+  const pic=photo(720,464,1440,760);fx(pic,'lostTV',{speed:animated?1:0,detail:46,amount:93});
+  moveFx(pic,'scanWeft',{amount:16});
+  tag('CH  08    •    SEARCHING',381,42,680,25,'#c1c3fb','left');
+  tag('SP     00 : 08 : 17',1141,42,514,25,'#c1c3fb','right');
+  breathe(decal('signal',1165,274,134,'#7874ee',6),0,-28,108);
+  tag('Where are you?',720,678,1250,77,'#f7f8ff').glow=16;
+  text('「信号不好，再说一遍吧。」',720,778,1300,42,'#e3e5fa',{weight:500});
+  tag('▸  PLAY      /      STILL WAITING',435,900,774,32,'#bfc5ff','left');
+  for(let k=0;k<15;k++)breathe(shape('缓冲格',950+32*k,900,26,21,k<6?'#9495ff':'#4a4b65'),0,0,100+k*6);
+ }
+ if(key==='diary'){
+  W=1100;H=1360;bg='#f9f4eb';
+  for(let n=0;n<22;n++)rule(550,92+n*57,1100,'#a2bcc6',1.8);
+  shape('页边线',111,680,2,1360,'#dca19a');
+  tag('SUN   /   16:38',348,64,393,33,'#584453','left');
+  tag('A LETTER TO YOU',823,64,418,27,'#584453','right');
+  shape('相纸阴影',570,537,857,707,'#c8bdba',{rotation:-5});
+  shape('相纸',562,525,857,707,'#fffefc',{rotation:-5});
+  const pic=photo(559,493,811,604,null,{rotation:-5});
+  fx(pic,'toner',{amount:43,detail:43,speed:0},{color:'#432c41',color2:'#f9dabb'});
+  tag('I was here,  so were you.',591,828,789,30,'#584453').rotation=-5;
+  shape('半透明胶带',528,168,322,72,'#ffdd8b',{rotation:5,opacity:82});
+  breathe(decal('flower',910,839,197,'#a4c957',13),-8,-15,102,25);
+  display('见字如面',501,1030,738,131,'#ed709c','#642643','bubble',{rotation:-4});
+  text('我们都曾路过同一个夏天。',559,1189,843,43,'#4a4658',{font:'serif',weight:500,rotation:-2});
+  decal('heart',956,1250,92,'#f45985',11);
+ }
  if(key==='nightbus'){
    W=1600;H=800;bg='#f0e4cb';
    const dark='#213439',orange='#c04e30';
