@@ -2,6 +2,10 @@ import {NET} from './dialup.js';
 import {displayHeight,WORD} from './poster.js';
 import {buildChain,PRESETS,makeEffect} from './engine.js';
 export const TEMPLATES=[
+ ['crimson','绯红画报','轮播三连 · 4:5 时装编辑部'],['panorama','沿途通信','轮播三连 · 1:1 横跨全景'],
+ ['bass','低频节','瑞士网格 · 音乐节海报'],['flute','折射展','长虹玻璃 · 艺术展讯'],
+ ['photocopy','地下印社','双版错印 · 独立杂志'],['nightstory','深夜动态','9:16 社交故事 · 字符海报'],
+ ['scrapbook','昨日纸片','纸张撕边 · 旅行剪贴'],['lookbook','慢速穿行','4:5 造型画册 · 照片拼版'],
  ['homepage','我的赛博小窝','星空主页 · 友情链接与计数器'],['offline','离线留言','非主流空间 · 玫瑰与羽翼'],
  ['warez','装机宝典','电脑城光盘 · 速递专刊'],['sodaPop','奶油贴纸机','粉彩相纸 · 大头贴'],
  ['knockout','影像切片','照片填字 · 实验字形'],['afterdark','午夜电台','论坛签名档 · 音频面板'],
@@ -33,7 +37,112 @@ export function composeTemplate(key,source,make,animated=false){
  const display=(s,x,y,w,size,color,ink,style,extra={})=>text(s,x,y,w,size,color,{weight:900,strokeColor:ink,depth:12,lettering:style,wrap:false,animate:animated,...extra});
  const web=(k,x,y,w,badge='',rotation=0,color=NET[k][1])=>shape(NET[k][0],x,y,w,w/NET[k][2],color,{decal:k,rotation,animate:animated,badge:badge||NET[k][3]||undefined});
  const px=(s,x,y,w,size,color,extra={})=>text(s,x,y,w,size,color,{fontFamily:'Fusion Pixel',weight:400,wrap:false,...extra});
- if(key==='homepage'){
+ const condensed=(s,x,y,w,size,color,extra={})=>text(s,x,y,w,size,color,{fontFamily:'Anton',weight:400,wrap:false,...extra});
+ const kinetic=(mode,phaseOffset=0)=>({animate:animated,textMotion:mode,phaseOffset});
+ const split=(img,type,detail,amount=100,color,color2)=>fx(img,type,{amount,detail,speed:animated?1:0},color?{color,color2}:{});
+ if(key==='crimson'){
+  W=3240;H=1350;bg='#f3eae0';
+  const vermilion='#ce152b',milk='#fff5dd';
+  shape('封面',540,675,1080,1350,vermilion);
+  photo(1060,697,1590,926);
+  const crop=photo(2576,677,1080,1348,null,{crop:{x:30,y:25,zoom:1.7}});
+  fx(crop,'duotone',{amount:100},{color:'#380319',color2:'#ff5740'});
+  shape('隔页',2112,902,308,896,vermilion);
+  condensed('RED',429,355,836,531,milk,kinetic('sweep',21));
+  text('绯红画报',542,1227,960,100,milk,{...title,align:'left'});
+  tag('NO. 03     /     VISUAL ESSAY',1584,126,888,43,ink);
+  rule(1591,181,864,ink,5);
+  text('VOLUME',2002,690,1124,123,milk,{...title,rotation:90});
+  tag('02     A STUDY IN COLOUR',1563,1241,875,44,ink);
+  text('Rouge',2639,695,926,295,milk,{fontFamily:'Lobster',weight:400,rotation:-12,wrap:false,...kinetic('ripple')});
+  tag('AFTERIMAGE EDITIONS       III',2671,1218,810,43,milk);
+ }else if(key==='panorama'){
+  W=3240;H=1080;bg='#eaede2';
+  const paper='#f6f3e1',teal='#133945';
+  const p=photo(1620,551,3240,794);
+  fx(p,'duotone',{amount:57},{color:'#142850',color2:'#ffe2a4'});
+  for(let j=0;j<3;j++){
+   tag('FIELD NOTES     /     0'+(j+1),540+j*1080,79,965,48,teal);
+   rule(540+j*1080,124,924,teal,3);
+   tag(['出发     /     DEPART','经过     /     PASS BY','抵达     /     ARRIVE'][j],540+j*1080,1013,940,49,teal);
+  }
+  for(let j=0;j<3;j++)text(['沿','途','见'][j],540+j*1080,558,926,520,paper,{...title,...kinetic('stretch',j*25)});
+  shape('贯穿红线',1620,755,3400,10,'#ff4324',{rotation:-5});
+  for(let j=0;j<3;j++)dot(540+j*1080,850-j*95,62,'#ff4324');
+ }else if(key==='bass'){
+  W=1080;H=1450;bg='#ff481c';
+  const dark='#181419';
+  condensed('BASS',365,255,692,402,dark,{...kinetic('stretch'),textScaleX:.84});
+  text('低频节',878,125,335,90,dark,{...title});
+  tag('21—23 / JUN',879,241,353,41,dark);
+  tag('HALL  04',889,328,325,47,dark);
+  rule(540,454,980,dark,8);
+  const p=photo(540,834,978,683);split(p,'typeGrid',64,100,'#12141b','#ff7240');
+  for(let j=0;j<8;j++){
+   const ring=shape('声波',345+j*50,834,513,513,'#f4f0d6',{shape:'circle'});
+   shape('声波内环',345+j*50,834,484,484,dark,{shape:'circle'});
+  }
+  dot(692,834,164,'#ff4718');
+  rule(540,1208,980,dark,8);condensed('FREQUENCY',468,1317,861,162,dark,{...kinetic('shatter')});
+  tag('LIVE',938,1329,166,41,dark);
+ }else if(key==='flute'){
+  W=1080;H=1350;bg='#e0ebfc';
+  const dark='#0d2657';
+  const p=photo(540,610,984,855);
+  fx(p,'duotone',{amount:84},{color:'#08134a',color2:'#beeffa'});
+  split(p,'ribLens',22,96);
+  text('折 射 展',520,253,985,189,dark,{...title});
+  text('Refraction',494,935,884,193,'#f3ff7a',{fontFamily:'Lobster',weight:400,rotation:-9,wrap:false,...kinetic('ripple')});
+  tag('LIGHT     AND     MATERIAL',400,76,710,37,dark,'left');
+  dot(958,77,63,'#334cfa');
+  rule(540,1116,978,dark,4);
+  text('光的物理练习',366,1197,612,73,dark,{...title,align:'left'});
+  tag('09 / 12 — 10 / 08',811,1203,449,36,dark);
+  tag('GALLERY 02    /    OPEN DAILY  10:00 — 18:00',542,1283,990,32,dark);
+ }else if(key==='photocopy'){
+  W=1080;H=1400;bg='#f8ebcb';
+  const navy='#122470',scarlet='#e23823';
+  const p=photo(540,677,1004,909);
+  split(p,'pressDuplex',36,100,navy,scarlet);
+  condensed('OFF PRINT',525,161,1045,242,navy,{...kinetic('curtain',35)});
+  decal('burst',844,434,376,scarlet,8,328);
+  text('独立刊',844,436,286,76,paper,{...title,rotation:-11});
+  shape('印章',431,1030,956,198,scarlet,{rotation:-11});
+  text('地下印社',420,1037,819,169,paper,{...title,rotation:-11,...kinetic('domino')});
+  rule(538,1216,978,navy,7);
+  tag('DUPLICATOR     /     TWO COLOURS',537,1276,973,46,navy);
+  tag('VOL.  07     +     HAND PRINTED     +     200 COPIES',538,1354,990,31,navy);
+ }else if(key==='nightstory'){
+  W=1080;H=1920;bg='#0c1722';
+  const lime='#ceff63';
+  const p=photo(540,901,1080,1417);
+  split(p,'typeGrid',68,85,'#150f2b','#73ffea');
+  tag('NIGHT LOG                02:48',539,107,973,48,lime);
+  for(let j=0;j<4;j++)rule(146+j*263,37,239,j===0?lime:'#708287',6);
+  for(let j=0;j<3;j++)condensed(['OUT','OF','OFFICE'][j],538,500+j*363,988,351,lime,{...kinetic('shatter',j*18)});
+  px('今天不回消息',534,1712,975,122,lime,{...kinetic('typein',28)});
+  rule(542,1810,943,lime,3);tag('DO NOT DISTURB     /     00:00 — 06:00',533,1859,969,35,lime);
+ }else if(key==='scrapbook'){
+  W=1080;H=1350;bg='#efeadc';
+  const rust='#a32920';
+  tag('POSTCARD     /     06',306,82,532,39,rust);
+  rule(540,139,955,rust,3);
+  shape('深色纸背',542,650,904,883,'#706250',{rotation:-6});
+  shape('相纸边缘',558,644,905,880,'#fffdf2',{rotation:-4});
+  const p=photo(553,600,823,709,null,{rotation:-4});split(p,'tornLight',66,100,'#262321','#fff5d7');
+  shape('和纸胶带',721,204,426,110,'#e3c687',{rotation:17,opacity:84});
+  text('Yesterday',493,1008,890,167,rust,{fontFamily:'Lobster',rotation:-8,weight:400,wrap:false,...kinetic('swing')});
+  text('昨日纸片',305,1207,510,99,ink,{...title});
+  tag('KEEP IN TOUCH',801,1229,440,43,rust);
+ }else if(key==='lookbook'){
+  W=1080;H=1350;bg='#eee9df';
+  text('Passage',543,144,978,222,ink,{...title,weight:400,...kinetic('stretch')});
+  rule(540,278,983,ink,4);
+  photo(356,773,620,908);
+  const p=photo(877,547,312,456,null,{crop:{x:83,y:35,zoom:2}});fx(p,'duotone',{amount:100},{color:'#172331',color2:'#eae5d6'});
+  photo(877,1024,312,406,null,{crop:{x:24,y:65,zoom:2.3}});
+  tag('LOOK  06',201,1287,333,44,ink);text('慢速穿行',848,1283,378,64,ink,{...title});
+ }else if(key==='homepage'){
   W=1440;H=1120;bg='#100738';
   const pink='#ffaff1',aqua='#68fff5',snow='#fff6fc';
   shape('旧浏览器',720,560,1376,1056,'#d4cdf3');
@@ -240,7 +349,7 @@ export function composeTemplate(key,source,make,animated=false){
    W=1600;H=800;bg='#f0e4cb';
    const dark='#213439',orange='#c04e30';
    const pic=photo(584,386,1100,510);
-   fx(pic,'inkDrift',{detail:24,amount:96,speed:animated?1:0},{color:orange,color2:dark});
+   fx(pic,'pressDuplex',{detail:24,amount:96,speed:animated?1:0},{color:orange,color2:dark});
    tag('NIGHT SERVICE   /   ONE WAY',400,73,730,34,dark,'left');
    tag('01    24:00',954,73,362,37,orange,'right');
    for(let n=0;n<12;n++)shape('裁切线',1176,32+66*n,3,21,dark);

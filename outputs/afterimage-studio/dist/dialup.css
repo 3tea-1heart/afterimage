@@ -53,3 +53,17 @@
 #foundry header #castSave:hover{background:#b2ed36!important}
 body[data-ui-theme] #editingTools button#editFactory.castLaunch,body #editingTools button#editFactory.castLaunch,body #libraryContent button#newFactory.castLaunch{background:#ddff69!important;color:#171726!important;border:1px solid #b4ce59!important}
 #editingTools #saveBadge{font-size:14px;width:100%}
+@layer workbench {
+ body #editingTools button#editFactory.castLaunch,body #libraryContent button#newFactory.castLaunch {background:#ddff69!important;color:#171726!important;border-color:#b4ce59!important}
+ body #libraryContent .sheetTools button#pageSave{color:var(--ui-text)!important;background:var(--soft)!important;border:1px solid var(--edge)!important}
+}
+#sheetOverlay{position:absolute;inset:0;pointer-events:none;z-index:2}
+#sheetOverlay i{position:absolute;outline:1px solid #5dfbfe;box-shadow:inset 0 0 0 1px #1e325e99}
+#sheetOverlay span{position:absolute;inset:5%;border:1px dashed #fff8a3;box-shadow:0 0 0 1px #24154955}
+.sheetTools{margin:5px 0 12px;padding:9px;border:1px solid var(--edge);font-size:14px;border-radius:6px}
+.sheetTools summary{cursor:pointer}
+.sheetTools select,.sheetTools small,.sheetTools button{display:block;width:100%;margin-top:8px;font-size:14px}
+.sheetTools select,.sheetTools button{padding:7px;border-radius:4px}
+.sheetTools label{display:flex;align-items:center;gap:6px;margin-top:7px}
+.sheetTools small{color:var(--ui-subtle);font-size:13px}
+#sheetRow[hidden]{display:none!important}

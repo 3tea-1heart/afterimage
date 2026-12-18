@@ -153,7 +153,8 @@ async function convert(file,save){
  await save(blob,'Converted-'+Date.now()+'.'+(type==='jpeg'?'jpg':type));
  return '已转换 '+c.width+' × '+c.height+' · '+type.toUpperCase()+'，当前工程保持不变';
 }
-export function mountMedia(save){
+import {options} from './sheets.js';
+export function mountMedia(save,getDoc){
  $('exportDialog').querySelector('.export-actions').insertAdjacentHTML('afterend',
   '<div id="convertRow"><input id="convertFile" type="file" hidden accept=".png,.jpg,.jpeg,.webp,.avif,.bmp,.tif,.tiff"><button id="convertOnly">另选图片 · 只转格式</button><small>沿用上方设置，不套滤镜。JPEG 和 BMP 填白底。</small></div>');
  $('convertOnly').onclick=()=>{if(!$('doExport').disabled)$('convertFile').click()};
@@ -166,8 +167,8 @@ export function mountMedia(save){
   catch(e){status.textContent='转换失败 · '+e.message}
   finally{$('convertOnly').disabled=$('doExport').disabled=false}
  };
- $('exportFormat').insertAdjacentHTML('beforeend','<option value="bmp">BMP · 24 位</option><option value="tif">TIFF · RGBA</option><option value="aiz">AIZ · 紧凑余像工程</option><option value="psd">PSD · Photoshop 工程</option><option value="mp4">MP4 · H.264 无声</option>');
- $('gifDither').closest('label').insertAdjacentHTML('beforebegin',`<div id="gifPlan" hidden>
+ $('exportFormat').insertAdjacentHTML('beforeend','<option value="sheets">轮播切图 · PNG 压缩包</option><option value="bmp">BMP · 24 位</option><option value="tif">TIFF · RGBA</option><option value="aiz">AIZ · 紧凑余像工程</option><option value="psd">PSD · Photoshop 工程</option><option value="mp4">MP4 · H.264 无声</option>');
+ $('gifDither').closest('label').insertAdjacentHTML('beforebegin',`<label class="field" id="sheetRow" hidden>切图方式<select id="sheetExport">${options}</select></label><div id="gifPlan" hidden>
  <label>长边 px<input id="gifSide" type="number" min="16" max="2048" value="480"></label>
  <label>帧率 fps<input id="gifFPS" type="number" min="1" max="50" value="15"></label>
  <label>总帧数<input id="gifCount" type="number" placeholder="自动" min="1" max="900"></label><output id="gifEstimate"></output></div>
@@ -176,14 +177,15 @@ export function mountMedia(save){
  const update=()=>{
   const f=$('exportFormat').value;
   if(!$('doExport').disabled)$('exportStatus').textContent='';
-  $('convertRow').hidden=['gif','mp4','video','psd','aiz'].includes(f);
+  $('sheetRow').hidden=f!=='sheets';
+  $('convertRow').hidden=['sheets','gif','mp4','video','psd','aiz'].includes(f);
   $('gifPlan').hidden=f!=='gif';$('movieRate').hidden=!['video','mp4'].includes(f);$('embedRow').hidden=f!=='psd';
-  if(['aiz','psd','tif','bmp'].includes(f))$('exportQuality').closest('label').hidden=true;
-  if(f==='psd'||f==='aiz')$('exportSize').closest('label').hidden=true;
-  const desc={aiz:'保留图层、素材与分支历史。用打开工程读取，需要新版余像。分享成片请改选图片。',gif:'填写总帧数会覆盖帧率。最多 4800 万总像素，GIF 不保留透明度。',psd:'原尺寸 RGB · 含可见成片与隐藏的编辑组。分享前留意隐藏内容。',mp4:'需要 H.264 编码支持，长边最高 1920，自动对齐偶数像素。',bmp:'24 位位图，透明区填充背景色。'};
+  if(['sheets','aiz','psd','tif','bmp'].includes(f))$('exportQuality').closest('label').hidden=true;
+  if(f==='psd'||f==='aiz'||f==='sheets')$('exportSize').closest('label').hidden=true;
+  const desc={sheets:'按原画幅切分当前帧。从左到右、从上到下，按序打包为 PNG。参考线不导出。',aiz:'保留图层、素材与分支历史。用打开工程读取，需要新版余像。分享成片请改选图片。',gif:'填写总帧数会覆盖帧率。最多 4800 万总像素，GIF 不保留透明度。',psd:'原尺寸 RGB · 含可见成片与隐藏的编辑组。分享前留意隐藏内容。',mp4:'需要 H.264 编码支持，长边最高 1920，自动对齐偶数像素。',bmp:'24 位位图，透明区填充背景色。'};
   if(desc[f])$('exportDialog').querySelector('.small').textContent=desc[f];
  };
- $('exportFormat').addEventListener('change',update);$('exportOpen').addEventListener('click',update);
+ $('exportFormat').addEventListener('change',update);$('exportOpen').addEventListener('click',()=>{$('sheetExport').value=getDoc().guides||'3x1';update()});
  $('imageFile').accept='image/*,video/*,.tif,.tiff,.psd,.aiz,.avif,.bmp,.mov,.mp4,.webm';
  $('projectFile').accept='.json,.psd,.aiz,application/json,application/gzip';
 }

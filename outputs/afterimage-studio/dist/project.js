@@ -1,3 +1,4 @@
+import {layouts} from './sheets.js';
 import {NET} from './dialup.js';
 import {validFoundry} from './foundry.js';
 import {validLab} from './ink-lab.js';
@@ -17,6 +18,7 @@ export function validateProject(v){
  if(!Array.isArray(v.layers)||v.layers.length>60||!Array.isArray(v.effects)||v.effects.length>40)fail('工程图层或效果超出限制');
  if(!color.test(v.background)||!num(v.duration,1,30)||typeof v.transparent!=='boolean')fail('工程设置无效');
  if(v.workArea!==undefined){const a=v.workArea;if(!a||!num(a.start,0,v.duration)||!num(a.end,0,v.duration)||a.end-a.start<.049)fail('工作区间无效')}
+ if(v.guides!==undefined&&(typeof v.guides!=='string'||!Object.hasOwn(layouts,v.guides))||v.safeMargin!==undefined&&typeof v.safeMargin!=='boolean')fail('分栏参数无效');
  const ids=new Set();
  for(const l of v.layers){
   if(!l||!['image','text','sticker','shape','adjustment'].includes(l.type)||!id.test(l.id)||ids.has(l.id))fail('图层类型或标识无效');ids.add(l.id);

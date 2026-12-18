@@ -1,4 +1,5 @@
 import {applyBrushMask} from './brush-mask.js';
+import {EDITORIAL,EDITIONS,editorial} from './editorial.js';
 import {RASTER,RADIO,raster} from './raster-lab.js';
 import {displayType,decal} from './millennium.js';
 import {PRESS,PRESS_LOOKS,printFrame} from './press.js';
@@ -53,7 +54,7 @@ export const EFFECTS={
  cycle:{name:'色相循环',cat:'实验',icon:'◎',desc:'周期性变色，非索引色动画',params:[p('hue','起始色相',0,360,0),p('turns','每循环圈数',0,4,1),p('amount','混合强度',0,100,100)]},
  kaleido:{name:'镜像万花筒',cat:'实验',icon:'✺',desc:'用镜像扇区重组图像',params:[p('segments','扇区数量',2,12,6),p('rotation','旋转角度',0,360,0),p('speed','每循环圈数',0,2,0)]}
 };
-Object.assign(EFFECTS,RASTER,PRESS,KINETIC,DARKROOM,PHOTO_MOTION,MOTION_EFFECTS,GAME_EFFECTS,MATERIAL_EFFECTS,ART_EFFECTS,EXTRA_EFFECTS,COLLECTION_EFFECTS,OPTICS_EFFECTS);
+Object.assign(EFFECTS,EDITORIAL,RASTER,PRESS,KINETIC,DARKROOM,PHOTO_MOTION,MOTION_EFFECTS,GAME_EFFECTS,MATERIAL_EFFECTS,ART_EFFECTS,EXTRA_EFFECTS,COLLECTION_EFFECTS,OPTICS_EFFECTS);
 export const makeEffect=(type,params={})=>({id:crypto.randomUUID(),type,enabled:true,open:false,target:'all',params:Object.fromEntries(EFFECTS[type].params.map(x=>[x.key,x.value])),...((EFFECTS[type].color)?{color:EFFECTS[type].color}:{}),...((EFFECTS[type].color2)?{color2:EFFECTS[type].color2}:{}),...params});
 const fx=(type,params={},rest={})=>({type,params,...rest});
 export const PRESETS=[
@@ -70,7 +71,7 @@ export const PRESETS=[
  {name:'银盐幽灵',en:'SILVER GHOST',cat:'实验',chain:[fx('tone',{contrast:12,saturation:-100,warmth:0}),fx('solarize',{threshold:135,amount:90}),fx('duotone',{amount:70},{color:'#253440',color2:'#d3ded6'})]},
  {name:'酸性色流',en:'CHROMA DRIFT',cat:'实验',chain:[fx('tone',{contrast:20,saturation:50,warmth:0}),fx('cycle',{hue:25,turns:1,amount:100}),fx('grain',{amount:8,speed:0})]}
 ];
-PRESETS.unshift(...RADIO,...PRESS_LOOKS,...MOTION_PRINTS,...PRINTS);
+PRESETS.unshift(...EDITIONS,...RADIO,...PRESS_LOOKS,...MOTION_PRINTS,...PRINTS);
 PRESETS.push(...PHOTO_PRESETS,...GAME_PRESETS,...ART_PRESETS,...EXTRA_PRESETS,...COLLECTION_PRESETS,...OPTICS_PRESETS);
 PRESETS.push(
 {name:'余烬漂浮',en:'AFTER THE FIRE',cat:'实验',desc:'暖色胶片、漂浮火星与轻微暗角',chain:[fx('film',{amount:35,fade:7}),fx('embers',{amount:60,count:90,speed:1,seed:23}),fx('vignette',{amount:22,size:65})]},
@@ -109,7 +110,7 @@ export function applyEffect(c,e,t=0,duration=5){if(!e.enabled)return c;const w=c
  case 'minimum':{const im=x.getImageData(0,0,w,h),a=im.data,b=new Uint8ClampedArray(a),r=Math.max(1,Math.round(p.radius*s));for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const i=(yy*w+xx)*4;for(let j=0;j<3;j++){let v=255;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const q=(Math.max(0,Math.min(h-1,yy+dy))*w+Math.max(0,Math.min(w-1,xx+dx)))*4;v=Math.min(v,b[q+j])}a[i+j]=v;}}x.putImageData(im,0,0);break;}
  case 'cycle':{const z=copy();x.save();x.clearRect(0,0,w,h);x.filter='none';x.globalAlpha=1-p.amount/100;x.drawImage(z,0,0);x.globalAlpha=p.amount/100;x.filter=`hue-rotate(${p.hue+t/duration*loopCycles(p.turns)*360}deg)`;x.globalCompositeOperation='lighter';x.drawImage(z,0,0);x.restore();break;}
  case 'kaleido':{const im=x.getImageData(0,0,w,h),a=im.data,b=new Uint8ClampedArray(a),sector=Math.PI*2/p.segments,rot=p.rotation*Math.PI/180+t/duration*loopCycles(p.speed)*Math.PI*2;for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=xx-w/2,dy=yy-h/2,r=Math.hypot(dx,dy);let ang=((Math.atan2(dy,dx)+rot)%sector+sector)%sector;ang=Math.min(ang,sector-ang);const sx=Math.max(0,Math.min(w-1,Math.round(w/2+r*Math.cos(ang)))),sy=Math.max(0,Math.min(h-1,Math.round(h/2+r*Math.sin(ang)))),i=(yy*w+xx)*4,q=(sy*w+sx)*4;for(let j=0;j<4;j++)a[i+j]=b[q+j]}x.putImageData(im,0,0);break;}
- default:if(RASTER[e.type])return raster(c,e,t,duration);if(PRESS[e.type])return printFrame(c,e,t,duration);if(KINETIC[e.type])return kineticCPU(c,e,t,duration);if(DARKROOM[e.type])return develop(c,e,t,duration);if(PHOTO_MOTION[e.type])return applyPhotoMotion(c,e,t,duration);if(MOTION_EFFECTS[e.type])return applyMotionFx(c,e,t,duration);if(GAME_EFFECTS[e.type])return applyGameArt(c,e,t,duration);if(MATERIAL_EFFECTS[e.type])return applyMaterial(c,e);if(ART_EFFECTS[e.type])return applyArt(c,e);if(OPTICS_EFFECTS[e.type])return applyOptics(c,e,t,duration);return COLLECTION_EFFECTS[e.type]?applyCollection(c,e,t,duration):applyExtra(c,e,t,duration);
+ default:if(EDITORIAL[e.type])return editorial(c,e,t,duration);if(RASTER[e.type])return raster(c,e,t,duration);if(PRESS[e.type])return printFrame(c,e,t,duration);if(KINETIC[e.type])return kineticCPU(c,e,t,duration);if(DARKROOM[e.type])return develop(c,e,t,duration);if(PHOTO_MOTION[e.type])return applyPhotoMotion(c,e,t,duration);if(MOTION_EFFECTS[e.type])return applyMotionFx(c,e,t,duration);if(GAME_EFFECTS[e.type])return applyGameArt(c,e,t,duration);if(MATERIAL_EFFECTS[e.type])return applyMaterial(c,e);if(ART_EFFECTS[e.type])return applyArt(c,e);if(OPTICS_EFFECTS[e.type])return applyOptics(c,e,t,duration);return COLLECTION_EFFECTS[e.type]?applyCollection(c,e,t,duration):applyExtra(c,e,t,duration);
  }return c;
 }
 function filmFrame(image,s,t){
