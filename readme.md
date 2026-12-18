@@ -88,7 +88,8 @@ Windows 用户可到 Releases 下载 `Afterimage-17.2.0-setup.exe`（未签名�
 - 增加八款可编辑艺术字、八种字形选项、五种排版动画、六张矢量贴纸与四套海报。支持多层按旋转外框对齐、等距分布和关键帧同步平移。改善厚投影选框、深色缩略图和模板留白。内置四套开源拉丁字体及许可，未加入用户字体、参考图或私人工程。
 - 静态图片支持双图色调迁移和五种液化笔刷。工程保存色调统计与归一化笔触，缓存字面、静态变形和处理后的底图。新增参数校验和笔触预算，替换照片时重置迁移与液化。处理长边上限 4096，不含生成式风格重绘。见[操作说明与限制](outputs/V17.2.md)。
 - 更新网页、桌面与 Android 版本，Android 版本码 170200。新增回归测试，明确纯文字模板无需照片。31 项测试通过。Chrome 实测四款模板动静版、字体、排版、对齐、AIZ 重开、参考图与液化撤销重做、刷新恢复、PNG 和窄屏。导出 GIF 独立解码 40 帧各异，共 5 秒。Android 同步后逐个核对 123 个资源。
-- 本地验收完成，线上交付与发行附件待核验。Windows 覆盖安装、Android 真机未测。
+- [个人首页](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site)原址发布站点版本 3。[Pages](https://github.com/3tea-1heart/afterimage/actions/runs/50324811184/attempts/2) 首次未读到上传产物，重跑成功。两站实测排版、动效、工程和液化，测试 PNG 与本机逐字节一致。
+- [正式版](https://github.com/3tea-1heart/afterimage/releases/tag/v17.2.0)三份附件哈希核对通过。APK 与网页 ZIP 的 123 项资源完全一致。Windows 包解压时有尾部数据提示，解出 123 项资源，70 项文本仅换行符不同。解包版实测四款内置字体加载和「妙笔生花」动画。Windows 覆盖安装、Android 真机未测。[验收记录](outputs/V17.2-verification.json)
 
 ### 2026-12-15 · V17.1.0 · 千禧电台
 

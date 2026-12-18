@@ -1,0 +1,221 @@
+{
+  "version": "17.2.0",
+  "date": "2026-12-18",
+  "commit": "ba6acdc1d7bde33f8284d9452ad68b6c89910795",
+  "pagesRun": "https://github.com/3tea-1heart/afterimage/actions/runs/50324811184/attempts/2",
+  "releaseRun": "https://github.com/3tea-1heart/afterimage/actions/runs/50324817884",
+  "chatGPTSite": {
+    "url": "https://afterimage-studio-victus.starry-globe-7276.chatgpt.site",
+    "version": 3,
+    "deployment": "succeeded",
+    "public": true,
+    "sourceCommit": "00cea3c8d669bc7aa4df90ad032fbe5d77825591"
+  },
+  "counts": {
+    "effects": 93,
+    "recipes": 114,
+    "templates": 19,
+    "lettering": 14,
+    "decals": 16,
+    "newLatinFonts": 4
+  },
+  "tests": {
+    "passed": 31,
+    "templateVariants": 38,
+    "motionGIF": {
+      "width": 560,
+      "height": 396,
+      "distinctFrames": 40,
+      "durationMs": 5000
+    }
+  },
+  "browserTests": [
+    {
+      "url": "http://127.0.0.1:4244/",
+      "errors": [],
+      "old": [
+        [
+          "image",
+          "bullion",
+          "comet"
+        ],
+        [
+          "discFoil",
+          "grain"
+        ],
+        8
+      ],
+      "bytes": 766639,
+      "restored": [
+        [
+          "shape",
+          "shape",
+          "burst",
+          "shape",
+          "image",
+          "steel",
+          "check",
+          "burst",
+          "mint",
+          "seal",
+          "seal",
+          "seal",
+          "seal",
+          "bullion",
+          "scallop",
+          "text",
+          "image",
+          "jade",
+          "seal",
+          "text",
+          "text",
+          "shape"
+        ],
+        [],
+        9
+      ]
+    },
+    {
+      "url": "https://afterimage-studio-victus.starry-globe-7276.chatgpt.site",
+      "errors": [],
+      "old": [
+        [
+          "image",
+          "bullion",
+          "comet"
+        ],
+        [
+          "discFoil",
+          "grain"
+        ],
+        8
+      ],
+      "bytes": 766639,
+      "restored": [
+        [
+          "shape",
+          "shape",
+          "burst",
+          "shape",
+          "image",
+          "steel",
+          "check",
+          "burst",
+          "mint",
+          "seal",
+          "seal",
+          "seal",
+          "seal",
+          "bullion",
+          "scallop",
+          "text",
+          "image",
+          "jade",
+          "seal",
+          "text",
+          "text",
+          "shape"
+        ],
+        [],
+        9
+      ]
+    },
+    {
+      "url": "https://3tea-1heart.github.io/afterimage/",
+      "errors": [],
+      "old": [
+        [
+          "image",
+          "bullion",
+          "comet"
+        ],
+        [
+          "discFoil",
+          "grain"
+        ],
+        8
+      ],
+      "bytes": 766647,
+      "restored": [
+        [
+          "shape",
+          "shape",
+          "burst",
+          "shape",
+          "image",
+          "steel",
+          "check",
+          "burst",
+          "mint",
+          "seal",
+          "seal",
+          "seal",
+          "seal",
+          "bullion",
+          "scallop",
+          "text",
+          "image",
+          "jade",
+          "seal",
+          "text",
+          "text",
+          "shape"
+        ],
+        [],
+        9
+      ]
+    }
+  ],
+  "labTest": {
+    "scope": "Chrome on local server, ChatGPT Site and Pages. Reference palette, push stroke, undo and redo, reload, PNG download and 390 px dialog.",
+    "identicalPNGsha256": "addd8343479d4c05adcb226c0786e1633ba65df21dc2f9472d2b10fb564c0d1e"
+  },
+  "release": {
+    "assets": [
+      {
+        "digest": "sha256:f076d14fd61bf62202ed89887e5e7073c7dac3b75ab13a8aeb3cdee57a63473f",
+        "name": "Afterimage-17.2.0-setup.exe",
+        "size": 133805672
+      },
+      {
+        "digest": "sha256:c14c8d498a6f06946635ac89a233b45b6b15fe3e351eabc313d3572712f67278",
+        "name": "Afterimage-v17.2.0-debug.apk",
+        "size": 17134100
+      },
+      {
+        "digest": "sha256:8fd36c91e569780504b5ad70dbd381c217e2990b4f2bc7ab08401a107aed0864",
+        "name": "Afterimage-V17.2.zip",
+        "size": 15587759
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "余像 AFTERIMAGE V17.2.0 · 幻灯片俱乐部",
+    "url": "https://github.com/3tea-1heart/afterimage/releases/tag/v17.2.0"
+  },
+  "assetChecks": {
+    "apkVsWebZipExact": 123,
+    "windows": {
+      "n": 123,
+      "crlf": 70,
+      "version": "17.2.0"
+    },
+    "windowsNote": "70 text files differ only by line endings. 7-Zip reported trailing data on the NSIS executable, extraction succeeded."
+  },
+  "windowsUnpacked": {
+    "url": "afterimage://app/index.html",
+    "title": "余像 AFTERIMAGE — 图像工坊",
+    "version": "17.2",
+    "recipe": "妙笔生花",
+    "effects": "0",
+    "preview": 700,
+    "errors": [],
+    "motion": true,
+    "fonts": 4
+  },
+  "untested": [
+    "Windows install and upgrade",
+    "Android physical device",
+    "Large-image stress test"
+  ]
+}
