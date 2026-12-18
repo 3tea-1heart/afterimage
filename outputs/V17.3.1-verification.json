@@ -1,0 +1,118 @@
+{
+  "version": "17.3.1",
+  "date": "2026-12-19",
+  "tag": "08d0c39bff09426260cd39288383edc700e13195",
+  "workflows": {
+    "release": 50347869382,
+    "pages": 50347863677
+  },
+  "chatGPTSiteVersion": 5,
+  "catalog": {
+    "effects": 97,
+    "recipes": 122,
+    "templates": 33,
+    "lettering": 20,
+    "decals": 32
+  },
+  "nodeTests": 39,
+  "newTemplateMotionChecks": 8,
+  "chrome": [
+    {
+      "url": "https://afterimage-studio-victus.starry-globe-7276.chatgpt.site",
+      "aizHistoryNodes": 6,
+      "badgeGif": "69519becea9f7647a6756e151190ab21717b56df5ff1095dc8e5d4b6ec4362ef",
+      "panoramaRGBA": "a5d87862e4fd02b4733550f6a2cf7bec555e9e1c80aba58ad60f87a5fcb7404b",
+      "slicesZip": "34518280b8f5017c2e821c4af4e0189626cb57aff68ed0f7226e2e82ee353701",
+      "restoredGrid": "3x3"
+    },
+    {
+      "url": "https://3tea-1heart.github.io/afterimage/",
+      "aizHistoryNodes": 6,
+      "badgeGif": "69519becea9f7647a6756e151190ab21717b56df5ff1095dc8e5d4b6ec4362ef",
+      "panoramaRGBA": "a5d87862e4fd02b4733550f6a2cf7bec555e9e1c80aba58ad60f87a5fcb7404b",
+      "slicesZip": "34518280b8f5017c2e821c4af4e0189626cb57aff68ed0f7226e2e82ee353701",
+      "restoredGrid": "3x3"
+    }
+  ],
+  "local": {
+    "frame": [
+      1600,
+      800
+    ],
+    "pixelMatch": [
+      "2x1",
+      "3x1",
+      "4x1",
+      "5x1",
+      "1x3",
+      "2x2",
+      "3x3"
+    ],
+    "mobileViewport": [
+      390,
+      844
+    ],
+    "mobileExport": "1x3",
+    "crimson": [
+      3240,
+      1350
+    ],
+    "crimsonSlices": 3,
+    "fluteGif": {
+      "size": [
+        448,
+        560
+      ],
+      "distinctFrames": 40,
+      "durationMs": 5000,
+      "sha256": "1f87d00e7c25003814d0b3ba77b84e7b08640861e7b3115266eb77f4b8bf9e98"
+    }
+  },
+  "release": {
+    "assets": [
+      {
+        "digest": "sha256:4e4c0e15f93a69d2fbd514317d9f2d8bbf7ed56e599fc0f66978a3d82e16a3b8",
+        "name": "Afterimage-17.3.1-setup.exe",
+        "size": 134507199
+      },
+      {
+        "digest": "sha256:ddb62e2eb09ffde6696a65a59ce887592d3f3dba895d388bb4631c0f42c8261d",
+        "name": "Afterimage-v17.3.1-debug.apk",
+        "size": 17856740
+      },
+      {
+        "digest": "sha256:a00b3b4be17b9a6e0691fe5492fc028cb38346aa171f984e38d232c0c1a05698",
+        "name": "Afterimage-V17.3.1.zip",
+        "size": 17794297
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "余像 AFTERIMAGE V17.3.1 · 平面设计增刊",
+    "url": "https://github.com/3tea-1heart/afterimage/releases/tag/v17.3.1"
+  },
+  "windowsAsar": {
+    "n": 134,
+    "crlf": 80,
+    "version": "17.3.1"
+  },
+  "windowsUnpacked": {
+    "url": "afterimage://app/index.html",
+    "title": "余像 AFTERIMAGE — 图像工坊",
+    "version": "17.3.1",
+    "cards": 122,
+    "recipe": "折射展",
+    "effects": "2",
+    "preview": 560,
+    "errors": [],
+    "motion": true,
+    "fonts": 5
+  },
+  "androidDebugApkMatchingDistFiles": 134,
+  "limits": [
+    "No Windows installation or upgrade test",
+    "No physical Android device test",
+    "PNG slices are static",
+    "New filters are CPU based"
+  ]
+}
