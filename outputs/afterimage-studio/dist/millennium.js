@@ -1,12 +1,14 @@
 // Editable display type and vector decals. Coordinates are local to the layer.
+import {WORD,posterText} from './poster.js';
 import {fontCSS} from './type.js';
 import {wrapLines} from './geometry.js';
-export const LETTERS={
+export const LETTERS={...WORD,
  chrome:['液态铬银','#316dce','#13224f'], laser:['光盘彩虹','#ff2b91','#24214f'],
  bubble:['果冻泡泡','#f459ab','#7a2681'], racer:['极速红焰','#fc350e','#461028'],
  wire:['线框回声','#71fff4','#4920a1'], soleil:['落日唱片','#ff984a','#441196']
 };
 export const DECALS={
+ burst:['漫画爆炸框','#ffb500'],seal:['金边徽章','#28785b'],gleam:['镜头星芒','#ffffff'],ribbon:['彩虹弯月','#e92b3e'],wash:['幻灯渐变','#333bff'],scallop:['波边铭牌','#497fde'],
  comet:['星轨','#ff71ba'],disc:['镭射光盘','#6678e7'],cursor:['像素手箭','#85e6fc'],signal:['信号格','#7d7cec'],
  talk:['气泡','#fbfaf3'],twinkle:['十字星','#fff386'],face:['旋涡脸','#fdf64c'],heart:['像素心','#ff4783'],
  tape:['磁带','#67dad4'],flower:['小雏菊','#a6e584']
@@ -14,6 +16,7 @@ export const DECALS={
 const tau=2*Math.PI;
 function ramp(g,stops){for(const [n,c] of stops)g.addColorStop(n,c);return g}
 export function displayType(c,l,t,duration){
+ if(WORD[l.lettering]||!l.lettering)return posterText(c,l,t,duration);
  const design=l.lettering,fg=l.color,ink=l.strokeColor||'#181236',size=l.fontSize,u=size/100;
  const phase=t/duration*tau,depth=(l.depth??11)*u;
  c.font=fontCSS(l);c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';c.lineCap='round';
@@ -82,6 +85,34 @@ export function decal(c,l){
   c.save();c.translate(x,y);c.scale(r,r);draw(p,color,edge,1.5/r);c.restore();
  };
  switch(l.decal){
+  case 'burst':case 'scallop':{
+   const p=new Path2D(),spike=l.decal==='burst';
+   for(let j=0;j<360;j++){
+    const a=j*tau/360,r=spike?(j%9?null:j%18?25+8*Math.sin(j):45+5*Math.cos(j)):45+3*Math.cos(a*12);
+    if(r)p.lineTo(r*Math.cos(a),r*Math.sin(a));
+   }
+   p.closePath();
+   if(spike)draw(p,fill,ink,1.25);
+   else{
+    c.save();c.translate(-3,3);draw(p,ink);c.restore();
+    draw(p,ramp(c.createLinearGradient(0,-46,0,46),[[0,white],[.24,fill],[.66,fill],[1,ink]]),ink,1);
+   }
+   break;
+  }
+  case 'wash':c.fillStyle=ramp(c.createLinearGradient(0,-50,0,50),[[0,'#ffffff'],[.4,'#e9eaff'],[1,fill]]);c.fillRect(-50,-50,100,100);break;
+  case 'seal':{
+   circle(0,0,49,ramp(c.createLinearGradient(0,-50,0,50),[[0,'#e79832'],[.2,'#fff4be'],[.55,'#a65c1a'],[1,'#ffdf76']]),'#75432c',1);
+   circle(0,0,44,ramp(c.createRadialGradient(-13,-20,0,0,0,45),[[0,'#ffffee'],[.38,fill],[.74,fill],[1,'#151224']]));
+   break;
+  }
+  case 'ribbon':{
+   const p=new Path2D('M-40 -46 C-43 10 -5 44 49 15 C9 74 -80 37 -40 -46Z');
+   draw(p,ramp(c.createLinearGradient(-44,-33,32,37),[[0,'#ef14f5'],[.2,'#3229ef'],[.4,'#38f9ff'],[.55,'#55f426'],[.78,'#ffe624'],[1,fill]]));break;
+  }
+  case 'gleam':{
+   circle(0,0,47,ramp(c.createRadialGradient(0,0,0,0,0,47),[[0,white],[.25,fill+'77'],[1,fill+'00']]));
+   star(0,0,49,fill);c.rotate(.78);star(0,0,23,white);break;
+  }
   case 'comet':{
    c.rotate(-.48);
    const p=new Path2D();p.ellipse(0,0,51,16,0,0,tau);

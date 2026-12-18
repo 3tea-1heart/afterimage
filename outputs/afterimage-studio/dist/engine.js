@@ -8,6 +8,7 @@ import {runEffects,gpuStatus} from './gpu.js';
 import {DARKROOM, PRINTS, develop} from './darkroom.js';
 import {PHOTO_MOTION,PHOTO_PRESETS,applyPhotoMotion} from './photo-motion.js';
 import {drawMusicPlayer} from './music-player.js';
+import {processed} from './ink-lab.js';
 import {paintedImage} from './painting.js';
 import {warp,documentQuad} from './perspective.js';
 import {repairedImage} from './retouch.js';
@@ -118,9 +119,9 @@ function filmFrame(image,s,t){
  return c;
 }
 export function drawLayer(ctx,l,assets,t,duration){l=layerPose(l,t,duration);ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.rotation*Math.PI/180);ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend||'source-over';if(l.shadow){ctx.shadowColor='#0009';ctx.shadowBlur=l.shadow;ctx.shadowOffsetX=l.shadow*.35;ctx.shadowOffsetY=l.shadow*.6;}
- if(l.type==='image'){const raw=filmFrame(assets.get(l.src),l.filmstrip,t),im=raw?paintedImage(repairedImage(raw,l.heals),l.paint,JSON.stringify(l.heals||[])):null;if(l.player){drawMusicPlayer(ctx,l,im);}else if(im){if(l.fit==='cover'){const crop=cropRect(im,l);ctx.drawImage(im,crop.x,crop.y,crop.w,crop.h,-l.w/2,-l.h/2,l.w,l.h)}else ctx.drawImage(im,-l.w/2,-l.h/2,l.w,l.h)};}
+ if(l.type==='image'){const raw=filmFrame(assets.get(l.src),l.filmstrip,t),im=raw?paintedImage(repairedImage(processed(raw,l),l.heals),l.paint,JSON.stringify(l.heals||[])):null;if(l.player){drawMusicPlayer(ctx,l,im);}else if(im){if(l.fit==='cover'){const crop=cropRect(im,l);ctx.drawImage(im,crop.x,crop.y,crop.w,crop.h,-l.w/2,-l.h/2,l.w,l.h)}else ctx.drawImage(im,-l.w/2,-l.h/2,l.w,l.h)};}
  else if(l.decal)decal(ctx,l);
- else if(l.type==='text'&&l.lettering&&l.layout==='normal')displayType(ctx,l,t,duration);
+ else if(l.type==='text'&&(l.lettering||l.animate&&l.textMotion||l.envelope)&&l.layout==='normal')displayType(ctx,l,t,duration);
  else if(l.type==='text'||l.type==='sticker'){if(l.glow){ctx.shadowColor=l.glowColor||'#c5a953';ctx.shadowBlur=l.glow;}ctx.scale(l.textScaleX||1,1);ctx.fillStyle=l.color;ctx.strokeStyle=l.strokeColor||'#17231e';ctx.lineWidth=l.stroke||0;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=fontCSS(l);const content=l.content||'';if(l.layout==='circle'){const chars=Array.from(content),radius=Math.max(20,l.w/2),off=l.animate?t/duration*Math.PI*2:0;chars.forEach((ch,i)=>{const a=-Math.PI/2+i*Math.PI*2/Math.max(chars.length,1)+off;ctx.save();ctx.translate(Math.cos(a)*radius,Math.sin(a)*radius);ctx.rotate(a+Math.PI/2);if(l.stroke)ctx.strokeText(ch,0,0);ctx.fillText(ch,0,0);ctx.restore()});}else{const lines=wrapLines(ctx,content,l.w,l.wrap!==false);ctx.textAlign=l.align||'center';lines.forEach((line,i)=>{const y=(i-(lines.length-1)/2)*l.fontSize*(l.lineHeight||1.35);if(l.animate){let chars=Array.from(line),width=ctx.measureText(line).width,xx=-width/2;for(let j=0;j<chars.length;j++){const cw=ctx.measureText(chars[j]).width,yy=y+Math.sin(j*.55+t/duration*Math.PI*2)*l.fontSize*.2;if(l.stroke)ctx.strokeText(chars[j],xx+cw/2,yy);ctx.fillText(chars[j],xx+cw/2,yy);xx+=cw}}else{const tx=l.align==='left'?-l.w/2:l.align==='right'?l.w/2:0;if(l.stroke)ctx.strokeText(line,tx,y);ctx.fillText(line,tx,y)}})}}
  else if(l.type==='shape'){ctx.fillStyle=l.color;ctx.strokeStyle=l.color;ctx.lineWidth=l.stroke||4;if(l.shape==='line'){ctx.beginPath();ctx.moveTo(-l.w/2,-l.h/2);ctx.lineTo(l.w/2,l.h/2);ctx.stroke();}else if(l.shape==='circle'){ctx.beginPath();ctx.ellipse(0,0,l.w/2,l.h/2,0,0,Math.PI*2);ctx.fill()}else ctx.fillRect(-l.w/2,-l.h/2,l.w,l.h);}
  ctx.restore();}

@@ -2,9 +2,15 @@
 
 余像是一间在浏览器或本机运行的图像工坊，适合给照片调色、做复古海报和专辑封面，或把静态画面做成短循环。可以先套一套风格配方，再逐层调整、换文字、移元素；不用上传原图，也不会把原图直接改掉。
 
-[下载 V17.1.0](https://github.com/3tea-1heart/afterimage/releases/tag/v17.1.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [验收记录](outputs/V17.1-verification.json) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
+[下载 V17.2.0](https://github.com/3tea-1heart/afterimage/releases/tag/v17.2.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [V17.2 使用指南](outputs/V17.2.md) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
 [ChatGPT 个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site) · [V17.1 千禧电台指南](outputs/V17.1.md) · [版式与配方](outputs/V17.1-looks.jpg) · [艺术字工作台](outputs/V17.1-type.png)
+
+## 幻灯片俱乐部
+
+试试「模板」中的 **妙笔生花** 和 **街头大赛**。在图层里改标题、弯曲字形或调投影角度。勾选动态版可以预览波浪、伸展和走马灯。[实际导出 GIF](outputs/V17.2-motion.gif) · [艺术字面板](outputs/V17.2-type.png) · [上一版验收记录](outputs/V17.1-verification.json)
+
+[![四款平面设计模板](outputs/V17.2-looks.jpg)](outputs/V17.2.md)
 
 ## 作者作品
 
@@ -30,13 +36,13 @@
 
 **不用安装，也不用准备照片。** [打开网页版](https://3tea-1heart.github.io/afterimage/)，直接使用内置的「旷野来信 · 示例」。选「潮汐暗房」，点「原图对比」并拖动画面上的分界线看变化；再点「导出作品」，选 PNG 和 800 px，可下载一张 800 × 400 的示例图。
 
-Windows 用户可到 Releases 下载 `Afterimage-17.1.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
+Windows 用户可到 Releases 下载 `Afterimage-17.2.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
 
 **导入照片 → 选中图层 → 套用配方 → 调整文字和效果 → 导出。** 想以后接着改，请另存工程 JSON；文件会包含原图和历史分支，只想分享成片就分享导出的图片或视频。
 
 ## 可以用它做什么？
 
-- **93 种效果、114 套配方、15 套版式。** 试试镭射箔、雪夜显像、碳粉复印与色卡映射。打开「元素」添加六种千禧艺术字与十张矢量贴纸。版式可勾选动态版。手机可在底栏切换画布、素材、调整、图层与动态，更多菜单中可以保存工程。
+- **93 种效果、114 套配方、19 套版式。** 试试镭射箔、雪夜显像、碳粉复印与色卡映射。打开「元素」添加14 种艺术字与 16 张矢量贴纸。版式可勾选动态版。手机可在底栏切换画布、素材、调整、图层与动态，更多菜单中可以保存工程。
 - **修图和排版：**编辑图层、混合模式、曲线、色彩、蒙版和文字，用画笔、修复工具或四角透视处理局部。
 - **做出另一种媒介的质感：**从胶片、像素、CRT 等配方起步，或把照片放进相框、CD、屏幕等物件模板。
 - **让画面动起来：**给图层加关键帧，在时间轴安排片段，输出 GIF、无声 WebM 或受设备支持的 MP4。可采样视频和 GIF 为循环图层，仍缺完整视频轨和音轨混音。
@@ -77,6 +83,13 @@ Windows 用户可到 Releases 下载 `Afterimage-17.1.0-setup.exe`（未签名�
 
 ## 版本与更新历史
 
+### 2026-12-18 · V17.2.0 · 幻灯片俱乐部
+
+- 增加八款可编辑艺术字、八种字形选项、五种排版动画、六张矢量贴纸与四套海报。支持多层按旋转外框对齐、等距分布和关键帧同步平移。改善厚投影选框、深色缩略图和模板留白。内置四套开源拉丁字体及许可，未加入用户字体、参考图或私人工程。
+- 静态图片支持双图色调迁移和五种液化笔刷。工程保存色调统计与归一化笔触，缓存字面、静态变形和处理后的底图。新增参数校验和笔触预算，替换照片时重置迁移与液化。处理长边上限 4096，不含生成式风格重绘。见[操作说明与限制](outputs/V17.2.md)。
+- 更新网页、桌面与 Android 版本，Android 版本码 170200。新增回归测试，明确纯文字模板无需照片。31 项测试通过。Chrome 实测四款模板动静版、字体、排版、对齐、AIZ 重开、参考图与液化撤销重做、刷新恢复、PNG 和窄屏。导出 GIF 独立解码 40 帧各异，共 5 秒。Android 同步后逐个核对 123 个资源。
+- 本地验收完成，线上交付与发行附件待核验。Windows 覆盖安装、Android 真机未测。
+
 ### 2026-12-15 · V17.1.0 · 千禧电台
 
 - 在 GitHub 介绍页加入作者指定的四幅作品成片，预览使用 WebP，未提交工程、个人素材库或参考截图。新增个人首页站点同步约定，继续使用原站点地址与可见范围。
@@ -84,7 +97,7 @@ Windows 用户可到 Releases 下载 `Afterimage-17.1.0-setup.exe`（未签名�
 - 优化四种动态处理、图层缓存、无蒙版图层合成、自动保存与示例图编码。工作区分离二进制素材与历史并只更新变化的素材。导出面板新增 AIZ 紧凑工程，JSON 继续可用。五个标签的 Chrome 存储估算从 29.0 MB 降至 14.8 MB。耗时与占用随设备和工程变化。
 - 26 项测试、64 组新旧像素对比、桌面和窄屏操作、AIZ 往返、旧工作区迁移与撤销、时间轴、蒙版和 CLI 回滚均已验证。Android 同步后 111 个文件与网页资源一致。版本 17.1.0，Android 版本码 170100。
 - [个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site)已在原址更新为站点版本 2。与 [Pages](https://github.com/3tea-1heart/afterimage/actions/runs/49345075934) 分别实测艺术字、贴纸、紧凑工程重开、动画与手机布局。GitHub 页面已核实四张示例图实际加载。
-- [发布任务](https://github.com/3tea-1heart/afterimage/actions/runs/49345082168)成功。[验收记录](outputs/V17.1-verification.json)含三份附件的 SHA-256。Windows 解包后实测 114 张配方卡与「光盘里的海」动态播放，111 项资源除换行外一致。APK 同样 111 项与网页版 ZIP 逐字节相符。Windows 安装升级和 Android 真机体验待测。
+- [发布任务](https://github.com/3tea-1heart/afterimage/actions/runs/49345082168)成功。[V17.2 使用指南](outputs/V17.2.md)含三份附件的 SHA-256。Windows 解包后实测 114 张配方卡与「光盘里的海」动态播放，111 项资源除换行外一致。APK 同样 111 项与网页版 ZIP 逐字节相符。Windows 安装升级和 Android 真机体验待测。
 
 ### 2026-12-15 · V17.0.0 · 走版与换色
 

@@ -32,3 +32,12 @@
 - [ag-psd 34.2.6](https://github.com/Agamnentzar/ag-psd) 与 [UTIF 3.1.0](https://github.com/photopea/UTIF.js) 用于 PSD 和 TIFF，沿用 MIT 许可。另含 base64-js、pako 2.1.0 和 1.0.11。
 - [Mediabunny 1.66.7 对应源码下载](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz)适用 [MPL 2.0](https://mozilla.org/MPL/2.0/)，用来封装浏览器编码的 MP4。
 - 菜单中的额外字体引用用户设备上已安装的字体。发行包不附带私人字体、参考工程或用户导入的照片。
+
+## Poster lettering in V17.2
+
+The following Latin WOFF2 files are bundled unchanged from Fontsource 5.3.1. Each family has its own copyright notice and SIL Open Font License 1.1 in this distribution.
+
+- [UnifrakturCook 700](https://fontsource.org/fonts/unifrakturcook) · [license](fonts/unifrakturcook-OFL.txt)
+- [Anton 400](https://fontsource.org/fonts/anton) · [license](fonts/anton-OFL.txt)
+- [Lobster 400](https://fontsource.org/fonts/lobster) · [license](fonts/lobster-OFL.txt)
+- [Bungee 400](https://fontsource.org/fonts/bungee) · [license](fonts/bungee-OFL.txt)

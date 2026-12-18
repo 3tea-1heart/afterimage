@@ -1,4 +1,5 @@
-const families=['京華老宋體','得意黑','仲春仿宋','QIJIC','Microsoft YaHei','SimHei','SimSun','KaiTi','FangSong','DengXian','YouYuan','LiSu','STSong','STKaiti','STXingkai','STXinwei','STLiti','STHupo','STCaiyun','Bahnschrift','Impact','Georgia','Consolas','Arial','Times New Roman','Courier New'];
+const builtins={UnifrakturCook:'哥特体',Anton:'窄黑体',Bungee:'招牌体',Lobster:'连笔体'};
+const families=[...Object.keys(builtins),'京華老宋體','得意黑','仲春仿宋','QIJIC','Microsoft YaHei','SimHei','SimSun','KaiTi','FangSong','DengXian','YouYuan','LiSu','STSong','STKaiti','STXingkai','STXinwei','STLiti','STHupo','STCaiyun','Bahnschrift','Impact','Georgia','Consolas','Arial','Times New Roman','Courier New'];
 export function fontCSS(l,px=l.fontSize){
  const fallback=l.font==='serif'?'SimSun, serif':l.font==='monospace'?'Consolas, Microsoft YaHei, monospace':'Arial, Microsoft YaHei, sans-serif';
  return (l.italic?'italic ':'')+(l.weight||700)+' '+px+'px '+(l.fontFamily?'"'+l.fontFamily+'", ':'')+fallback;
@@ -40,6 +41,7 @@ function storage(fn){
  });
 }
 export async function loadFonts(){
+ await Promise.allSettled(Object.keys(builtins).map(n=>document.fonts.load('32px '+n)));
  const faces=await storage(s=>s.getAll());
  await Promise.allSettled(faces.map(f=>addFont(f.name,f.bytes)));
 }
@@ -47,11 +49,11 @@ export function typeTools(l,apply,notice){
  const root=document.querySelector('#layerProps [data-prop=font]');
  if(!root)return;
  const ui=document.createElement('div');ui.className='type-tools';
- ui.innerHTML='<select aria-label="具体字体" id="typeFamily"><option value="">默认字体</option></select><div><button id="typeBold" title="粗体">B</button><button id="typeItalic" title="斜体"><i>I</i></button><button id="fontLoad">导入字体</button><input hidden type="file" accept=".otf,.ttf,.woff,.woff2"></div><small>本机字体缺失时回退。导入字体仅保存在本设备。</small>';
+ ui.innerHTML='<select aria-label="具体字体" id="typeFamily"><option value="">默认字体</option></select><div><button id="typeBold" title="粗体">B</button><button id="typeItalic" title="斜体"><i>I</i></button><button id="fontLoad">导入字体</button><input hidden type="file" accept=".otf,.ttf,.woff,.woff2"></div><small>内置字体适用于拉丁文字，中文回退到系统字体。导入字体仅保存在本设备。</small>';
  root.closest('label').after(ui);
  const select=ui.querySelector('select'),input=ui.querySelector('input');
  for(const family of new Set([...custom.keys(),...families,l.fontFamily].filter(Boolean))){
-  const o=new Option(family,family);o.style.fontFamily=family;select.add(o)
+  const o=new Option(builtins[family]?'内置 · '+builtins[family]+' '+family:family,family);o.style.fontFamily=family;select.add(o)
  }
  select.value=l.fontFamily||'';
  select.onchange=()=>apply({fontFamily:select.value||undefined,psFont:custom.get(select.value)?.psFont});

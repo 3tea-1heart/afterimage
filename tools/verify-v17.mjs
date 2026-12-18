@@ -16,7 +16,8 @@ test('all press recipes and both versions of every template can be reopened',()=
  for(const [key] of TEMPLATES)for(const motion of [false,true]){
   const parsed=validateProject({...doc,...composeTemplate(key,photo,make,motion)});
   assert.ok(parsed.layers.some(l=>l.type==='text'),key);
-  if(key!=='eva')assert.ok(parsed.layers.some(l=>l.type==='image'),key);
+  if(key==='easy')assert.ok(!parsed.layers.some(l=>l.type==='image'));
+  else if(key!=='eva')assert.ok(parsed.layers.some(l=>l.type==='image'),key);
  }
 });
 const source=Uint8ClampedArray.from({length:192*108*4},(_,i)=>(i*79+i%11)%256);

@@ -1,12 +1,15 @@
+import {displayHeight,WORD} from './poster.js';
 import {buildChain,PRESETS,makeEffect} from './engine.js';
 export const TEMPLATES=[
+ ['easy','妙笔生花','幻灯片 · 飞字与三联影印'],['rally','街头大赛','桃红拼贴 · 漫画爆炸框'],
+ ['vesper','夜刊','哥特刊头 · 满版摄影'],['parade','文字游行','双色字带 · 循环走马灯'],
  ['mixdisc','随身听 2002','银蓝视窗 · 迷你播放器'],['neonflyer','千禧派对','镭射艺术字 · 音乐传单'],
  ['linkloss','等你上线','雪夜信号 · 像素短信'],['diary','夹页来信','横线纸张 · 贴纸剪报'],['nightbus','夜行车票','热敏纸 · 检票联'],['sender','发送失败','荧光屏 · 错误报告'],['bloom','花火图谱','网格 · 双色展览海报'],['eva','终幕 / 大字宣言','朱红日轮 · 黑底宋体'],['post','一条影像动态','社交帖子 · 图片居中'],['memory','Best memories 2008','旧相册 · 底部题签'],['phone','未发送的短信','绿色液晶屏 · 图片与文字'],['game','存档点 1998','古早游戏 · 像素对白'],['millennium','千禧街角','蓝调画册 · 双色题签'],['album','独立专辑 / SIDE A','黄黑双色 · 独立唱片'],['collage','剪贴日记','照片拼贴 · 胶带与纸签']];
 export const PATCHES=[['rarecard','珍藏卡框'],['quest','任务提示条'],['savepoint','动态存档信标'],['embers','漂浮火星贴纸'],['pixelbot','像素机器人'],['starbadge','闪烁稀有徽章'],['dialog','RPG 对话框'],['window','经典系统窗口'],['selection','蓝色选区贴纸'],['frame','拍立得相框'],['filmframe','电影画框']];
 export function composeTemplate(key,source,make,animated=false){
  const layers=[],effects=[];let W=1200,H=1200,bg='#eee9de';
  const shape=(name,x,y,w,h,color,extra={})=>{const l=make('shape',{name,x,y,w,h,color,shape:'rect',...extra});layers.push(l);return l};
- const text=(content,x,y,w,size,color='#252525',extra={})=>{const l=make('text',{name:content.slice(0,24),content,x,y,w,h:size*2,fontSize:size,font:'sans-serif',weight:700,color,stroke:0,strokeColor:'#000000',layout:'normal',animate:false,wrap:true,lineHeight:1.15,...extra});layers.push(l);return l};
+ const text=(content,x,y,w,size,color='#252525',extra={})=>{const l=make('text',{name:content.slice(0,24),content,x,y,w,h:size*2,fontSize:size,font:'sans-serif',weight:700,color,stroke:0,strokeColor:'#000000',layout:'normal',animate:false,wrap:true,lineHeight:1.15,...extra});if(WORD[l.lettering])l.h=displayHeight(l);layers.push(l);return l};
  const photo=(x,y,w,h,look,extra={})=>{if(!source)return;const l=make('image',{...source,keyframes:undefined,quad:undefined,crop:undefined,brushMask:undefined,groupId:undefined,player:undefined,selection:undefined,shadow:0,blend:'source-over',id:crypto.randomUUID(),name:'照片 · 可替换',x,y,w,h,fit:'cover',rotation:0,opacity:100,hidden:false,locked:false,timing:undefined,motion:undefined,mask:undefined,...extra});layers.push(l);const p=PRESETS.find(p=>p.name===look);if(p)effects.push(...buildChain(p).map(e=>({...e,target:l.id})));return l};
  const mono={font:'monospace',weight:400,wrap:false},title={font:'serif',wrap:false,weight:900};
  const ink='#161817',paper='#f5f0df',red='#f14c2f',blue='#173d9b';
@@ -24,7 +27,65 @@ export function composeTemplate(key,source,make,animated=false){
  const moveFx=(l,type,params)=>{if(animated)fx(l,type,params)};
  const decal=(name,x,y,w,color,rotation=0,h=w)=>shape(name,x,y,w,h,color,{decal:name,rotation});
  const display=(s,x,y,w,size,color,ink,style,extra={})=>text(s,x,y,w,size,color,{weight:900,strokeColor:ink,depth:12,lettering:style,wrap:false,animate:animated,...extra});
- if(key==='mixdisc'){
+ if(key==='easy'){
+  W=1400;H=990;
+  decal('wash',700,495,1400,'#3434ff',0,990);
+  shape('荧光黄',248,495,248,990,'#fff823');
+  shape('荧光绿',418,495,175,990,'#7dff49');
+  shape('套印线',92,495,2,906,ink);
+  rule(145,42,108,ink);rule(145,948,108,ink);
+  breathe(decal('burst',573,397,644,'#fff74c',-11,485),0,0,107,6);
+  decal('ribbon',300,757,492,'#ea2549',0,433);
+  display('设计',313,259,568,192,'#69ffff','#ba196b','mint',{italic:true,rotation:-18,textMotion:'swing'});
+  display('design',1010,269,713,190,'#090518','#56ccca','triple',{font:'serif',weight:400,depth:9,textMotion:'stretch'});
+  display('今天',539,454,475,158,'#ffcf5f','#504330','bullion',{italic:true,rotation:-8,bend:34,textMotion:'swing'});
+  display('妙笔生花',789,659,1112,222,'#f72a1e','#50050a','inferno',{font:'serif',rotation:-8,depth:19,direction:66,bend:54,textMotion:'ripple'});
+  for(const [x,y,r] of [[389,128,114],[272,800,150],[469,639,120],[1139,680,154],[950,251,94],[709,764,85]])
+   breathe(decal('gleam',x,y,r*.68,'#ffffff',16),0,0,50,40);
+ }else if(key==='rally'){
+  H=1450;bg='#eb4992';
+  shape('彩条',842,1020,854,401,'#ffe819',{rotation:-5});
+  shape('斜纹',862,1038,826,402,'#fa6519',{rotation:-5});
+  decal('burst',903,333,829,'#ffae15',11,698);
+  shape('相框',885,350,415,432,paper,{rotation:9});
+  photo(887,338,388,375,null,{rotation:9});
+  display('SUNDAY',343,115,641,106,'#fff16b','#361327','steel',{fontFamily:'Bungee',rotation:-8,bend:0});
+  display('街头',331,352,638,249,'#ff8123','#392129','check',{rotation:-9,textMotion:'swing'});
+  breathe(decal('burst',278,672,714,'#ffac04',0,671),6,0,104,9);
+  display('碰!',269,633,465,200,'#02edff','#1b1625','mint',{rotation:-14,textMotion:'stretch'});
+  for(let i=0;i<4;i++)decal('seal',548+i*149,690,244,'#317856');
+  display('乒乓大赛',780,698,769,155,'#ffdc37','#36181f','bullion',{envelope:'flat',textMotion:'ripple'});
+  decal('scallop',777,917,621,'#3268c3',-6,243);
+  text('FREE ENTRY',772,912,591,93,'#fffbd1',{fontFamily:'Anton',rotation:-6,wrap:false});
+  photo(225,1167,341,401,null,{rotation:-8});
+  display('一周年',777,1136,735,187,'#61dda6','#19362d','jade',{rotation:-6,textMotion:'stretch'});
+  decal('seal',1074,1018,217,'#fe3658');text('秘',1074,1018,170,107,'#ffffff');
+  tag('PING PONG CLUB   /   14:00 — 19:00',770,1324,800,34,ink);
+  rule(779,1362,730,ink,6);
+ }else if(key==='vesper'){
+  H=1540;bg='#18161a';
+  photo(600,763,1124,1216);
+  shape('报头',600,182,1124,265,'#edead7');
+  text('Vesper',600,162,1060,194,'#160f19',{fontFamily:'UnifrakturCook',wrap:false,animate:animated,textMotion:'stretch'});
+  rule(600,268,1072,ink,4);tag('DAILY EDITION        NO. 097        MIDNIGHT PRESS',600,291,1045,24,ink);
+  dot(949,1149,365,'#f74420');
+  text('夜刊',947,1133,341,130,'#151117',{...title,rotation:-12});
+  text('Nightfall',440,1240,832,180,'#fbf8df',{fontFamily:'Lobster',weight:400,rotation:-10,wrap:false,animate:animated,textMotion:'ripple'});
+  rule(600,1419,1124,paper);tag('THE CITY AFTER DARK                     VOL. 01',600,1466,1108,36,paper);
+ }else if(key==='parade'){
+  H=1460;bg='#d8fd38';
+  const black='#151316',acid='#d8fd38';
+  text('PARADE',596,224,1168,311,black,{fontFamily:'Anton',weight:400,wrap:false,animate:animated,textMotion:'stretch'});
+  photo(600,828,1076,838);
+  for(let j=0;j<3;j++){
+   const rotation=[-8,7,-8][j],y=[565,783,1001][j];
+   shape('横幅',600,y,1500,159,j%2?acid:black,{rotation});
+   text(j%2?'文字游行   文字游行   文字游行':'MOVE   MOVE   MOVE   MOVE',600,y,1480,117,j%2?black:acid,{fontFamily:'Anton',wrap:false,rotation,animate:animated,textMotion:'scroll',cycles:j+1});
+  }
+  rule(600,1302,1076,black,7);
+  text('FESTIVAL OF TYPE',333,1362,570,68,black,{fontFamily:'Anton',wrap:false});
+  tag('FRI—SUN    10  /  24',914,1362,485,33,black);
+ }else if(key==='mixdisc'){
   W=1200;H=1320;bg='#cdd9fc';
   const rim='#152d80',chrome='#f6ffff',silver='#a8bdef';
   shape('播放器外壳',600,642,1112,1156,rim);
