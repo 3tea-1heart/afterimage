@@ -41,3 +41,9 @@ The following Latin WOFF2 files are bundled unchanged from Fontsource 5.3.1. Eac
 - [Anton 400](https://fontsource.org/fonts/anton) · [license](fonts/anton-OFL.txt)
 - [Lobster 400](https://fontsource.org/fonts/lobster) · [license](fonts/lobster-OFL.txt)
 - [Bungee 400](https://fontsource.org/fonts/bungee) · [license](fonts/bungee-OFL.txt)
+
+## Internet archaeology • V17.3
+
+The Simplified Chinese 12 px proportional OTF WOFF2 from [Fusion Pixel Font 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10) is included unmodified. [Fusion Pixel license](fonts/fusion-OFL.txt) · [Ark Pixel license](fonts/fusion-LICENSES-ark-pixel-OFL.txt) · [Cubic 11 license](fonts/fusion-LICENSES-cubic-11-OFL.txt) · [Galmuri license](fonts/fusion-LICENSES-galmuri-LICENSE.txt).
+
+The new badges and web decorations are drawn by the local renderer. No graphics from the reference sites are embedded or fetched at runtime.

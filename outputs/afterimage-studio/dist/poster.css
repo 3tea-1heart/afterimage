@@ -32,3 +32,4 @@
 #editingTools .batchArrange{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
 #editingTools .batchArrange button{min-width:0;padding:5px 1px;white-space:normal}
 #editingTools .batchArrange button:nth-last-child(-n+2){grid-column:1/-1}
+@font-face{font-family:'Fusion Pixel';src:url('./fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2') format('woff2');font-weight:400;font-display:swap}

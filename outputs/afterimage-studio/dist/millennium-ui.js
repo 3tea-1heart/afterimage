@@ -1,25 +1,29 @@
+import {NET} from './dialup.js';
 import {WORD,FORMS,MOVES} from './poster.js';
 import {LETTERS,DECALS,displayType,decal} from './millennium.js';
 
 export function insertStyles(host,category,add){
- const group=(isText,list)=>{
+ const group=(isText,list,web=false)=>{
   const section=document.createElement('section');section.className='y2k';
   const caption=document.createElement('div');caption.className='section-label';
-  caption.textContent=isText?'WORD ART / 复古艺术字':'CLIP ART / 千禧贴纸';
+  if(web)section.classList.add('dial');
+  caption.textContent=web?'WWW / 互联网考古':isText?'WORD ART / 复古艺术字':'CLIP ART / 千禧贴纸';
   section.append(caption);
   for(const [key,[title,color,strokeColor]] of Object.entries(list)){
    const btn=document.createElement('button'),canvas=document.createElement('canvas');
-   btn.dataset[isText?'letter':'decal']=key;btn.title=title;
-   canvas.width=isText?240:140;canvas.height=112;
+   btn.dataset[isText?'letter':'decal']=key;btn.title=title;if(web)btn.dataset.alias=NET[key][4]+' 考古 互联网';
+   canvas.width=isText||web?240:140;canvas.height=112;
    const ctx=canvas.getContext('2d');ctx.translate(canvas.width/2,canvas.height/2);
    if(isText)displayType(ctx,{lettering:key,content:key==='triple'?'design':WORD[key]?'艺术字':'千禧',color,strokeColor,font:'sans-serif',fontSize:key==='triple'?36:key==='inferno'?38:WORD[key]?52:76,w:224,weight:key==='triple'?400:900},0,5);
+   else if(web){const ratio=NET[key][2],h=Math.min(95,224/ratio);decal(ctx,{decal:key,color,w:ratio*h,h})}
    else decal(ctx,{decal:key,color,w:95,h:95});
    btn.append(canvas,title);section.append(btn);
    btn.onclick=()=>add(isText?'letter':'decal',key);
   }
   host.prepend(section);
  };
- if(category==='全部'||category==='贴片')group(false,DECALS);
+ if(category==='全部'||category==='贴片')group(false,Object.fromEntries(Object.entries(DECALS).filter(([key])=>!NET[key])));
+ if(category==='全部'||category==='考古'||category==='贴片')group(false,NET,true);
  if(category==='全部'||category==='文字')group(true,LETTERS);
 }
 export function letterPanel(l,apply){
@@ -33,7 +37,7 @@ export function letterPanel(l,apply){
  select.value=l.lettering||'';
  select.onchange=()=>{
   const style=LETTERS[select.value];
-  apply(style?{lettering:select.value,color:style[1],strokeColor:style[2],depth:style[5]??11,envelope:undefined,bend:undefined,direction:undefined,layout:'normal'}:{lettering:undefined,depth:undefined,envelope:undefined,bend:undefined});
+  apply(style?{textureId:undefined,mesh:undefined,lettering:select.value,color:style[1],strokeColor:style[2],depth:style[5]??11,envelope:undefined,bend:undefined,direction:undefined,layout:'normal'}:{textureId:undefined,mesh:undefined,lettering:undefined,depth:undefined,envelope:undefined,bend:undefined});
  };
  form.append('艺术字',select);
  const choice=(key,title,options,current,change)=>{
@@ -49,7 +53,7 @@ export function letterPanel(l,apply){
  };
  const word=WORD[l.lettering];
  if(l.layout==='normal'&&(word||!l.lettering)){
-  choice('envelope','字形变形',FORMS,l.envelope||word?.[3]||'flat',envelope=>apply({envelope,bend:l.bend??(word?.[4]||60)}));
+  choice('envelope','字形变形',FORMS,l.envelope||word?.[3]||'flat',envelope=>apply({envelope,bend:envelope==='mesh'?100:l.bend??(word?.[4]||60)}));
   if((l.envelope||word?.[3]||'flat')!=='flat')slider('bend','弯曲幅度',-100,100,l.bend??word?.[4]??60);
   if(word&&l.lettering!=='triple')slider('direction','投影角度',-180,180,l.direction??(l.lettering==='steel'?158:65));
   choice('textMotion','排版动画',{'':'静止',...(!word&&!l.envelope?{default:'逐字跳动'}:{}),...MOVES},l.animate?l.textMotion||(word||l.envelope?'ripple':'default'):'',v=>apply({animate:!!v,textMotion:v&&v!=='default'?v:undefined}));

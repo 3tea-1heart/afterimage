@@ -1,4 +1,4 @@
-const builtins={UnifrakturCook:'哥特体',Anton:'窄黑体',Bungee:'招牌体',Lobster:'连笔体'};
+const builtins={'Fusion Pixel':'缝合像素 · 简中',UnifrakturCook:'哥特体',Anton:'窄黑体',Bungee:'招牌体',Lobster:'连笔体'};
 const families=[...Object.keys(builtins),'京華老宋體','得意黑','仲春仿宋','QIJIC','Microsoft YaHei','SimHei','SimSun','KaiTi','FangSong','DengXian','YouYuan','LiSu','STSong','STKaiti','STXingkai','STXinwei','STLiti','STHupo','STCaiyun','Bahnschrift','Impact','Georgia','Consolas','Arial','Times New Roman','Courier New'];
 export function fontCSS(l,px=l.fontSize){
  const fallback=l.font==='serif'?'SimSun, serif':l.font==='monospace'?'Consolas, Microsoft YaHei, monospace':'Arial, Microsoft YaHei, sans-serif';

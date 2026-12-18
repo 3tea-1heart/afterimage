@@ -1,3 +1,5 @@
+import {NET} from './dialup.js';
+import {validFoundry} from './foundry.js';
 import {validLab} from './ink-lab.js';
 import {FORMS,MOVES} from './poster.js';
 import {LETTERS,DECALS} from './millennium.js';
@@ -25,6 +27,7 @@ export function validateProject(v){
    const s=l.filmstrip;
    if(l.type!=='image'||!s||![s.w,s.h,s.cols,s.count].every(n=>Number.isInteger(n)&&n>=1)||s.w>640||s.h>640||s.count>90||s.cols>10||!num(s.length,.001,30))fail('动态片段无效');
   }
+  if(!validFoundry(l))fail('艺术字工厂参数无效');
   if(!validLab(l))fail('迁移或液化参数无效');
   if(l.lettering!==undefined&&(l.type!=='text'||typeof l.lettering!=='string'||!Object.hasOwn(LETTERS,l.lettering)))fail('艺术字样式无效');
   for(const [field,choices] of [['envelope',FORMS],['textMotion',MOVES]]){
@@ -32,6 +35,8 @@ export function validateProject(v){
   }
   if(l.direction!==undefined&&!num(l.direction,-180,180)||l.bend!==undefined&&!num(l.bend,-100,100)||l.cycles!==undefined&&(!Number.isInteger(l.cycles)||!num(l.cycles,1,6)))fail('艺术字参数无效');
   if(l.depth!==undefined&&!num(l.depth,0,28))fail('立体厚度无效');
+  if(l.badge!==undefined&&(!NET[l.decal]?.[3]||typeof l.badge!=='string'||l.badge.length>60))fail('徽章文字无效');
+  if(l.type==='shape'&&l.animate!==undefined&&typeof l.animate!=='boolean')fail('贴片动态无效');
   if(l.decal!==undefined&&(l.type!=='shape'||typeof l.decal!=='string'||!Object.hasOwn(DECALS,l.decal)))fail('贴纸样式无效');
   if(l.fontFamily!==undefined&&(typeof l.fontFamily!=='string'||!/^[\w\u3400-\u9fff .-]{1,80}$/.test(l.fontFamily)))fail('字体名称无效');
   if(l.psFont!==undefined&&(typeof l.psFont!=='string'||!/^[\w.-]{1,80}$/.test(l.psFont)))fail('字体标识无效');

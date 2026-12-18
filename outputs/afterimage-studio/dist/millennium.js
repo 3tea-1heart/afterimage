@@ -1,4 +1,5 @@
 // Editable display type and vector decals. Coordinates are local to the layer.
+import {NET,drawNet} from './dialup.js';
 import {WORD,posterText} from './poster.js';
 import {fontCSS} from './type.js';
 import {wrapLines} from './geometry.js';
@@ -7,7 +8,7 @@ export const LETTERS={...WORD,
  bubble:['果冻泡泡','#f459ab','#7a2681'], racer:['极速红焰','#fc350e','#461028'],
  wire:['线框回声','#71fff4','#4920a1'], soleil:['落日唱片','#ff984a','#441196']
 };
-export const DECALS={
+export const DECALS={...NET,
  burst:['漫画爆炸框','#ffb500'],seal:['金边徽章','#28785b'],gleam:['镜头星芒','#ffffff'],ribbon:['彩虹弯月','#e92b3e'],wash:['幻灯渐变','#333bff'],scallop:['波边铭牌','#497fde'],
  comet:['星轨','#ff71ba'],disc:['镭射光盘','#6678e7'],cursor:['像素手箭','#85e6fc'],signal:['信号格','#7d7cec'],
  talk:['气泡','#fbfaf3'],twinkle:['十字星','#fff386'],face:['旋涡脸','#fdf64c'],heart:['像素心','#ff4783'],
@@ -68,7 +69,8 @@ export function displayType(c,l,t,duration){
   c.restore();
  });
 }
-export function decal(c,l){
+export function decal(c,l,t,duration){
+ if(NET[l.decal])return drawNet(c,l,t,duration);
  const fill=l.color,ink='#211941',white='#fffef8';
  c.save();c.scale(l.w/100,l.h/100);c.lineJoin='round';c.lineCap='round';
  const draw=(path,color,edge,width=2)=>{

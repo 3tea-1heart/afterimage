@@ -1,6 +1,10 @@
+import {NET} from './dialup.js';
 import {displayHeight,WORD} from './poster.js';
 import {buildChain,PRESETS,makeEffect} from './engine.js';
 export const TEMPLATES=[
+ ['homepage','我的赛博小窝','星空主页 · 友情链接与计数器'],['offline','离线留言','非主流空间 · 玫瑰与羽翼'],
+ ['warez','装机宝典','电脑城光盘 · 速递专刊'],['sodaPop','奶油贴纸机','粉彩相纸 · 大头贴'],
+ ['knockout','影像切片','照片填字 · 实验字形'],['afterdark','午夜电台','论坛签名档 · 音频面板'],
  ['easy','妙笔生花','幻灯片 · 飞字与三联影印'],['rally','街头大赛','桃红拼贴 · 漫画爆炸框'],
  ['vesper','夜刊','哥特刊头 · 满版摄影'],['parade','文字游行','双色字带 · 循环走马灯'],
  ['mixdisc','随身听 2002','银蓝视窗 · 迷你播放器'],['neonflyer','千禧派对','镭射艺术字 · 音乐传单'],
@@ -27,7 +31,90 @@ export function composeTemplate(key,source,make,animated=false){
  const moveFx=(l,type,params)=>{if(animated)fx(l,type,params)};
  const decal=(name,x,y,w,color,rotation=0,h=w)=>shape(name,x,y,w,h,color,{decal:name,rotation});
  const display=(s,x,y,w,size,color,ink,style,extra={})=>text(s,x,y,w,size,color,{weight:900,strokeColor:ink,depth:12,lettering:style,wrap:false,animate:animated,...extra});
- if(key==='easy'){
+ const web=(k,x,y,w,badge='',rotation=0,color=NET[k][1])=>shape(NET[k][0],x,y,w,w/NET[k][2],color,{decal:k,rotation,animate:animated,badge:badge||NET[k][3]||undefined});
+ const px=(s,x,y,w,size,color,extra={})=>text(s,x,y,w,size,color,{fontFamily:'Fusion Pixel',weight:400,wrap:false,...extra});
+ if(key==='homepage'){
+  W=1440;H=1120;bg='#100738';
+  const pink='#ffaff1',aqua='#68fff5',snow='#fff6fc';
+  shape('旧浏览器',720,560,1376,1056,'#d4cdf3');
+  shape('网页底色',720,600,1356,956,'#150640');
+  shape('标题栏',720,77,1356,70,'#3730bb');
+  px('★  HOME.EXE    /    访客模式',403,78,648,36,snow,{align:'left'});
+  px('—  □  ×',1292,78,184,40,snow);
+  web('orbitnet',203,267,193);web('mailme',1220,266,181,'',14);
+  display('我的赛博小窝',715,250,970,124,aqua,'#6716a7','opal',{textMotion:'domino',envelope:'arch',bend:52});
+  web('starline',717,382,926);
+  shape('相片外框',864,672,931,497,pink);
+  const pic=photo(864,672,914,480);fx(pic,'pixel',{size:4});fx(pic,'duotone',{amount:62},{color:'#241768',color2:'#ffc9db'});
+  px('站 长 简 介',231,462,285,40,pink);
+  web('smile',227,584,166);
+  web('guest',143,752,140,'',-9);web('diskette',293,756,113,'',9);
+  px('留言簿 / 收藏',222,868,286,33,aqua);
+  web('blinkie',866,871,621,'WELCOME TO MY WORLD');
+  web('link88',217,994,249,'LINK ME!');
+  web('building',573,995,358,'建设中');
+  px('第',838,997,54,38,snow);web('visits',1040,995,310,'0001999');px('位访客',1282,997,161,37,snow);
+ }else if(key==='offline'){
+  W=1200;H=1500;bg='#170d18';
+  const rose='#f34c83',soft='#f5e2ea';
+  shape('相纸',600,616,1030,994,'#eee3da',{rotation:-4});
+  const pic=photo(600,607,992,950,null,{rotation:-4});fx(pic,'duotone',{amount:84},{color:'#100b25',color2:'#fcc7da'});fx(pic,'vignette',{amount:52,size:56});
+  web('chain',600,126,1160,'',-5);
+  display('Offline',563,253,970,225,rose,'#370418','velvet',{fontFamily:'UnifrakturCook',weight:700,rotation:-7,envelope:'flat',textMotion:'sweep',phaseOffset:19});
+  web('redrose',1022,373,214,'',19);
+  web('wing',590,1027,1060);web('bubbleweb',590,1001,223);
+  display('离线留言',598,1195,1014,181,'#ff72ad','#500f36','marquee',{envelope:'flat',textMotion:'shatter'});
+  px('你走以后，主页还在下雪。',580,1364,988,43,soft,{animate:animated,textMotion:'typein',phaseOffset:30});
+  web('blinkie',603,1450,418,'LAST SEEN  02:17');
+ }else if(key==='warez'){
+  W=1120;H=1420;bg='#1523b0';
+  shape('刊头',560,105,1120,210,'#fbe915');
+  px('超值珍藏版',244,100,445,73,'#fc260c');
+  tag('PC  /  DATA  VOL.8',834,100,499,38,ink);
+  const pic=photo(560,687,1120,954);fx(pic,'halftone',{size:6,amount:80},{color:'#10096f',color2:'#5897fe'});
+  decal('disc',502,756,878,'#9677ff',-20);
+  display('装机宝典',545,355,1060,221,'#fcf219','#131547','newsprint',{rotation:-6,textMotion:'domino'});
+  display('POWER',536,739,1050,225,'#82ffd7','#1a0c62','steel',{fontFamily:'Anton',rotation:-15,textMotion:'shatter'});
+  decal('burst',898,979,432,'#ffea00',8,378);
+  text('8 合 1',899,963,354,93,'#f62819',{rotation:11,wrap:false});
+  web('statusbar',481,1194,839,'INSTALLING');
+  px('即插即用   /   免安装   /   附赠壁纸',561,1341,1068,46,'#ffffff');
+ }else if(key==='sodaPop'){
+  W=1120;H=1410;bg='#ffd6f3';
+  for(let i=0;i<11;i++)shape('条纹纸',52+i*101,705,48,1410,'#ffb7d9');
+  shape('贴纸底',551,704,930,1178,'#ff69ae',{rotation:5});
+  shape('相纸',557,689,934,1176,'#fff9e7',{rotation:-5});
+  const pic=photo(551,680,850,934,null,{rotation:-5});fx(pic,'duotone',{amount:64},{color:'#8053bb',color2:'#fff2d7'});
+  for(const [x,y] of [[328,410],[811,774],[637,955],[230,803]])breathe(decal('gleam',x,y,112,'#fffed9',12),4,-5,45,32);
+  display('Soda Pop!',526,220,1044,185,'#76e5ff','#304d9c','soda',{fontFamily:'Lobster',weight:400,envelope:'path',bend:46,textMotion:'domino',rotation:-6});
+  web('bubbleweb',932,356,218,'',12);
+  web('smile',173,1000,223,'',-10);
+  decal('flower',943,1025,218,'#fff866',12);
+  display('贴 纸 俱 乐 部',564,1188,893,104,'#ec478f','#70144d','mint',{rotation:-6,envelope:'wave',textMotion:'ripple'});
+  web('starline',554,1320,636,'',-4,'#ffffff');
+ }else if(key==='knockout'){
+  W=1200;H=1400;bg='#efede3';
+  const pic=photo(600,943,1088,613);
+  tag('AFTERIMAGE     /     PHOTO TYPE STUDY',480,70,840,34,ink,'left');
+  dot(1100,70,64,'#fc4915');
+  rule(600,123,1088,ink,6);
+  display('FRAME',585,429,1100,367,'#22284e','#17151a','bitmap',{textureId:pic?.id,fontFamily:'Anton',weight:400,depth:2,envelope:'mesh',mesh:[.06,-.23,.17,-.1,-.06,.16,-.16,.07],bend:100,textMotion:'curtain',phaseOffset:37});
+  shape('朱红签条',938,675,440,112,'#fd4c20',{rotation:-8});
+  px('影 像 切 片',938,675,403,55,ink,{rotation:-8});
+  rule(600,1290,1088,ink,5);
+  tag('01 / 05                         EXPOSURE',593,1340,1070,37,ink);
+ }else if(key==='afterdark'){
+  W=1600;H=720;bg='#0b1013';
+  const green='#baff39';
+  const pic=photo(1067,356,1010,638);fx(pic,'duotone',{amount:88},{color:'#0e0e30',color2:'#98bebb'});fx(pic,'grain',{amount:10,speed:0});
+  shape('黑色面板',353,354,631,637,'#10102b');
+  web('walkman',362,380,530,'FM 100.7');
+  display('MIDNIGHT',473,154,900,139,green,'#17143c','bitmap',{fontFamily:'Anton',weight:400,textMotion:'shatter'});
+  px('午夜电台   /   现在收听',359,567,648,48,green,{animate:animated,textMotion:'typein',phaseOffset:40});
+  web('blinkie',1094,583,727,'ON AIR   /   00:00 - 05:00',0,green);
+  web('orbitnet',1435,162,203);
+  rule(800,23,1542,green,5);rule(800,689,1542,green,5);
+ }else if(key==='easy'){
   W=1400;H=990;
   decal('wash',700,495,1400,'#3434ff',0,990);
   shape('荧光黄',248,495,248,990,'#fff823');

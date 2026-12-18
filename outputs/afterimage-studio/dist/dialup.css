@@ -1,0 +1,55 @@
+#foundry{--lime:#ddff69;background:#1e1e25;color:#fcfcfe;border:1px solid #686875;width:min(1120px,96vw);max-width:96vw;max-height:94dvh;padding:0;border-radius:12px;overflow:auto}
+#foundry[open]{display:grid;grid-template-columns:minmax(0,1fr) 278px;grid-template-rows:auto minmax(0,1fr);height:min(800px,94dvh)}
+#foundry header{display:flex;align-items:center;gap:10px;background:#282831;padding:12px 18px;border-bottom:1px solid #494955;grid-column:1/-1;height:auto;position:static}
+#foundry header strong{font-size:18px;letter-spacing:.04em;color:#fff}
+#foundry header span{font:12px 'Space Mono',monospace;color:#c2bfcf}
+#foundry button,#foundry select,#foundry textarea{background:#34343e;border:1px solid #565560;color:#fff;min-height:34px;border-radius:5px;padding:5px 10px;font-size:14px}
+#foundry button:hover,#foundry button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+#foundry #castClose{margin-left:auto}
+#foundry #castSave,#editingTools .castLaunch,#libraryContent .castLaunch{background:#ddff69;color:#181829;font-weight:700}
+.castView{padding:14px;overflow:auto;min-height:0}
+.pressBoard{position:relative;border-radius:7px;overflow:hidden;background-color:#15151d;background-image:radial-gradient(#4d495f 1px,transparent 1px);background-size:16px 16px}
+.pressBoard canvas,.pressBoard svg{width:100%;height:auto;display:block;aspect-ratio:2}
+.pressBoard svg{position:absolute;inset:0;touch-action:none;fill:none;stroke:#dcff67;stroke-width:3}
+.pressBoard polyline{stroke-dasharray:5 7;stroke-width:2}
+.pressBoard circle{fill:#ddff69;stroke:#232321;cursor:ns-resize}
+.curveBar,.castInks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.curveBar button,.castInks label{flex:1}
+.swatchRack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.swatchRack canvas{width:100%;display:block}
+#foundry .swatchRack button{padding:4px 2px 7px;background:#282730;min-width:0}
+#foundry [data-cast=triple] canvas{background:#e7e7ee}
+.castEdit{display:grid;gap:11px;padding:15px;overflow:auto;border-left:1px solid #44444d;align-content:start;background:#25252e}
+.castEdit label{font-size:14px;line-height:1.55;color:#f9f8ff}
+.castEdit input[type=range],.castEdit select,.castEdit textarea{width:100%;display:block;accent-color:#ddff69}
+.castEdit input[type=color]{width:54px;vertical-align:middle}
+.castEdit output{float:right;color:#ddff69}
+.castEdit small{line-height:1.65;font-size:13px;color:#bbbaca}
+.castEdit .castInks{margin:0}
+#libraryContent .castLaunch,#editingTools .castLaunch{width:100%;display:block;grid-column:1/-1;margin:7px 0;padding:10px;border-radius:5px;font-size:14px;letter-spacing:.04em}
+#libraryContent .y2k button[hidden],#libraryContent button[hidden]{display:none!important}
+#libraryContent .dial{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dial [data-decal] canvas{background:#111321}
+.dial button{font-size:13px}
+#editingTools .badgeProps{grid-column:1/-1;display:grid;gap:6px;margin:8px 0}
+.badgeProps input[type=text]{width:100%}
+@media(max-width:740px){
+ #foundry[open]{display:block;height:93dvh}
+ #foundry header{position:sticky;top:0;z-index:3;padding:8px;gap:5px}
+ #foundry header span{display:none}
+ #foundry header strong{font-size:15px}
+ #foundry .castView{padding:7px;overflow:visible;display:contents}
+ .pressBoard{position:sticky;top:51px;z-index:2}
+ .curveBar{padding:0 6px;gap:4px}
+ #foundry .curveBar button{padding:4px}
+ .swatchRack{grid-template-columns:repeat(14,88px);overflow:auto;padding:0 6px 8px}
+ #foundry .castEdit{overflow:visible}
+ .pressBoard circle{r:25px}
+}
+#foundry .pressBoard canvas{position:relative;z-index:0;pointer-events:none}
+#foundry .pressBoard svg{z-index:2;pointer-events:auto!important}
+#foundry .pressBoard circle{pointer-events:all!important}
+#foundry #castSave,#libraryContent .castLaunch,#editingTools .castLaunch{color:#1d2323!important;background:#ddff69!important}
+#foundry header #castSave:hover{background:#b2ed36!important}
+body[data-ui-theme] #editingTools button#editFactory.castLaunch,body #editingTools button#editFactory.castLaunch,body #libraryContent button#newFactory.castLaunch{background:#ddff69!important;color:#171726!important;border:1px solid #b4ce59!important}
+#editingTools #saveBadge{font-size:14px;width:100%}
