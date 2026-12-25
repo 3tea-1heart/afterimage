@@ -1,0 +1,149 @@
+@layer workbench {
+ body{--in-top:env(safe-area-inset-top,0px);--in-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box!important;padding:var(--in-top) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)!important}
+ #dropArea,#canvasWrap,#canvas,#selectionOverlay{touch-action:none!important}
+ #applyBar, .inspector .target-control{display:grid!important;gap:7px;padding:10px 13px!important;border-bottom:1px solid var(--edge)!important;background:var(--ui-panel)!important;flex:none}
+ body:not([data-library=presets],[data-library=effects]) #applyBar,body[data-workspace=motion] #applyBar,
+ body:not([data-library=presets]) #applyMode,.recipe-strip .recipe-mode{display:none!important}
+ .applyLine,.fxSummary,.chosen,#stackOps,#applyMode,.layerViews,#maskContext{display:flex;align-items:center;gap:5px}
+ .applyLine>span,.fxSummary span,#applyBar small{font-size:11px!important;color:var(--ui-subtle)!important;white-space:nowrap}
+ .applyLine select{flex:1;min-width:0;width:0!important;max-width:none!important;border:1px solid var(--edge)!important;background:var(--soft)!important;border-radius:6px!important;padding:4px 6px!important;height:32px!important;font-size:12px!important;color:var(--ui-text)!important;text-overflow:ellipsis}
+ .fxSummary{justify-content:space-between}
+ #layerNav,.inspector .target-control{position:sticky!important;top:0;z-index:4;background:var(--ui-panel)!important;box-shadow:0 3px 4px #0001}
+ #layerNav{padding:10px 12px 0!important;border-bottom:1px solid var(--edge)}
+ .chosen strong,#maskContext strong{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px!important}
+ #layerNav button,#stackOps button,#applyMode button,#fxBrush,#maskDone{font-size:12px!important;border:0!important;border-radius:5px!important;padding:5px 7px!important;color:var(--ui-text)!important;background:var(--soft)!important;min-height:30px;white-space:nowrap}
+ #stackOps button,#applyMode button,.layerViews button{flex:1}
+ #stackOps [data-op=delete]{color:var(--ui-focus)!important}
+ #applyMode button[aria-pressed=true],#layerNav .layerViews button[aria-pressed=true],#maskContext #maskDone{background:var(--ui-focus)!important;color:#18191b!important;font-weight:700!important}
+ #layerNav button:hover,#stackOps button:hover,#applyMode button:hover,#fxBrush:hover,#layers .layer:hover{background:var(--tint)!important}
+ .layerViews{margin:9px 0;gap:3px}
+ .inspector .layer-heading{padding:4px 12px!important;min-height:35px!important}
+ .inspector .layer-heading button{min-height:28px!important}
+ #layerSearch{margin:0 12px 6px!important;width:calc(100% - 24px)!important;height:32px!important}
+ #stackOps{margin:0 12px 7px}
+ #layers{display:flex!important;flex-direction:column!important;gap:2px!important;overflow:auto!important;max-height:none!important;height:auto!important;padding:0 7px 10px!important;margin:0!important;scrollbar-width:thin}
+ #layers.noMatch:after,#layers:empty:after{content:"没有匹配图层";padding:20px;text-align:center;color:var(--ui-subtle)}
+ #layers:empty:after{content:"导入照片或新建文字开始"}
+ #layers .layer{box-sizing:border-box;flex:none;display:flex!important;gap:0!important;align-items:center!important;background:transparent!important;border:1px solid transparent!important;border-radius:6px!important;padding:2px 4px!important;min-height:52px!important;margin:0!important}
+ #layers .layer.active{border-color:var(--ui-focus)!important;background:var(--tint)!important}
+ #layers .layer button{border:0!important;background:transparent!important;display:flex!important;align-items:center!important;justify-content:center!important;color:var(--ui-subtle)!important;width:32px!important;height:38px!important;padding:0!important;flex:none}
+ #layers .layer button:hover{color:var(--ui-focus)!important}
+ #layers .layer .pickLayer{flex:1;min-width:0;gap:9px;justify-content:start!important;text-align:left;overflow:hidden}
+ #layers .layer .pickLayer>span:last-child{display:flex;min-width:0;flex-direction:column;gap:2px}
+ #layers .layer-name,#layers small{display:block!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.4!important;font-size:12px!important;color:var(--ui-text)!important}
+ #layers small{color:var(--ui-subtle)!important;font-size:10px!important}
+ #layers .layer-icon{flex:none;display:grid!important;place-items:center;width:36px!important;height:36px!important;background:var(--soft)!important;border-radius:4px;color:var(--ui-text);font:600 18px Georgia,serif}
+ #layers canvas{width:36px;height:36px;display:block}
+ #layers svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+ #layers button[data-lock][aria-pressed=true]{color:var(--ui-focus)!important}
+ #layers .layer:has([data-hide][aria-pressed=true]) .pickLayer{opacity:.5}
+ #layers .layer[hidden],.adjustment-tools[hidden],
+ .inspector [data-section=layers]:not([data-page=list])>:is(#layers,#layerSearch,.layer-heading,.adjustment-tools,#stackOps),
+ .inspector [data-section=layers]:not([data-page=props])>:is(#layerProps,#musicPlayerPanel),
+ .inspector [data-section=layers]:not([data-page=tools])>:is(#editingTools,#v14LayerTools),
+ .inspector [data-section=layers]:is([data-page=list],[data-page=tools]) #editorExtras,
+ [data-page=shape] #editorExtras .editor-section:not(:has([data-group=mask])),
+ [data-page=props] #editorExtras .editor-section:has([data-group=mask]){display:none!important}
+ .inspector [data-section=layers][data-page=list]{overflow:hidden!important;flex-direction:column!important}
+ body[data-panel=layers] [data-section=layers][data-page=list]{display:flex!important;flex:1!important;min-height:0!important}
+ [data-page=list]>:not(#layers){flex-shrink:0!important}
+ #layers{flex:1 1 auto!important;min-height:68px!important;overscroll-behavior:contain}
+ #maskContext{display:none}
+ body[data-editor-tool=brushMask] #maskContext{display:flex;flex:1 0 100%;min-width:0;position:sticky;top:0;background:var(--ui-panel);z-index:2}
+ #maskContext strong{font-size:12px!important;color:var(--ui-focus)!important}
+ #maskDone{min-width:54px}
+ #brushActions{flex-wrap:wrap;gap:4px}
+ body[data-editor-tool=brushMask] #paintToolbar{max-height:40%!important}
+ #maskCount{white-space:nowrap}
+ body[data-editor-tool=brushMask] #selectionToolbar{display:none!important}
+ .panel-section[data-section=effects] .recipe-strip{margin-top:8px}
+ .inspector .effect-box .effect-top{min-height:40px}
+ .effect-top .name{min-width:0}
+ #layerCreate{display:none!important}
+ #matteOverlay{position:absolute;inset:0;width:100%;height:100%;opacity:.54;pointer-events:none;z-index:2}
+ #matteOverlay[hidden]{display:none!important}
+ #maskContext label{white-space:nowrap;cursor:pointer}
+ #maskContext #showMatte{width:16px;accent-color:#ff4766}
+ #layers .layer button.grip{width:19px!important;cursor:grab;touch-action:none;opacity:.75}
+ #layers .layer button.grip:active{cursor:grabbing;color:var(--ui-focus)!important}
+ #layers .layer[data-drop=above]{box-shadow:inset 0 3px var(--ui-focus)}
+ #layers .layer[data-drop=below]{box-shadow:inset 0 -3px var(--ui-focus)}
+ #layerNav .chosen strong{color:var(--ui-text)!important}
+ #applyBar small,.applyLine>span,.fxSummary span{line-height:1.5}
+ .inspector [data-section=effects] #addEffectHint{min-width:32px;min-height:30px}
+ @media(max-width:860px){
+  body #mobileDock{padding-bottom:max(6px,var(--in-bottom))!important}
+  body #selectionToolbar{display:none!important}
+  #exportOpen{min-height:40px!important}
+  #exportDialog{box-sizing:border-box;max-height:calc(100dvh - var(--in-top) - var(--in-bottom) - 18px)!important;overflow:auto!important;margin:auto!important;top:var(--in-top)!important;bottom:var(--in-bottom)!important}
+  #exportDialog .export-actions{position:sticky;bottom:0;z-index:2;min-height:48px;background:var(--ui-panel);box-shadow:0 5px 0 var(--ui-panel)}
+  #exportDialog #doExport{min-height:44px!important}
+  #exportDialog{padding:20px!important;scroll-padding-bottom:64px}
+  #exportDialog .close{top:6px!important;right:8px!important}
+  #exportDialog h2{margin:5px 0!important}
+  #exportDialog .field{margin:9px 0!important}
+  #applyBar{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;padding:6px 10px!important}
+  #applyBar small{grid-column:1/-1}
+  #applyBar .applyLine select{height:36px!important}
+  #layerNav,.inspector .target-control{top:38px!important}
+  #layerNav{padding:4px 9px 0!important}
+  #layerNav button,#applyMode button,#stackOps button,#fxBrush{min-height:36px!important}
+  #layers .layer button:not(.pickLayer){width:42px!important;height:44px!important}
+  #layers .layer-name{font-size:13px!important}
+  .layerViews{margin:4px 0}
+  body[data-panel=layers] [data-section=layers][data-page=list]{display:grid!important;grid-template-columns:minmax(78px,1fr) minmax(218px,1.6fr);grid-template-rows:auto auto auto auto minmax(74px,1fr);overflow:visible!important}
+  [data-page=list]>:is(#layerNav,#layers,#stackOps,.adjustment-tools){grid-column:1/-1}
+  [data-page=list] .layer-heading{grid-row:2;grid-column:1/-1}
+  #layerSearch{grid-column:1;grid-row:3;margin:0 4px 4px 8px!important;width:calc(100% - 12px)!important}
+  [data-page=list] #stackOps{grid-row:3;grid-column:2;margin:0 7px 4px 0;gap:2px}
+  #stackOps button{padding:3px!important;font-size:11px!important}
+  #layers{grid-row:5}
+  .adjustment-tools{grid-row:4}
+
+  .inspector [data-section=layers] #layers{overscroll-behavior:auto}
+  #brushActions{flex-wrap:nowrap;overflow-x:auto;width:100%;flex:none}
+  #brushActions>*{flex:none}
+  body[data-editor-tool=brushMask] #paintToolbar{gap:4px!important;max-height:160px!important}
+  body[data-editor-tool=brushMask] #paintToolbar label{width:30%;flex:1;min-width:0}
+  body[data-editor-tool=brushMask] #paintToolbar label input{width:0;flex:1;min-width:0}
+  body #toast{position:fixed!important;top:calc(var(--in-top) + 48px)!important;bottom:auto!important;left:50%!important;width:max-content!important;max-width:94vw!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none!important;padding:6px 10px!important;font-size:11px!important;border-radius:5px!important}
+  .inspector [data-page=list]:not([data-create=yes])>:is(.layer-heading,.adjustment-tools){display:none!important}
+  #stackOps #layerCreate{display:block!important;flex:1.4;color:var(--ui-focus)!important}
+  #layers .layer button.grip{width:30px!important}
+  #effectStack .effect-top button:not(.name){min-height:38px!important;min-width:32px!important;font-size:15px!important}
+  #effectStack .effect-top{gap:1px!important;padding:3px 0!important}
+  #effectStack .effect-box{padding:3px 6px!important}
+  body[data-editor-tool=brushMask] #maskContext label{width:auto;flex:none;gap:2px;white-space:nowrap}
+  body[data-editor-tool=brushMask] #maskContext label input{width:16px;flex:none}
+  #maskContext strong{white-space:normal;line-height:1.25;max-height:32px}
+  #layerSearch{min-width:0!important}
+  .inspector [data-page=props] #layerProps .layer-tools{display:none!important}
+  body[data-panel=layers] .inspector .palette-panel{display:none!important}
+ }
+}
+
+@layer workbench {
+ @media(max-height:540px) {
+  #exportDialog .eyebrow,#exportDialog h2+p{display:none!important}
+  #exportDialog h2{font-size:17px!important}
+  #exportDialog .field{display:flex;align-items:center;gap:10px}
+  #exportDialog .field select{flex:1;margin:0!important}
+  #exportDialog .field[hidden]{display:none!important}
+  #exportDialog .small{margin:4px 0!important}
+  #exportDialog .export-actions{bottom:-5px}
+  body[data-editor-tool=brushMask][data-view=canvas] .transport,
+  body[data-editor-tool=brushMask][data-view=canvas] .tool-rail,
+  body[data-editor-tool=brushMask][data-view=canvas] .workspace-toolbar,
+  body[data-editor-tool=brushMask][data-view=canvas] #projectTabs{display:none!important}
+  body[data-editor-tool=brushMask][data-view=canvas] main{grid-template-rows:0 minmax(0,1fr)!important}
+ }
+ @media(max-height:725px) and (max-width:860px) {
+  body[data-view=layers] #projectTabs,body[data-view=galleryOpen] #projectTabs,body[data-view=settings] #projectTabs{display:none!important}
+  body[data-view=layers] .workspace .transport,body[data-view=galleryOpen] .workspace .transport{display:none!important}
+  body[data-view=layers]:not(.focus-mode) main,body[data-view=galleryOpen]:not(.focus-mode) main{grid-template-rows:clamp(145px,var(--sheet-size,42%),max(145px,100% - 140px)) minmax(0,1fr)!important}
+ }
+ @media(max-height:600px) and (min-width:560px) and (max-width:860px){
+  body[data-view=layers]:not(.focus-mode) main,body[data-view=galleryOpen]:not(.focus-mode) main{grid-template-rows:minmax(0,1fr)!important}
+ }
+}

@@ -1,5 +1,4 @@
 import {makeEffect,render} from './engine.js';
-import {printFrame} from './press.js';
 const palettes={
  '青瓷夜航':'121b31 1d3a50 1f636d 3e9095 82b4aa a9d6bc d6e3b8 f9f0d0',
  '丹砂水墨':'151416 37242d 68343a a33027 d85232 e68b57 edd1a5 f8efda',
@@ -26,9 +25,10 @@ export function swatches(out){
  }
  return sort(found.map(hex));
 }
-export function colorDialog(doc,assets,t,existing,save,notice){
+export function colorDialog(doc,assets,t,existing,save,notice,scope='all'){
  const base=render({...doc,effects:doc.effects.filter(e=>e!==existing)},assets,620,t);
  const effect=existing?structuredClone(existing):makeEffect('remap');
+ if(!existing)effect.target=scope;
  const from=effect.map?.map(p=>p[0])||[...document.querySelectorAll('#paletteSwatches [data-hex]')].map(b=>b.dataset.hex);
  if(!from.length)return notice('先提取一组图像颜色');
  const d=document.createElement('dialog');d.id='inkDialog';
@@ -40,6 +40,7 @@ export function colorDialog(doc,assets,t,existing,save,notice){
  <textarea aria-label="配色 HEX" id="inkText" rows="2"></textarea>
  <div class="ink-actions"><button id="inkCopy">复制配色</button><button id="inkPaste">粘贴配色</button><button id="inkRead">读取文本</button><button id="inkReset">重置</button></div>
  <p role="status"></p></section></div>`;
+ if(effect.target!=='all'){d.querySelector('strong').textContent='当前图层换色';d.querySelector('#inkOK').textContent='应用到本层'}
  document.body.append(d);d.showModal();d.onclose=()=>d.remove();
  const $=id=>d.querySelector('#'+id),status=d.querySelector('[role=status]'),c=d.querySelector('canvas'),x=c.getContext('2d',{willReadFrequently:true});
  c.width=base.width;c.height=base.height;
@@ -52,7 +53,11 @@ export function colorDialog(doc,assets,t,existing,save,notice){
  function draw(plain=false){
   effect.map=from.map((s,i)=>[s,inputs[i].value]);$('inkText').value=inputs.map(n=>n.value).join(' ');
   x.clearRect(0,0,c.width,c.height);x.drawImage(base,0,0);
-  if(!plain)printFrame(c,effect,0,1);
+  if(!plain){
+   const effects=existing?doc.effects.map(e=>e===existing?effect:e):[...doc.effects,effect];
+   const output=render({...doc,effects},assets,620,t);
+   x.clearRect(0,0,c.width,c.height);x.drawImage(output,0,0);
+  }
  }
  const choose=colors=>{inputs.forEach((el,i)=>el.value=colors[Math.round(i*(colors.length-1)/Math.max(1,inputs.length-1))]);draw()};
  for(const [title,list] of Object.entries(palettes)){

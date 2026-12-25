@@ -1,0 +1,67 @@
+@layer parallel {
+ #wallOpen,#proofOpen{display:inline-flex!important;gap:7px;align-items:center;white-space:nowrap}
+ #wallOpen:before{content:"";width:14px;height:12px;border:1.5px solid currentColor;border-radius:2px;background:linear-gradient(90deg,transparent 43%,currentColor 43% 55%,transparent 55%)}
+ #wallOpen{color:var(--ui-focus)!important}
+ #scopeBadge{font-size:11px!important;color:var(--ui-subtle)!important;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:auto!important;border:0!important;padding:3px 8px!important;border-radius:7px!important;background:var(--ui-stage)!important}
+ #templateRoute{margin-bottom:8px;width:100%;height:35px}
+ .filmDialog[open]{box-sizing:border-box!important;position:fixed!important;inset:var(--in-top) 0 var(--in-bottom)!important;display:block!important;margin:auto!important;width:min(440px,95vw)!important;max-width:none!important;max-height:calc(100dvh - var(--in-top) - var(--in-bottom) - 20px)!important;overflow:auto!important;background:var(--ui-panel)!important;color:var(--ui-text)!important;padding:22px!important;border:1px solid var(--edge)!important;border-radius:18px!important;transform:none!important}
+ .filmDialog::backdrop{background:#090a0ccc!important;backdrop-filter:blur(10px)}
+ #filmWall[open],#filmCompare[open]{width:min(1090px,95vw)!important}
+ .filmHead,.filmRow,.filmFoot,.filmActions,.filmModes,.filmDialog label{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+ .filmHead{justify-content:space-between;margin-bottom:15px}
+ .filmHead small{font:11px/1.6 monospace!important;letter-spacing:.15em!important;color:var(--ui-focus)!important}
+ .filmDialog h2{font:600 23px/1.4 sans-serif!important;margin:3px 0!important}
+ .filmDialog :is(button,select,input:not([type=range],[type=checkbox])),.editAuthor{background:var(--soft)!important;color:var(--ui-text)!important;border:1px solid transparent!important;border-radius:8px!important;padding:8px 12px!important;min-height:35px;font:500 13px/1.4 sans-serif!important}
+ .filmDialog button:hover,.filmDialog button:focus-visible{border-color:var(--ui-focus)!important}
+ .filmDialog .filmPrimary,.filmDialog button[aria-pressed=true]{background:var(--ui-focus)!important;color:var(--ui-stage)!important;font-weight:600!important}
+ .filmDialog :is(p,small){font-size:12px!important;color:var(--ui-subtle)!important;line-height:1.65!important;overflow-wrap:anywhere}
+ .filmDialog p{margin:12px 0!important}
+ .filmDialog form input,.filmDialog form select,#filmCopy select{max-width:100%;flex:1}
+ .filmDialog form label{margin:10px 0!important}
+ .filmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:15px}
+ .filmGrid article{position:relative}
+ .filmGrid article:before{content:attr(data-frame);position:absolute;pointer-events:none;top:16px;left:17px;background:#101114bf;color:#f6eee1;letter-spacing:.1em;border-radius:4px;font:11px monospace;padding:4px 6px}
+ .filmGrid article{padding:10px 11px 12px;border-radius:12px;background:var(--ui-stage);border:1px solid var(--edge);min-width:0}
+ .filmGrid article:has(:checked){border-color:var(--ui-focus);background:var(--tint)}
+ .filmGrid button.filmThumb{width:100%;aspect-ratio:1.55;display:flex;align-items:center;background:#101114!important;padding:0!important;overflow:hidden}
+ .filmDialog canvas{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-shadow:none!important;border:0!important}
+ .filmGrid label{margin:12px 0 4px;cursor:pointer;flex-wrap:nowrap}
+ .filmGrid label input{width:18px!important;height:18px;flex:none}
+ .filmGrid strong,.filmGrid small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .filmGrid em{font-style:normal;font-size:11px;color:var(--ui-focus);margin-left:auto;flex:none}
+ .filmRow{margin-top:12px;gap:4px}.filmRow button:nth-child(4){margin-left:auto;color:var(--ui-subtle)!important}.filmRow button{padding:5px 6px!important;min-height:32px!important}
+ .filmRow button,.editAuthor{font-size:12px!important}
+ .filmFoot{position:sticky;bottom:-22px;background:var(--ui-panel);padding:14px 0;border-top:1px solid var(--edge);margin-top:15px}
+ .filmFoot span{margin-right:auto}
+ .filmPair,.filmCaptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ .filmPair{height:min(48dvh,590px);background:#101114;border-radius:10px;overflow:hidden;position:relative}
+ .filmPair>div{min-height:0;min-width:0}
+ .filmCaptions small{display:block;margin:4px 0}
+ .filmCaptions section{min-width:0;overflow-wrap:anywhere}
+ .filmCaptions button{margin:6px 5px 0 0}
+ #filmCompare[data-kind=split] .filmPair>div,#filmCompare:is([data-kind=a],[data-kind=b]) .filmPair>div{position:absolute;inset:0;background:#101114}
+ #filmCompare[data-kind=split] .filmPair>div+div{clip-path:inset(0 0 0 var(--cut,50%))}
+ #filmCompare[data-kind=split] .filmPair:after{content:"";position:absolute;left:var(--cut,50%);height:100%;width:2px;background:white}
+ #filmCompare[data-kind=a] .filmPair>div+div,#filmCompare[data-kind=b] .filmPair>div:first-child{display:none}
+ #filmDivider{width:100%}
+ #cleanProof[open]{width:100vw!important;height:100dvh!important;max-height:none!important;inset:0!important;background:#0e0e10!important;border:0!important;border-radius:0!important;padding:0!important;cursor:zoom-out}
+ #cleanProof .filmClose{position:absolute;opacity:0;pointer-events:none}
+ @media(min-width:861px) and (max-width:1060px){
+  body:not([data-simple=true]) :is(#openProject,#saveProject){display:none!important}
+  body[data-simple=true] #toast{max-width:calc(100vw - 752px)!important}
+ }
+ @media(max-width:1200px){body:not([data-simple=true]) :is(#galleryOpen,#focusMode){display:none!important}body:not([data-simple=true]) #moreOpen{display:inline-flex!important}}
+ @media(max-width:860px){
+  #proofOpen{display:none!important}
+  #wallOpen{font-size:0!important;padding:0 7px!important;min-height:40px;gap:0}
+  .brand span{font-size:14px!important}
+  #scopeBadge{max-width:50%;font-size:10px!important}
+  .filmDialog[open]{padding:14px!important}
+  .filmFoot{bottom:-14px}
+  .filmFoot span{width:100%}
+  .filmPair{height:32dvh}
+  .filmDialog button,.filmDialog select{padding:8px!important}
+ }
+ @media(max-width:405px){.brand span{display:none!important}#wallOpen{font-size:12px!important;gap:5px}}
+ @media(max-width:345px){#wallOpen{font-size:0!important;gap:0}}
+}

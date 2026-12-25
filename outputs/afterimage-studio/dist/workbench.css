@@ -260,7 +260,7 @@
     #timelinePanel {max-height:39%!important;min-height:55px!important}
     .splitter-palette {display:none}
   }
-  @media(max-width:860px) and (max-height:600px) {
+  @media(max-width:860px) and (max-height:600px) and (min-width:560px) {
     body:not([data-view=canvas]):not(.focus-mode) main {grid-template-columns:minmax(0,1fr) 43%!important;grid-template-rows:minmax(0,1fr)!important}
     body:not(.focus-mode):is([data-view=galleryOpen],[data-view=motion]) .library,
     body:not(.focus-mode):is([data-view=settings],[data-view=layers]) .inspector {grid-row:1!important;grid-column:2!important}

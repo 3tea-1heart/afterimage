@@ -1,14 +1,14 @@
 {
   "name": "afterimage",
   "productName": "AFTERIMAGE 余像",
-  "version": "17.3.1",
+  "version": "18.0.0",
   "description": "余像 AFTERIMAGE — 在浏览器与本机运行的图像工坊：风格配方、图层、文字、动态与导出。",
   "license": "MIT",
   "author": "AFTERIMAGE",
   "private": false,
   "main": "desktop/main.cjs",
   "scripts": {
-    "test": "node --test tools/verify-v15.mjs tools/verify-v16.mjs tools/verify-v17.mjs tools/verify-v171.mjs tools/verify-v172.mjs tools/verify-v173.mjs tools/verify-v1731.mjs",
+    "test": "node --test tools/verify-v15.mjs tools/verify-v16.mjs tools/verify-v17.mjs tools/verify-v171.mjs tools/verify-v172.mjs tools/verify-v173.mjs tools/verify-v1731.mjs tools/verify-v1732.mjs tools/verify-v1733.mjs tools/verify-v18.mjs",
     "start": "electron .",
     "serve": "node outputs/local-server.cjs",
     "pack": "electron-builder --dir --publish never",

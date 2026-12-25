@@ -1,6 +1,6 @@
 import {createSurface} from './surface.js';
 import {paintStroke} from './painting.js';
-import {documentQuad,quadUV} from './perspective.js';
+import {documentQuad,quadUV,warp} from './perspective.js';
 
 export function maskPoint(pose,p){
   const [x,y]=quadUV(documentQuad(pose),p.x,p.y);
@@ -58,15 +58,59 @@ export function applyBrushMask(c,l,scale){
   x.drawImage(mask,0,0);x.restore();
 }
 
+// Blend premultiplied pixels so partially transparent edges retain coverage.
+export function filterWithMask(c,m,box,apply){
+ if(!m||m.disabled||!m.strokes.length&&!m.invert)return apply();
+ if(!m.strokes.length&&m.invert)return;
+ const ctx=c.getContext('2d'),w=c.width,h=c.height;
+ const original=ctx.getImageData(0,0,w,h);
+ apply();
+ const matte=createSurface(w,h),mx=matte.getContext('2d');
+ mx.fillStyle='#fff';mx.fillRect(0,0,w,h);
+ applyBrushMask(matte,{...box,id:'fx:'+box.id,rotation:0,brushMask:m},1);
+ const coverage=mx.getImageData(0,0,w,h).data;
+ const result=ctx.getImageData(0,0,w,h),a=original.data,b=result.data;
+ for(let i=0;i<b.length;i+=4){
+  const t=coverage[i+3]/255;if(t===1)continue;
+  const x=(1-t)*a[i+3],y=t*b[i+3],alpha=x+y;
+  for(let k=0;k<3;k++)b[i+k]=alpha?(a[i+k]*x+b[i+k]*y)/alpha:0;
+  b[i+3]=alpha;
+ }
+ ctx.putImageData(result,0,0);
+}
+// Only the editing overlay uses red. It is not part of the exported canvas.
+export function showMatte(overlay,pose){
+ const mask=pose?.brushMask;
+ overlay.hidden=!mask||mask.disabled||!document.getElementById('showMatte').checked;
+ if(overlay.hidden)return;
+ const w=overlay.width,h=overlay.height,scale=w/Number(overlay.dataset.width);
+ const ctx=overlay.getContext('2d');ctx.clearRect(0,0,w,h);
+ const layer={...pose,brushMask:{...mask,invert:!mask.invert}};
+ const sw=Math.min(1536,Math.max(1,Math.round(pose.w*scale))),sh=Math.min(1536,Math.max(1,Math.round(pose.h*scale)));
+ const source=createSurface(sw,sh),g=source.getContext('2d');
+ g.fillStyle='#ff1749';g.fillRect(0,0,sw,sh);
+ applyBrushMask(source,{...layer,w:sw,h:sh,x:sw/2,y:sh/2,rotation:0},1);
+ if(pose.quad)ctx.drawImage(warp(source,documentQuad(pose).map(([x,y])=>[x*scale,y*scale]),w,h),0,0);
+ else{
+  ctx.save();ctx.translate(pose.x*scale,pose.y*scale);ctx.rotate(pose.rotation*Math.PI/180);
+  ctx.drawImage(source,-pose.w*scale/2,-pose.h*scale/2,pose.w*scale,pose.h*scale);ctx.restore();
+ }
+}
 export function mountBrushMask({canvas,active,point,pose,tool,select,options,canEdit,start,move,end,commit,notice}) {
   const $=id=>document.getElementById(id);
   const bar=$('paintToolbar');
   const group=document.createElement('div');
   group.id='brushActions';
   group.innerHTML='<select id="maskMode" aria-label="蒙版笔刷"><option value="hide">涂抹隐藏</option><option value="show">涂抹恢复</option></select><button id="maskReverse">反相</button><button id="maskBypass">停用</button><button id="maskClear">移除蒙版</button><small id="maskCount"></small>';
-  bar.append(group);
+  const context=document.createElement('div');
+  context.id='maskContext';
+  context.innerHTML='<strong></strong><label title="红色表示被隐藏的笔刷区域"><input type="checkbox" id="showMatte">红色预览</label><button id="maskDone">完成</button>';
+  bar.prepend(context);bar.append(group);
+  $('maskDone').onclick=()=>select('select');
   function refresh(){
-    const m=active()?.brushMask;
+    const layer=active(),m=layer?.brushMask;
+    context.querySelector('strong').textContent=layer?.maskLabel||'';
+    $('maskDone').title='每笔立即生效，完成退出绘制，撤销可退回一笔';
     $('maskCount').textContent=(m?.strokes.length||0)+' 笔'+(m?.invert?' · 已反相':'');
     $('maskBypass').textContent=m?.disabled?'启用':'停用';
     $('maskMode').options[0].textContent=m?.invert?'涂抹显示':'涂抹隐藏';
@@ -79,7 +123,7 @@ export function mountBrushMask({canvas,active,point,pose,tool,select,options,can
       const l=active();
       if(!canEdit(l))return notice('请先选择未锁定的可见图层');
       commit('笔刷蒙版 · '+$(id).textContent,()=>{
-        if(action==='clear')delete l.brushMask;
+        if(action==='clear')l.brushMask=undefined;
         else{const m=l.brushMask??=blank();m[action]=!m[action]}
       });
       refresh();
@@ -107,8 +151,8 @@ export function mountBrushMask({canvas,active,point,pose,tool,select,options,can
     const frame=pose(l);
     if(!maskPoint(frame,point(e)))return notice('请在图层范围内绘制');
     const brush=options(),stroke={mode:$('maskMode').value,radius:Math.min(1,Math.max(.00001,brush.size/2/Math.max(frame.w,frame.h))),hardness:brush.hardness,opacity:brush.opacity,points:[]};
-    start();(l.brushMask??=blank()).strokes.push(stroke);
-    canvas.setPointerCapture(e.pointerId);gesture={id:e.pointerId,stroke,frame};
+    const created=!l.brushMask;start();(l.brushMask??=blank()).strokes.push(stroke);
+    canvas.setPointerCapture(e.pointerId);gesture={id:e.pointerId,stroke,frame,l,created};
     push(e);refresh();
   },true);
   canvas.addEventListener('pointermove',e=>{
@@ -119,6 +163,11 @@ export function mountBrushMask({canvas,active,point,pose,tool,select,options,can
     if(!gesture||gesture.id!==e.pointerId)return;
     e.stopImmediatePropagation();
     if(event==='pointerup')push(e);
+    if(event==='pointercancel'&&e.fromView){
+      const {l,stroke,created}=gesture;
+      if(l.brushMask?.strokes.at(-1)===stroke)l.brushMask.strokes.pop();
+      if(created)l.brushMask=undefined;
+    }
     gesture=null;end();refresh();
   },true);
   refresh();

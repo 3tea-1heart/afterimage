@@ -10,5 +10,10 @@ export class HistoryTree{
  mark(name){this.current.mark=String(name||'关键节点').slice(0,100);}
  get canUndo(){return !!this.current.parent}get canRedo(){return this.nodes.some(n=>n.parent===this.cursor)}
  toJSON(){return {version:1,nodes:this.nodes,cursor:this.cursor,preferred:this.preferred};}
- static from(data){if(!data||data.version!==1||!Array.isArray(data.nodes)||!data.nodes.length)throw new Error('历史记录格式无效');const seen=new Set();for(const n of data.nodes){if(!n||typeof n.id!=='string'||seen.has(n.id)||n.parent!==null&&!seen.has(n.parent)||typeof n.snapshot!=='string'||n.snapshot.length>75000000||typeof n.label!=='string')throw new Error('历史分支结构无效');seen.add(n.id);}if(!seen.has(data.cursor)||data.nodes.filter(n=>n.parent===null).length!==1)throw new Error('历史节点无效');const h=Object.create(HistoryTree.prototype);h.nodes=structuredClone(data.nodes).map(n=>({...n,label:n.label.slice(0,150),mark:String(n.mark||'').slice(0,100)}));h.cursor=data.cursor;h.preferred=data.preferred&&typeof data.preferred==='object'?{...data.preferred}:{};h.pending=null;return h;}
+ static from(data){if(!data||data.version!==1||!Array.isArray(data.nodes)||!data.nodes.length)throw new Error('历史记录格式无效');const seen=new Set();for(const n of data.nodes){if(!n||typeof n.id!=='string'||seen.has(n.id)||n.parent!==null&&!seen.has(n.parent)||typeof n.snapshot!=='string'||n.snapshot.length>75000000||typeof n.label!=='string')throw new Error('历史分支结构无效');seen.add(n.id);}if(!seen.has(data.cursor)||data.nodes.filter(n=>n.parent===null).length!==1)throw new Error('历史节点无效');for(const n of data.nodes){
+ const v=n.filmView;
+ if(v!==undefined&&(!v||typeof v!=='object'||!Number.isFinite(v.time)||v.time<0||v.time>3600||
+   [v.selected,v.target].some(id=>id!=null&&(typeof id!=='string'||id.length>80))))throw Error('版本的预览位置无效');
+ }
+ const h=Object.create(HistoryTree.prototype);h.nodes=structuredClone(data.nodes).map(n=>({...n,label:n.label.slice(0,150),mark:String(n.mark||'').slice(0,100)}));h.cursor=data.cursor;h.preferred=data.preferred&&typeof data.preferred==='object'?{...data.preferred}:{};h.pending=null;return h;}
 }

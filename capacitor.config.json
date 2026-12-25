@@ -5,6 +5,7 @@
   "backgroundColor": "#15121a",
   "android": {
     "backgroundColor": "#15121a",
+    "adjustMarginsForEdgeToEdge": "auto",
     "allowMixedContent": false
   },
   "server": {

@@ -1,3 +1,4 @@
+import {validateFilm} from './film.js';
 import {layouts} from './sheets.js';
 import {NET} from './dialup.js';
 import {validFoundry} from './foundry.js';
@@ -19,6 +20,7 @@ export function validateProject(v){
  if(!color.test(v.background)||!num(v.duration,1,30)||typeof v.transparent!=='boolean')fail('工程设置无效');
  if(v.workArea!==undefined){const a=v.workArea;if(!a||!num(a.start,0,v.duration)||!num(a.end,0,v.duration)||a.end-a.start<.049)fail('工作区间无效')}
  if(v.guides!==undefined&&(typeof v.guides!=='string'||!Object.hasOwn(layouts,v.guides))||v.safeMargin!==undefined&&typeof v.safeMargin!=='boolean')fail('分栏参数无效');
+ if(v.fxMask!==undefined&&!validBrushMask(v.fxMask))fail('全图效果蒙版无效');
  const ids=new Set();
  for(const l of v.layers){
   if(!l||!['image','text','sticker','shape','adjustment'].includes(l.type)||!id.test(l.id)||ids.has(l.id))fail('图层类型或标识无效');ids.add(l.id);
@@ -54,6 +56,7 @@ export function validateProject(v){
   if(l.crop!==undefined&&(!l.crop||!num(l.crop.x,0,100)||!num(l.crop.y,0,100)||!num(l.crop.zoom,1,5)))fail('框内裁切参数无效');
   if(l.fit!==undefined&&!['cover','stretch'].includes(l.fit))fail('图片适配方式无效');
   if(l.player!==undefined){const m=l.player;if(l.type!=='image'||!m||typeof m.title!=='string'||m.title.length>300||typeof m.artist!=='string'||m.artist.length>300||!['cloud','charcoal','rose'].includes(m.theme)||!color.test(m.accent)||!num(m.progress,0,1)||!num(m.duration,0,86400)||!num(m.volume,0,1)||typeof m.loop!=='boolean'||m.audio!==undefined&&(typeof m.audio!=='string'||m.audio.length>22000000||!/^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(m.audio)))fail('音乐播放组件参数无效');}
+  if(l.fxMask!==undefined&&!validBrushMask(l.fxMask))fail('效果蒙版无效');
   if(l.brushMask!==undefined&&!validBrushMask(l.brushMask))fail('笔刷蒙版无效');
   if(l.quad!==undefined&&!validQuad(l.quad))fail('透视四角无效或交叉');
   const selection=a=>a&&(a.feather===undefined||num(a.feather,0,200))&&(a.sourceSide===undefined||num(a.sourceSide,1,200000))&&['rect','ellipse'].includes(a.type)&&['x0','y0','x1','y1'].every(k=>num(a[k],0,1))&&typeof a.invert==='boolean';
@@ -70,7 +73,7 @@ export function validateProject(v){
  }
  const effectIds=new Set();
  for(const e of v.effects){
-  const spec=e&&EFFECTS[e.type];if(!spec||!id.test(e.id)||effectIds.has(e.id))fail('效果标识无效');effectIds.add(e.id);
+  const spec=e&&EFFECTS[e.type];if(!spec||!id.test(e.id)||effectIds.has(e.id))fail('效果标识无效');effectIds.add(e.id);if(!validateFilm(e,spec))fail('配方强度数据无效');
   if(typeof e.enabled!=='boolean'||(e.target!=='all'&&!ids.has(e.target)))fail('效果作用范围无效');
   if(e.map!==undefined&&!validMap(e.map))fail('换色方案无效');
   for(const p of spec.params)if(!num(e.params?.[p.key],p.min,p.max))fail('效果参数超出范围');

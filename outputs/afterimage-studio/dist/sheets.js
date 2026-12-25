@@ -13,11 +13,11 @@ const table=Uint32Array.from({length:256},(_,index)=>{
  let x=index;for(let i=0;i<8;i++)x=(x>>>1)^((x&1)?0xedb88320:0);return x;
 });
 // Stored entries avoid recompressing PNG bytes. Filenames are generated locally.
-export function zipPNGs(files){
+export function zipPNGs(files,names){
  const body=[],central=[];
  let offset=0,bytes=0;
  for(const [i,data] of files.entries()){
-  const name=new TextEncoder().encode('Afterimage-'+String(i+1).padStart(2,'0')+'.png');
+  const name=new TextEncoder().encode(names?.[i]||'Afterimage-'+String(i+1).padStart(2,'0')+'.png');
   let crc=-1;for(const b of data)crc=table[(crc^b)&255]^(crc>>>8);
   function header(index){
    const a=new Uint8Array((index?46:30)+name.length),v=new DataView(a.buffer);
@@ -26,7 +26,7 @@ export function zipPNGs(files){
    function long(x){v.setUint32(p,x,true);p+=4}
    long(index?0x02014b50:0x04034b50);
    if(index)word(20);
-   word(20);word(0);word(0);word(0);word(33);long(~crc);long(data.length);long(data.length);word(name.length);word(0);
+   word(20);word(names?2048:0);word(0);word(0);word(33);long(~crc);long(data.length);long(data.length);word(name.length);word(0);
    if(index){word(0);word(0);word(0);long(0);long(offset)}
    a.set(name,p);return a;
   }

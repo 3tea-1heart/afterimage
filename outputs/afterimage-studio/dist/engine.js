@@ -1,4 +1,4 @@
-import {applyBrushMask} from './brush-mask.js';
+import {applyBrushMask,filterWithMask} from './brush-mask.js';
 import {EDITORIAL,EDITIONS,editorial} from './editorial.js';
 import {RASTER,RADIO,raster} from './raster-lab.js';
 import {displayType,decal} from './millennium.js';
@@ -183,7 +183,7 @@ export function render(doc,assets,maxSide=1000,t=0,bypass=false){
  for(const entry of doc.layers){
   const texture=entry.textureId?assets.get(doc.layers.find(v=>v.id===entry.textureId&&v.type==='image'&&!v.filmstrip)?.src):null;
   const source=texture?{...entry,texture}:entry;
-  const alpha=clipAlpha(source,t,doc.duration);if(source.hidden||alpha<=0)continue;const evaluated=layerPose(source,t,doc.duration),l={...evaluated,opacity:evaluated.opacity*alpha,keyframes:undefined,motion:undefined};if(source.type==='adjustment'){if(bypass)continue;const adjusted=canvas(w,h);adjusted.getContext('2d').drawImage(c,0,0);runEffects(adjusted,doc.effects.filter(e=>e.target===source.id),Math.max(0,t-(source.timing?.sourceStart??source.timing?.start??0)),doc.duration,applyEffect);const masked=(source.brushMask&&!source.brushMask.disabled)||(source.mask&&source.mask.type!=='none');if(masked)applyLayerMask(adjusted,l,sc,t,doc.duration);if(!l.blend||l.blend==='source-over'){const original=ctx.getImageData(0,0,w,h),a=original.data,b=adjusted.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<a.length;i+=4){const amount=l.opacity/100*(masked?(a[i+3]?Math.min(1,b[i+3]/a[i+3]):0):1);for(let k=0;k<3;k++)a[i+k]=a[i+k]*(1-amount)+b[i+k]*amount;}ctx.putImageData(original,0,0);}else{ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(adjusted,0,0);ctx.restore();}continue;}const effects=bypass?[]:doc.effects.filter(e=>e.target===l.id&&e.enabled);const localTime=Math.max(0,t-(source.timing?.sourceStart??source.timing?.start??0));if(l.quad){const pose=layerPose(l,t,doc.duration),lw=Math.max(1,Math.min(4096,Math.round(pose.w))),lh=Math.max(1,Math.min(4096,Math.round(pose.h))),pad=Math.ceil(Math.max(0,...effects.map(effectPad))*(lw/1200))+2,localLayer={...source,quad:undefined,x:lw/2+pad,y:lh/2+pad,w:lw,h:lh,rotation:0,opacity:100,blend:'source-over',motion:undefined,keyframes:undefined,timing:undefined},local=render({...doc,width:lw+pad*2,height:lh+pad*2,transparent:true,layers:[localLayer],effects:effects.map(e=>({...e,target:localLayer.id}))},assets,Math.max(1,Math.max(lw+pad*2,lh+pad*2)*sc),localTime,bypass),q=documentQuad(pose).map(([x,y])=>[x*sc,y*sc]),out=warp(local,q,w,h,[pad*sc,pad*sc,lw*sc,lh*sc]);ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(out,0,0);ctx.restore();continue;}
+  const alpha=clipAlpha(source,t,doc.duration);if(source.hidden||alpha<=0)continue;const evaluated=layerPose(source,t,doc.duration),l={...evaluated,opacity:evaluated.opacity*alpha,keyframes:undefined,motion:undefined};if(source.type==='adjustment'){if(bypass)continue;const adjusted=canvas(w,h);adjusted.getContext('2d').drawImage(c,0,0);runEffects(adjusted,doc.effects.filter(e=>e.target===source.id),Math.max(0,t-(source.timing?.sourceStart??source.timing?.start??0)),doc.duration,applyEffect);const masked=(source.brushMask&&!source.brushMask.disabled)||(source.mask&&source.mask.type!=='none');if(masked)applyLayerMask(adjusted,l,sc,t,doc.duration);if(!l.blend||l.blend==='source-over'){const original=ctx.getImageData(0,0,w,h),a=original.data,b=adjusted.getContext('2d').getImageData(0,0,w,h).data;for(let i=0;i<a.length;i+=4){const amount=l.opacity/100*(masked?(a[i+3]?Math.min(1,b[i+3]/a[i+3]):0):1);for(let k=0;k<3;k++)a[i+k]=a[i+k]*(1-amount)+b[i+k]*amount;}ctx.putImageData(original,0,0);}else{ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(adjusted,0,0);ctx.restore();}continue;}const effects=bypass?[]:doc.effects.filter(e=>e.target===l.id&&e.enabled);const localTime=Math.max(0,t-(source.timing?.sourceStart??source.timing?.start??0));if(l.quad){const pose=layerPose(l,t,doc.duration),lw=Math.max(1,Math.min(4096,Math.round(pose.w))),lh=Math.max(1,Math.min(4096,Math.round(pose.h))),pad=Math.ceil(Math.max(0,...effects.map(effectPad))*(lw/1200))+2,localLayer={...source,quad:undefined,x:lw/2+pad,y:lh/2+pad,w:lw,h:lh,rotation:0,opacity:100,blend:'source-over',motion:undefined,keyframes:undefined,timing:undefined},local=render({...doc,width:lw+pad*2,height:lh+pad*2,transparent:true,fxMask:undefined,layers:[localLayer],effects:effects.map(e=>({...e,target:localLayer.id}))},assets,Math.max(1,Math.max(lw+pad*2,lh+pad*2)*sc),localTime,bypass),q=documentQuad(pose).map(([x,y])=>[x*sc,y*sc]),out=warp(local,q,w,h,[pad*sc,pad*sc,lw*sc,lh*sc]);ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(out,0,0);ctx.restore();continue;}
   if(effects.length){
    const pose=layerPose(l,t,doc.duration),lw=Math.max(1,Math.round(pose.w*sc)),lh=Math.max(1,Math.round(pose.h*sc)),pad=Math.ceil(Math.max(0,...effects.map(effectPad))*(lw/1200))+2;
    const key=gpuStatus().preference+'#'+layerSig(source)+'#'+effectSig(effects)+'#'+lw+'x'+lh+'+'+pad+'+'+Math.round(sc*1000)+'+'+doc.duration+'#'+(timeBound(source,effects)?Math.round(localTime*1000)/1000:0);
@@ -191,7 +191,7 @@ export function render(doc,assets,maxSide=1000,t=0,bypass=false){
     const box=canvas(lw+pad*2,lh+pad*2),ox=box.getContext('2d',{willReadFrequently:true});
     ox.translate(pad,pad);ox.scale(lw/pose.w,lh/pose.h);
     drawLayer(ox,{...pose,x:pose.w/2,y:pose.h/2,rotation:0,opacity:100,blend:'source-over',motion:undefined},assets,localTime,doc.duration);
-    ox.setTransform(1,0,0,1,0,0);runEffects(box,effects,localTime,doc.duration,applyEffect);
+    ox.setTransform(1,0,0,1,0,0);filterWithMask(box,source.fxMask,{id:source.id,x:pad+lw/2,y:pad+lh/2,w:lw,h:lh},()=>runEffects(box,effects,localTime,doc.duration,applyEffect));
     return box;
    },timeBound(source,effects)?source.id:null);
    if(!(l.brushMask&&!l.brushMask.disabled)&&(!l.mask||l.mask.type==='none')&&l.blend==='source-over'&&l.opacity===100){
@@ -207,5 +207,9 @@ export function render(doc,assets,maxSide=1000,t=0,bypass=false){
    ctx.save();ctx.globalAlpha=l.opacity/100;ctx.globalCompositeOperation=l.blend;ctx.drawImage(lc,0,0);ctx.restore();
   }else{ctx.save();ctx.scale(sc,sc);drawLayer(ctx,l,assets,localTime,doc.duration);ctx.restore()}
  }
- if(!bypass)runEffects(c,doc.effects.filter(e=>e.target==='all'),t,doc.duration,applyEffect);return c;
+ if(!bypass){
+  const global=doc.effects.filter(e=>e.target==='all'&&e.enabled);
+  if(global.length)filterWithMask(c,doc.fxMask,{id:'all',x:w/2,y:h/2,w,h},()=>runEffects(c,global,t,doc.duration,applyEffect));
+ }
+ return c;
 }

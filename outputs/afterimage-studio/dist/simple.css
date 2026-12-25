@@ -1,0 +1,188 @@
+/* This layer precedes the legacy shell so its important rules win without long selectors. */
+@layer simple {
+ :root {--round:10px}
+ body {--simple-ink:var(--ui-text);--simple-muted:var(--ui-subtle);--simple-accent:var(--ui-focus)}
+ .quick,#quickBar,#searchResult[hidden],#categories[hidden],#randomLook[hidden],body[data-palette=false] .palette-panel,
+ body[data-simple=true][data-projects=false] #projectTabs:not(:has(.project-tab ~ .project-tab)),
+ body[data-simple=true] :is(.panel-splitter,footer,#eyedropper,#galleryOpen,#openProject,#saveProject),
+ body[data-simple=true]:not(.focus-mode) #focusMode,
+ body[data-simple=true] #applyBar[data-context=quiet],
+ body[data-simple=true][data-hints=false] :is(#quickBar[data-active=false],#applyBar[data-blocked=false] small),
+ body[data-simple=true] .canvas-caption>span {display:none!important}
+ #modeSwitch,#tourOpen,#moreOpen,#settings {display:inline-flex!important;white-space:nowrap}
+ #modeSwitch{order:0;border:1px solid var(--edge)!important;border-radius:24px!important;padding-inline:15px!important}
+ #tourOpen{order:4}
+ #moreOpen{order:5}
+ #settings{order:4}
+ #settings span{display:inline!important}
+ .header-actions{gap:6px!important}
+ .brand .iris{position:relative;width:30px;height:30px;transform:none;background:transparent!important;border:0!important}
+ .brand .iris:before,.brand .iris:after{content:"";position:absolute;width:72%;height:85%;top:7%;left:0;background:var(--simple-accent);border-radius:100%;transform:skew(-14deg)}
+ .brand .iris:after{left:29%;background:color-mix(in srgb,var(--simple-accent) 42%,transparent);box-shadow:inset 0 0 0 1.5px var(--simple-accent)}
+ .brand span{font-size:18px!important;letter-spacing:-.03em!important}
+ #searchResult{border:none!important;border-radius:6px;padding:7px;color:var(--simple-accent)!important}
+ .library #categories button.active{color:var(--simple-accent)!important;background:var(--tint)!important}
+ #categories{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+ #categories button{padding:7px 4px!important;flex:1 0 auto!important}
+ #categories button:not(.active){background:transparent!important}
+ #categories button:not(.active):hover{color:var(--ui-text)!important;background:var(--soft)!important}
+ #importBase span{color:inherit!important}
+ body[data-simple=true] :is(#importBase svg,#importBase span){color:var(--ui-panel)!important}
+ body[data-simple=true] .effect-item{border:0!important;border-bottom:1px solid var(--edge)!important;border-radius:0!important;padding:12px 6px!important}
+ body[data-simple=true] .effect-item:hover{background:var(--soft)!important}
+ body[data-simple=true] .effect-item>span{color:var(--ui-focus)!important;background:var(--tint)!important;border-radius:10px!important;width:34px!important;display:grid;place-items:center;height:34px}
+ body[data-simple=true] .effect-item strong{font-size:13px!important}
+ body[data-simple=true] #applyBar{order:10!important;border-top:1px solid var(--edge)!important;border-bottom:none!important}
+ body[data-simple=true] .transport #quickBar>*{margin:0!important}
+ body[data-simple=true] .transport #quickBar{justify-content:center!important;margin:0!important}
+ body[data-simple=true] .transport #quickBar output{font:12px/1.5 monospace!important}
+ body[data-simple=true] .tabs{background:transparent!important}
+ body[data-simple=true] .tabs button:not(.active){background:transparent!important}
+ body[data-simple=true] #libraryContent{scroll-padding-block:10px}
+ body[data-simple=true] .library .append-one{background:#15161bcc!important;color:#fff!important}
+ body[data-simple=true] #applyMode button[aria-pressed=true]{color:var(--ui-stage)!important}
+ #moreMenu[open]{max-height:calc(100dvh - var(--in-top) - var(--in-bottom) - 24px)!important;overflow:auto!important}
+ body[data-simple=true] #finishTool:not([hidden]){display:inline-flex!important}
+ body[data-simple=true] #finishTool{color:var(--ui-focus)!important}
+ #finishTool[hidden]{display:none!important}
+ body[data-simple=true][data-workspace=motion] #quickBar,body[data-simple=true]:has(#timelinePanel:not([hidden])) #quickBar{display:none!important}
+ #buttonHelp:not([hidden]){display:block!important;position:fixed!important;z-index:99999!important;pointer-events:none!important;max-width:min(260px,85vw)!important;width:max-content!important;background:var(--simple-ink)!important;color:var(--ui-panel)!important;border-radius:9px!important;padding:9px 13px!important;font:500 12px/1.75 "Microsoft YaHei",sans-serif!important;white-space:normal!important;overflow-wrap:anywhere;box-shadow:0 5px 22px #0003}
+ #walk[open]{display:block!important;position:fixed!important;inset:0!important;margin:0!important;max-width:none!important;max-height:none!important;width:100vw!important;height:100dvh!important;background:transparent!important;border:none!important;overflow:hidden!important;padding:0!important;transform:none!important}
+ #walk::backdrop{background:transparent!important;backdrop-filter:none!important}
+ #spot{position:absolute;border-radius:10px;border:2px solid var(--simple-accent);box-shadow:0 0 0 200vmax #090a10bc;pointer-events:none}
+ #walk article,dialog.settings-dialog[open]{background:var(--ui-panel)!important;color:var(--simple-ink)!important;border:1px solid var(--edge)!important;border-radius:17px!important;box-shadow:0 18px 80px #0005!important}
+ #walk article{position:absolute;width:min(327px,92vw);padding:18px;max-height:90dvh;overflow:auto}
+ #walk article>div,.prefActions,.prefHeader{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #walk article span{font-size:12px;color:var(--simple-accent)}
+ #walk h2,.settings-dialog h2{font:600 20px/1.5 sans-serif!important;letter-spacing:.02em!important;margin:5px 0!important}
+ #walk p,.settings-dialog p{font:13px/1.75 sans-serif!important;color:var(--simple-muted)!important;margin:5px 0 16px!important}
+ #walk button,.settings-dialog button{background:var(--soft)!important;border:0!important;color:var(--simple-ink)!important;padding:8px 12px!important;min-height:36px;border-radius:8px!important}
+ #walk button.primary,.settings-dialog #prefsDone{background:var(--simple-accent)!important;color:var(--ui-stage)!important;font-weight:650!important}
+ dialog.settings-dialog[open]{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;position:fixed!important;inset:var(--in-top) 0 var(--in-bottom)!important;margin:auto!important;width:min(540px,96vw)!important;max-width:none!important;height:min(680px,100dvh - var(--in-top) - var(--in-bottom) - 24px)!important;max-height:none!important;padding:0!important;gap:0!important;overflow:hidden!important;transform:none!important}
+ .prefHeader,.prefActions,.settings-dialog nav{flex:none;padding:12px 21px}
+ .settings-dialog nav{display:flex!important;gap:3px;padding-block:0 12px;border-bottom:1px solid var(--edge)}
+ .settings-dialog nav button{flex:1;white-space:nowrap;padding:8px 3px!important;background:transparent!important;color:var(--simple-muted)!important}
+ .settings-dialog button[aria-pressed=true]{color:var(--simple-accent)!important;background:var(--tint)!important}
+ .prefActions{border-top:1px solid var(--edge);color:var(--simple-muted);font-size:11px}
+ .prefActions button{flex:none}
+ .prefPages{flex:1 1 auto;overflow:auto;min-height:0;padding:12px 22px 22px}
+ .prefPages section:not([hidden]){display:block!important;padding:0!important;margin:0!important;border:0!important}
+ .prefPages label{display:flex!important;align-items:center;justify-content:space-between;min-height:44px;gap:12px;margin:0!important;font-size:13px!important}
+ .prefPages h3{border-top:1px solid var(--edge);margin:12px 0 4px;padding-top:14px;color:var(--simple-accent)!important;font-size:12px!important}
+ .prefPages :is(select,input){max-width:58%!important;margin:0!important}
+ .prefPages input[type=checkbox]{width:17px!important;height:17px!important;flex:none}
+ .prefPages [hidden],#buttonHelp[hidden]{display:none!important}
+ body[data-simple=true] #dropArea{background:radial-gradient(ellipse at 55% 52%,var(--soft),var(--ui-stage) 72%)!important}
+ body[data-simple=true] .workspace-toolbar{border:0!important;background:var(--ui-stage)!important}
+ body[data-simple=true] #importBase{background:var(--simple-ink)!important;color:var(--ui-panel)!important;border:0!important;border-radius:9px!important;padding-inline:14px!important;font-weight:600!important}
+ body[data-simple=true] #importBase svg{color:inherit!important}
+ body[data-simple=true] #applyBar{grid-template-columns:minmax(0,1fr) auto;gap:5px 9px}
+ #applyBar small{grid-column:1/-1}
+ body[data-simple=true] .preset-card small{display:none!important}
+ body[data-simple=true] .preset-card canvas{border-radius:9px!important;aspect-ratio:1.52!important}
+ body[data-simple=true] .preset-card strong{font-weight:500!important}
+ body[data-simple=true] .view-tools{box-shadow:0 3px 12px #0002!important;border-radius:12px!important}
+ body[data-simple=true] #quickBar{display:flex!important;align-items:center;justify-content:center;gap:12px;flex:auto;min-width:0;color:var(--simple-muted);white-space:nowrap;font-size:12px}
+ #quickBar[data-active=false] :is(label,output){display:none!important}
+ #quickBar label{order:0!important;margin:0!important;width:auto!important;display:flex!important;align-items:center;gap:10px;flex:0 1 275px!important;font-size:12px!important;min-width:0}
+ #quickBar input{flex:auto!important;width:0!important;min-width:40px!important;max-width:none!important}
+ #quickBar output{font-family:monospace;width:40px;text-align:right;color:var(--simple-accent)}
+ #quickText{overflow:hidden;text-overflow:ellipsis}
+ #quickBar[data-active=true] #quickText{color:var(--simple-ink);font-weight:600;max-width:32%}
+ body[data-simple=true]:not([data-workspace=motion]) .transport:has(+ #timelinePanel[hidden]) :is(#time,#timeLabel,label:not(.recipe-intensity)){display:none!important}
+ body[data-simple=true] #play{width:32px!important;height:32px!important}
+ body[data-simple=true] .transport{gap:10px!important}
+ #moreMenu[open]{width:min(368px,94vw)!important;padding:24px!important;border-radius:15px!important}
+ #moreMenu h2{font-size:19px!important;margin:0 0 14px!important}
+ #moreMenu button[data-action]{display:block!important;width:100%!important;text-align:left!important;font-size:14px!important;background:transparent!important;padding:13px!important;border:0!important;border-bottom:1px solid var(--edge)!important}
+ #moreMenu button[data-action]:hover{background:var(--soft)!important}
+ #moreMenu button[data-action=saveProject]{color:var(--ui-focus)!important}
+ @media(min-width:861px){
+  body[data-simple=true]>header{padding:0 24px!important;height:66px!important;min-height:66px!important}
+  body[data-simple=true]:not(.focus-mode) main{display:grid!important;grid-template-columns:clamp(305px,24vw,372px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+  body[data-simple=true]:not(.focus-mode) .workspace{grid-column:2!important}
+  body[data-simple=true] .tool-rail,body[data-simple=true]:not([data-details=open]) .inspector,body[data-simple=true][data-details=open] .library {display:none!important}
+  body[data-simple=true]:not(.focus-mode) :is(.inspector,.library){grid-column:1!important;grid-row:1!important;width:100%!important;border-right:1px solid var(--edge)!important}
+  body[data-simple=true][data-details=open]:not(.focus-mode) .inspector{display:flex!important}
+  body[data-simple=true]:not(.focus-mode) .quick{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge)!important;border-radius:8px!important;background:var(--soft)!important}
+  #backLibrary{flex:none;margin:12px;height:36px}
+  body[data-details=open][data-panel=effects] #adjustPhoto,body[data-details=open][data-panel=layers] #manageLayers{color:var(--simple-accent)!important;background:var(--tint)!important}
+  body[data-simple=true] .library-heading{height:66px!important;padding:0 20px!important}
+  body[data-simple=true] .library-heading h1{font-size:18px!important}
+  body[data-simple=true] .library-filters{padding:16px 17px 0!important;gap:11px!important}
+  body[data-simple=true] .library #libraryContent{padding:16px 18px!important}
+  body[data-simple=true] .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:19px 13px!important}
+  body[data-simple=true] .tabs button{font-size:13px!important}
+  body[data-simple=true] .workspace-toolbar{min-height:65px!important;padding-inline:20px!important}
+  body[data-simple=true] .workspace-toolbar button{height:36px!important;padding-inline:11px!important}
+  body[data-simple=true] .workspace-toolbar>div{gap:7px!important}
+  body[data-simple=true] .transport{min-height:60px!important;padding-inline:22px!important}
+  body[data-simple=true] #toast{display:block!important;position:fixed!important;top:calc(var(--in-top) + 15px)!important;bottom:auto!important;left:226px!important;right:auto!important;transform:none!important;max-width:calc(100vw - 655px)!important;padding:8px 12px!important;background:var(--soft)!important;color:var(--ui-text)!important;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  body:not([data-simple=true]) #moreOpen{display:none!important}
+ }
+ @media(max-width:1060px) and (min-width:861px){
+  body[data-simple=true] .workspace-toolbar button{padding-inline:6px!important}
+  body:not([data-simple=true]) :is(#settings span,#galleryOpen,#focusMode){display:none!important}
+  body:not([data-simple=true]) #moreOpen{display:flex!important}
+ }
+ @media(max-width:860px){
+  #settings span,#modeSwitch{display:none!important}
+  .header-actions{gap:0!important}
+  #tourOpen,#settings,#moreOpen{min-width:36px!important;padding:0 5px!important;min-height:40px}
+  body[data-simple=true] #applyBar{padding:6px 10px!important}
+  body[data-simple=true] #toast{top:calc(var(--in-top) + 93px)!important;max-width:88vw!important}
+  #settings svg{width:18px!important}
+  #applyMode button{min-width:40px}
+  body[data-simple=true] .transport #quickBar output{font-size:11px!important}
+  body[data-simple=true] .workspace-toolbar:has(#finishTool:not([hidden])) #addImage{display:none!important}
+  body[data-simple=true] .preset-card canvas{aspect-ratio:1.48!important}
+  body[data-simple=true] #quickBar{gap:5px;font-size:11px}
+  body[data-simple=true] #quickBar label{font-size:11px!important;gap:6px!important}
+  #quickBar[data-active=true] #quickText{display:none!important}
+  body[data-simple=true] #quickBar output{width:34px}
+  body[data-simple=true] .transport{gap:4px!important}
+  body[data-simple=true] #importBase{padding-inline:7px!important}
+  body[data-simple=true]:is([data-workspace=motion],:has(#timelinePanel:not([hidden]))) #quickBar{display:none!important}
+  body[data-simple=true] .transport:has(#quickBar[data-active=true]){display:flex!important;min-height:36px!important}
+ }
+ @media(min-width:560px) and (max-width:860px) and (max-height:430px){
+  body[data-simple=true] #applyBar[data-blocked=false] small{display:none!important}
+  body[data-simple=true] #applyBar{padding:3px 8px!important}
+  body[data-simple=true] .library-filters{flex-direction:row!important;display:flex!important}
+  body[data-simple=true] .library-filters .search{min-width:0;flex:1 0 39%}
+  body[data-simple=true] .library-filters #categories{max-width:60%}
+  body[data-simple=true] .library-filters #searchResult{font-size:10px!important}
+  body[data-view=galleryOpen] .view-tools{display:none!important}
+  #walk article{padding:12px}
+  #walk h2{font-size:17px!important}
+  #walk p{margin-bottom:7px!important}
+ }
+ @media(max-width:559px) and (max-height:725px){
+  body[data-view=galleryOpen]:not(.focus-mode) main{grid-template-rows:clamp(172px,43%,255px) minmax(0,1fr)!important}
+  body[data-view=galleryOpen] .view-tools{display:none!important}
+  body[data-simple=true][data-view=galleryOpen] .library-filters{display:flex!important;flex-direction:row!important;gap:6px!important;padding:5px 8px!important}
+  body[data-simple=true][data-view=galleryOpen] .library-filters .search{flex:1 0 35%;min-width:0}
+  body[data-simple=true][data-view=galleryOpen] .library-filters .search:focus-within{flex-basis:63%}
+  body[data-simple=true][data-view=galleryOpen] .library-filters #categories{max-width:60%}
+  body[data-simple=true][data-view=galleryOpen] .library-filters #searchResult{font-size:10px!important}
+  body[data-simple=true] #applyBar[data-blocked=false] small{display:none!important}
+  body[data-simple=true] #applyBar{padding-block:3px!important}
+  body[data-simple=true] #toast{top:calc(var(--in-top) + 88px)!important}
+ }
+ @media(max-width:365px){
+  body>header .brand span{display:none!important}
+  .prefHeader,.prefActions,.settings-dialog nav{padding-inline:10px}
+ }
+ @media(hover:hover){
+  body[data-simple=true] .append-one{opacity:0}
+  body[data-simple=true] .recipe-choice:is(:hover,:focus-within) .append-one{opacity:1}
+ }
+ @media(prefers-reduced-motion:no-preference){
+  body[data-movement=true] .preset-card canvas,body[data-movement=true] .brand .iris:after{transition:transform .22s ease,filter .24s!important}
+  body[data-movement=true] .preset-card:hover canvas{transform:translateY(-2px);filter:brightness(1.08)}
+  body[data-movement=true] .brand:hover .iris:after{transform:translateX(4px) skew(-14deg)}
+  body[data-movement=true] :is(#walk article,.prefPages>section:not([hidden]),#buttonHelp:not([hidden])){animation:reveal .17s ease-out}
+ }
+ @keyframes reveal{from{opacity:0;translate:0 4px}to{opacity:1;translate:0}}
+ body[data-movement=false] button{transition:none!important}
+}

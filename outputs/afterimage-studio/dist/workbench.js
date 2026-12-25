@@ -22,7 +22,6 @@ const paths = {
   settings:'M3 7h6m4 0h8M3 17h10m4 0h4M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',
   exportOpen:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
-  objectStudioOpen:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
   galleryOpen:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z',
   saveProject:'M4 3h13l4 4v14H4zM8 3v6h8V3M8 21v-7h9v7',
   openProject:'M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z',
@@ -41,9 +40,9 @@ export function mountWorkbench({settingsButton,motionButton}) {
     b.innerHTML=icon(b.dataset.editorTool);
   });
   for(const [id,label] of Object.entries({
-    importBase:'导入照片',addImage:'叠加',eyedropper:'取色',undo:'撤销',redo:'重做',
+    importBase:'导入照片',addImage:'加图片',eyedropper:'取色',undo:'撤销',redo:'重做',
     compare:'原图对比',reset:'清除效果',settings:'设置',exportOpen:'导出作品',
-    openProject:'打开',saveProject:'保存工程',objectStudioOpen:'物件工坊',galleryOpen:'风格展厅'
+    openProject:'打开',saveProject:'保存工程',galleryOpen:'风格展厅'
   })) {
     const b=$(id);
     b.title ||= label;
@@ -81,13 +80,14 @@ export function mountWorkbench({settingsButton,motionButton}) {
   };
   show('galleryOpen');
   $('moreOpen').innerHTML=icon('more');
-  const actions=['settings','openProject','saveProject','objectStudioOpen','galleryOpen','focusMode','aboutOpen','sourcesOpen'];
+  const actions=['wallOpen','proofOpen','modeSwitch','tourOpen','settings','newProject','openProject','saveProject','galleryOpen','focusMode','aboutOpen','sourcesOpen'];
   $('moreOpen').onclick=()=>{
     menu.querySelectorAll('[data-action]').forEach(b=>b.remove());
     for (const id of actions) {
       const b=document.createElement('button');
       b.dataset.action=id;
-      b.textContent=$(id).textContent;
+      if(!$(id)||(['wallOpen','proofOpen','tourOpen','settings','modeSwitch'].includes(id)&&$(id).getClientRects().length))continue;
+      b.textContent=id==='openProject'?'打开工程':$(id).textContent;
       b.onclick=()=>{menu.close();$(id).click()};
       menu.append(b);
     }
