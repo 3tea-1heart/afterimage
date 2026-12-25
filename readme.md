@@ -6,6 +6,18 @@
 
 [ChatGPT 个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site) · [V17.1 千禧电台指南](outputs/V17.1.md) · [版式与配方](outputs/V17.1-looks.jpg) · [艺术字工作台](outputs/V17.1-type.png)
 
+## 用余像做的作品
+
+[![VRChat Dejavu · 湖畔的蓝灰色网点与山影](outputs/showcase/dejavu.webp)](outputs/showcase/dejavu.webp)
+
+**VRChat Dejavu**　作者作品 · 1920 × 1080。放大看湖面，网点把远山、倒影和人物连在了一起。
+
+**桐子其一**　六幅双色拼贴。从大网点到细小的手写标题，每张都换了一种阅读顺序。点击图片查看大图。
+
+| [![Gradatim](outputs/showcase/gradatim.jpg)](outputs/showcase/gradatim.jpg) | [![Ad hoc](outputs/showcase/ad-hoc.jpg)](outputs/showcase/ad-hoc.jpg) | [![Bahnbrechen](outputs/showcase/bahnbrechen.jpg)](outputs/showcase/bahnbrechen.jpg) |
+|:--|:--|:--|
+| [![Pionerarbeit](outputs/showcase/pionerarbeit.jpg)](outputs/showcase/pionerarbeit.jpg) | [![Via nova](outputs/showcase/via-nova.jpg)](outputs/showcase/via-nova.jpg) | [![Nexus](outputs/showcase/nexus.jpg)](outputs/showcase/nexus.jpg) |
+
 ## V18.0 · 平行底片
 
 在同一张照片上试三种不同的表达，保留命名版本，比较细节，继续编辑，或者一起导出。选「潮汐暗房」，调好强度，点「平行底片 → 保存当前版本」。再换一套配方，勾选两张查看差别。按 F 看干净成片，Esc 返回。
@@ -117,6 +129,10 @@ Windows 用户可到 Releases 下载 `Afterimage-18.0.0-setup.exe`（未签名�
 从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。V15 重排桌面和手机工作区，引入实时直方图、分区染色和水光等效果。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
 
 ## 版本与更新历史
+
+### 2026-12-25 · 作品选登
+
+新增桐子其一的六幅成片和作者的《VRChat Dejavu》。六幅按原始成片字节收录，去掉重复展示的 Nexus。Dejavu 用本地余像打开工程导出 WebP。已检查七份图片解码与尺寸。本次 GitHub 介绍更新只收录成片和说明，不含工程、编辑记录或程序升级。
 
 ### 2026-12-25 · V18.0.0 · 平行底片
 
