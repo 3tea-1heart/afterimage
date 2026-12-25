@@ -2,7 +2,7 @@
 
 余像是一间在浏览器或本机运行的图像工坊，适合给照片调色、做复古海报和专辑封面，或把静态画面做成短循环。可以先套一套风格配方，再逐层调整、换文字、移元素；不用上传原图，也不会把原图直接改掉。
 
-[下载 V17.3.1](https://github.com/3tea-1heart/afterimage/releases/tag/v17.3.1) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [V17.3 使用指南](outputs/V17.3.md) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
+[下载 V18.0.0](https://github.com/3tea-1heart/afterimage/releases/tag/v18.0.0) · [在线使用](https://3tea-1heart.github.io/afterimage/) · [V18 使用指南](outputs/V18.md) · [已知限制与待办](TODO.md) · [完整使用手册存档](https://github.com/3tea-1heart/afterimage/blob/e658d68cd826b6c13e606f729feedd995e2bb29d/readme.md)
 
 [ChatGPT 个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site) · [V17.1 千禧电台指南](outputs/V17.1.md) · [版式与配方](outputs/V17.1-looks.jpg) · [艺术字工作台](outputs/V17.1-type.png)
 
@@ -72,7 +72,7 @@
 
 **不用安装，也不用准备照片。** [打开网页版](https://3tea-1heart.github.io/afterimage/)，直接使用内置的「旷野来信 · 示例」。选「潮汐暗房」，点「原图对比」并拖动画面上的分界线看变化；再点「导出作品」，选 PNG 和 800 px，可下载一张 800 × 400 的示例图。
 
-Windows 用户可到 Releases 下载 `Afterimage-17.3.1-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。
+Windows 用户可到 Releases 下载 `Afterimage-18.0.0-setup.exe`（未签名，系统可能提示）。如果用源码，解压仓库、安装 Node.js，在仓库目录运行 `node outputs/local-server.cjs`，再用桌面 Chrome 或 Edge 打开 `http://127.0.0.1:4173/`。安卓下载是调试版 APK，尚未完成真机验收。**从 V17.3.1 升级前，先把工程导出为 AIZ 并在其他设备确认可打开。** 两版调试签名不同，无法直接覆盖安装。卸载会清除应用本地数据，请另行记录收藏配方和偏好。
 
 **导入照片 → 选中图层 → 套用配方 → 调整文字和效果 → 导出。** 想以后接着改，请另存工程 JSON；文件会包含原图和历史分支，只想分享成片就分享导出的图片或视频。
 
@@ -123,7 +123,8 @@ Windows 用户可到 Releases 下载 `Afterimage-17.3.1-setup.exe`（未签名�
 - 新增独立版本墙，沿用分支历史和素材池，支持命名、取消命名、任意两版并排与分割预览、恢复编辑、复制单个或整组效果、单张 PNG 与批量 PNG ZIP。作者配方可编辑、按标签搜索并指定推荐场景和默认强度。
 - 修复切换配方丢失 A、A/B 指示颠倒、强度无法还原和历史切换后标签未及时更新。画布显示作用对象和数量。试映独立渲染干净成片，模板可选择保留版本、新建工程或替换，重复图位有编号。版本、强度与对照逻辑拆入 film.js 和 parallel.js。
 - 实测 51 项 Node 测试通过。Chrome 复现原有 100% 与 0% 强度场景，画面有差别且对照不增加历史。三版长边 800 的 PNG ZIP 在 AIZ 重开前后逐字节一致，V17.3.1 AIZ 读取、模板新建、试映、作者配方和效果复制通过。当前版本墙保存静帧，未做外部五人试用、真机与覆盖升级验收。
-- 发布准备采用同一份网页资源和 18.0.0 版本号，Android 版本码 180000。发布结果单独核验后记录。
+- [V18.0.0 已发布](https://github.com/3tea-1heart/afterimage/releases/tag/v18.0.0)，[构建](https://github.com/3tea-1heart/afterimage/actions/runs/51706310558)和 [Pages 部署](https://github.com/3tea-1heart/afterimage/actions/runs/51706310405)通过。ChatGPT 个人首页沿用原公开站点，站点版本 6。两个线上站点、解压后的离线网页版和 Windows 应用均显示 18.0.0，实际操作配方、保存命名版本与试映通过。
+- [发布校验记录](outputs/V18-verification.json)含三个发布文件的 SHA-256。逐项比对 126 个网页资源，统一文本换行后内容相符。个人首页入口页另有托管方追加的验证脚本。Windows 未签名，只启动了解包应用。APK 调试签名校验通过，版本 18.0.0，版本码 180000，签名与 V17.3.1 不同。
 
 ### 2026-12-25 · V17.3.3 · 简洁编辑与入门导览
 

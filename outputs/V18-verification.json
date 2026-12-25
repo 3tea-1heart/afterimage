@@ -1,0 +1,32 @@
+{
+  "version": "18.0.0",
+  "source": "6d213722add980e81fdef029ad0769389d083fca",
+  "release": "https://github.com/3tea-1heart/afterimage/releases/tag/v18.0.0",
+  "assets": {
+    "Afterimage-18.0.0-setup.exe": {
+      "bytes": 123461732,
+      "sha256": "321a1b3f8f3cca3e3564a43c932c53fbd715de9c9b2cd03a996a707defcc5b61"
+    },
+    "Afterimage-v18.0.0-debug.apk": {
+      "bytes": 6556782,
+      "sha256": "3dcbd17023399048eab4612099202df9df8b8b73ce2d68034843dd3ef2b2e7c0"
+    },
+    "Afterimage-V18.0.0.zip": {
+      "bytes": 4519436,
+      "sha256": "779cb5224f37d92dd15c926b921b6e810187e6cd653f432e6db450d70671282e"
+    }
+  },
+  "webResources": 126,
+  "comparison": "文本统一换行后比较，二进制按字节比较",
+  "pages": "126 项与离线版相符",
+  "chatgptSite": "原公开站点版本 6，125 项与离线版相符，index.html 另有托管方的 cdn-cgi 验证脚本",
+  "windows": "126 项与本地网页资源相符。启动安装包解出的应用，未测试安装与升级。",
+  "android": {
+    "versionCode": 180000,
+    "versionName": "18.0.0",
+    "debugCertificateSHA256": "ea660e4c728454a93cf469a3d5398fffad6d39fca68b493175eeb8dcf7b21c27",
+    "verification": "签名校验通过，126 项与离线版相符。与 V17.3.1 证书不同。未验证真机。"
+  },
+  "interaction": "两个公开站点、离线包与 Windows 解包应用均测试了潮汐暗房、保存命名版本和试映，未捕获页面异常。",
+  "tests": 51
+}
