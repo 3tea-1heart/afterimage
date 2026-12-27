@@ -74,6 +74,12 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
   html{scroll-padding-top:calc(28vh + 180px)}
 }
 @media(max-width:400px){h1 span{display:none}.modes button{font-size:13px}}
+#proof{width:min(96vw,800px);padding:16px;background:var(--paper);color:inherit;border:1px solid var(--ink);max-height:94dvh}
+#proof::backdrop{background:#121829c9}
+#proofView{width:100%;padding:10px}
+#proofImage{max-width:100%;min-width:0;max-height:46dvh}
+#proofName{overflow-wrap:anywhere}
+#proofBG{accent-color:var(--ink)}
 #anchors{width:min(96vw,960px);max-height:96dvh;padding:12px 14px;border:1px solid var(--ink);background:var(--paper);color:inherit;overflow:auto}
 #anchors::backdrop{background:#121829c9}
 #anchors h2{margin:0}
@@ -120,7 +126,8 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
         <div class="row"><h2><em>02</em>透明底片</h2><button class="link" id="balance">均衡 50 / 50</button></div>
         <label class="slider">白底墨量<input id="ink" type="range" min="0" max="100" value="50"><output for="ink"></output></label>
         <label class="slider">黑底亮度<input id="glow" type="range" min="0" max="100" value="50"><output for="glow"></output></label>
-        <p>提高一边的对比度，可能会让另一幕露出来。总和不超过 100% 时，两幕可以干净分离。</p>
+        <label class="slider">共同色彩<input id="tint" type="range" min="0" max="100" value="0"><output for="tint"></output></label>
+        <p>墨量与亮度之和不超过 100% 时，灰度层次可分离。推高「共同色彩」让两幕都偏暖或都偏冷的位置保留颜色。色彩会同时出现在两幕中。</p>
       </section>
       <details id="offsets">
         <summary>对齐里图 B</summary>
@@ -139,13 +146,26 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
           <button id="html">原色卡片 ↓</button>
         </div>
         <div id="note" role="status"></div>
-        <p>PNG 为灰度幻影坦克。请发原文件，平台压缩、改底色或去掉透明度都可能让机关失效。</p>
+        <label class="pick">验片 · 打开收到的图片<input id="proofFile" type="file" accept="image/png,image/jpeg,image/webp"><small>检查转发后的透明度，保留当前编辑</small></label>
+        <p>PNG 默认为灰度幻影坦克。请发原文件，平台压缩、改底色或去掉透明度都可能让机关失效。</p>
         <p>卡片是独立 HTML，内含两张对齐后的彩色图，浏览器打开后点按切换。两种格式都不能用来保密。长边最多 2048 px。</p>
       </section>
     </aside>
   </div>
   <footer><span>AFTERIMAGE　 /　HALF SECOND</span><a href="./index.html" target="_blank" rel="noopener">打开余像 ↗</a></footer>
 </main>
+<dialog id="proof" aria-labelledby="proofTitle">
+  <div class="row">
+    <h2 id="proofTitle">验片 · 收到的文件</h2>
+    <button id="closeProof">返回编辑</button>
+  </div>
+  <p id="proofName"></p>
+  <button id="proofView" aria-label="切换白底与黑底"><canvas id="proofImage"></canvas></button>
+  <label class="slider">查看底色<input type="range" id="proofBG" min="0" max="255" value="255"><output for="proofBG"></output></label>
+  <strong id="verdict"></strong>
+  <p id="stats"></p>
+  <small>只检查所选文件，无法推断平台做过哪些处理。关闭不影响原图。</small>
+</dialog>
 <dialog id="anchors" aria-labelledby="stepTitle">
   <div class="row">
     <h2 id="stepTitle" aria-live="polite">两点对齐</h2>
@@ -167,15 +187,16 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
 // Composite in byte sRGB, the space used by a normal 2D canvas.
 // Targets on black and white differ by exactly 255 - alpha per channel.
 // Project impossible grey pairs onto the nearest equal pair before rounding.
-function compose(light, dark, result, lightGain, darkGain) {
+function compose(light, dark, result, lightGain, darkGain, tint=0) {
   if (light.length !== dark.length || light.length !== result.length || light.length % 4)
     throw new RangeError('Mismatched RGBA buffers');
-  if (![lightGain, darkGain].every(n => n >= 0 && n <= 1 && Number.isFinite(n)))
+  if (![lightGain, darkGain, tint].every(n => n >= 0 && n <= 1 && Number.isFinite(n)))
     throw new RangeError('Gain out of range');
   let conflicts = 0;
   for (let i = 0; i < result.length; i += 4) {
-    const ink = 255 - Math.round(255 - (255 - luma(light, i)) * lightGain);
-    const glow = Math.round(luma(dark, i) * darkGain);
+    const la = luma(light,i), lb = luma(dark,i);
+    const ink = 255 - Math.round(255 - (255 - la) * lightGain);
+    const glow = Math.round(lb * darkGain);
     const alpha = Math.min(255, ink + glow);
     const grey = ink + glow > 255
       ? Math.round((glow + 255 - ink) / 2)
@@ -183,12 +204,56 @@ function compose(light, dark, result, lightGain, darkGain) {
     if (ink + glow > 255) conflicts++;
     result[i] = result[i + 1] = result[i + 2] = grey;
     result[i + 3] = alpha;
+    if (tint && alpha) {
+      const base = ink+glow>255 ? grey : glow;
+      keepTint(light,dark,result,i,la,lb,lightGain,darkGain,alpha,base,tint);
+    }
   }
   return conflicts;
 }
 
+// With a white and a black backdrop, the same premultiplied RGB offset
+// appears in BOTH views. Keep only chroma deviations supported by both
+// exposures. Balance positive and negative luma without changing their signs.
+function commonChannel(a,b,low,high) {
+  if (a>0 && b>0) return Math.min(a,b,high);
+  if (a<0 && b<0) return Math.max(a,b,low);
+  return 0;
+}
+function keepTint(a,b,out,i,la,lb,ga,gb,alpha,base,amount) {
+  const low=-base, high=alpha-base;
+  const r=commonChannel((a[i]-la)*ga,(b[i]-lb)*gb,low,high);
+  const g=commonChannel((a[i+1]-la)*ga,(b[i+1]-lb)*gb,low,high);
+  const bl=commonChannel((a[i+2]-la)*ga,(b[i+2]-lb)*gb,low,high);
+  const pos=54*Math.max(0,r)+183*Math.max(0,g)+19*Math.max(0,bl);
+  const neg=-54*Math.min(0,r)-183*Math.min(0,g)-19*Math.min(0,bl);
+  if (!pos || !neg) return;
+  const up=amount*Math.min(1,neg/pos), down=amount*Math.min(1,pos/neg);
+  const k=255/alpha;
+  out[i]=Math.round(k*(base+r*(r>0?up:down)));
+  out[i+1]=Math.round(k*(base+g*(g>0?up:down)));
+  out[i+2]=Math.round(k*(base+bl*(bl>0?up:down)));
+}
+
 function luma(p, i) {
   return (54 * p[i] + 183 * p[i+1] + 19 * p[i+2]) / 256;
+}
+
+function alphaReport(pixels) {
+  if (!pixels.length || pixels.length%4) throw new Error('缺少完整的图片像素。');
+  let min=255, max=0, partial=0;
+  for (let i=3;i<pixels.length;i+=4) {
+    const alpha=pixels[i];
+    min=Math.min(min,alpha);
+    max=Math.max(max,alpha);
+    if (alpha>0 && alpha<255) partial++;
+  }
+  const verdict = min===255 ? '完全不透明，切换底色不会换图。'
+    : max===0 ? '整张透明，只有底色。'
+    : min===max ? '透明度处处相同，换底只会整体变亮或变暗。'
+    : !partial ? '只有全透明和全不透明像素，缺少半透明层次。'
+    : '保留了不同的透明度。点画面检查两幕是否仍然清楚。';
+  return {min,max,partial,verdict};
 }
 
 function fit(w, h, limit) {
@@ -374,7 +439,7 @@ function mix(pair) {
   const ctx = canvas.getContext('2d');
   const [a,b] = pair.map(c => c.getContext('2d').getImageData(0,0,w,h).data);
   const out = ctx.createImageData(w,h);
-  const count = compose(a,b,out.data,value('ink')/100,value('glow')/100);
+  const count = compose(a,b,out.data,value('ink')/100,value('glow')/100,value('tint')/100);
   ctx.putImageData(out,0,0);
   return {canvas, count};
 }
@@ -425,15 +490,15 @@ function paint() {
   }
   for (const button of modes) button.setAttribute('aria-pressed', String(mode === button.dataset.mode));
   for (const input of sliders) {
-    document.querySelector('output[for="'+input.id+'"]').textContent = input.id === 'bg'
-      ? '#'+grey.toString(16).padStart(2,'0').repeat(3) : input.value+(input.id==='turn'?'°':'%');
+    document.querySelector('output[for="'+input.id+'"]').textContent = input.id === 'bg' || input.id === 'proofBG'
+      ? '#'+Number(input.value).toString(16).padStart(2,'0').repeat(3) : input.value+(input.id==='turn'?'°':'%');
   }
   $('size').textContent = sizes(2048).join(' × ')+' px';
   $('ratio').classList.toggle('warn',!!count);
   const ratio = 100*count/(w*h);
   $('ratio').textContent = count
     ? '预览冲突 '+(ratio < .1 ? '<0.1' : ratio.toFixed(1))+'% · 调低墨量或亮度可减少重影。'
-    : '透明底片 · 预览无明暗冲突';
+    : value('tint') ? '预览无明暗冲突 · 两幕共用色彩' : '透明底片 · 预览无明暗冲突';
 }
 
 function select(next) {
@@ -457,7 +522,7 @@ function changeMix(e) {
   else if (e?.target === $('ink') || mode === 'align' || mode === 'card') select('light');
   redraw(false,true);
 }
-$('ink').oninput = $('glow').oninput = changeMix;
+$('tint').oninput = $('ink').oninput = $('glow').oninput = changeMix;
 $('balance').onclick = () => { $('ink').value = $('glow').value = 50; changeMix(); };
 const adjustments = ['zoom','turn','dx','dy'];
 const locator = $('locator'), loupe = $('loupe'), anchors = $('anchors');
@@ -619,7 +684,7 @@ function message(s,error=false) {
 }
 function lock(state) {
   busy = state;
-  for (const id of ['pickA','pickB','swap','demo','png','html','match']) $(id).disabled = state;
+  for (const id of ['pickA','pickB','swap','demo','png','html','match','proofFile']) $(id).disabled = state;
 }
 
 function resetPair() {
@@ -642,10 +707,11 @@ $('demo').onclick = () => {
   $('nameA').textContent = demoNames[0];
   $('nameB').textContent = demoNames[1];
   $('ink').value = $('glow').value = 50;
+  $('tint').value = 0;
   resetPair();
 };
 
-async function loadPhoto(file) {
+async function loadPhoto(file, nativeSize=false) {
   if (!['image/png','image/jpeg','image/webp'].includes(file.type))
     throw new Error('请选择 PNG、JPEG 或 WebP 文件。');
   if (file.size > 32*1024*1024) throw new Error('文件超过 32 MB，请先缩小。');
@@ -654,11 +720,14 @@ async function loadPhoto(file) {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const [w,h] = fit(img.naturalWidth,img.naturalHeight,3072);
+    if (nativeSize && (img.naturalWidth*img.naturalHeight>16000000 || Math.max(img.naturalWidth,img.naturalHeight)>8192))
+      throw new RangeError('验片支持最多 1600 万像素、长边 8192 px，请使用更小的原文件。');
+    const [w,h] = fit(img.naturalWidth,img.naturalHeight,nativeSize?8192:3072);
     const canvas = surface(w,h);
     canvas.getContext('2d').drawImage(img,0,0,w,h);
     return canvas;
-  } catch {
+  } catch (err) {
+    if (err instanceof RangeError) throw err;
     throw new Error('无法读取图片，已保留原画面。请换较小的静态图片。');
   } finally { URL.revokeObjectURL(url); }
 }
@@ -703,6 +772,50 @@ function loadFilmPair(pair, download) {
   resetPair();
   $('loadStatus').textContent = '已载入两版静帧。关闭暗房将丢弃临时调整，请先导出。';
 }
+
+function proofBackground() {
+  const n=value('proofBG');
+  const hex='#'+n.toString(16).padStart(2,'0').repeat(3);
+  $('proofView').style.backgroundColor=hex;
+  document.querySelector('output[for="proofBG"]').textContent=hex;
+}
+$('proofBG').oninput=proofBackground;
+$('proofView').onclick=()=>{
+  $('proofBG').value=value('proofBG')<128?255:0;
+  proofBackground();
+};
+$('closeProof').onclick=()=>$('proof').close();
+$('proof').onclose=()=>{
+  $('proofImage').width=$('proofImage').height=1;
+  $('proofName').textContent='';
+};
+function inspectPhoto(image,name) {
+  const w=image.width,h=image.height;
+  const report=alphaReport(image.getContext('2d').getImageData(0,0,w,h).data);
+  const canvas=$('proofImage');
+  [canvas.width,canvas.height]=fit(w,h,1200);
+  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+  $('proofName').textContent=name;
+  $('stats').textContent='透明通道 '+report.min+'–'+report.max+' / 255 · 半透明像素 '+
+    (100*report.partial/(w*h)).toFixed(1)+'% · 检查尺寸 '+w+' × '+h+'';
+  $('verdict').textContent=report.verdict;
+  $('proofBG').value=255;
+  proofBackground();
+  $('proof').showModal();
+}
+$('proofFile').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if (!file || busy) return;
+  lock(true);
+  message('正在检查透明度…');
+  try {
+    const image=await loadPhoto(file,true);
+    inspectPhoto(image,file.name);
+    message('');
+  } catch (err) { message(err.message,true); }
+  finally { lock(false); }
+};
 
 async function save(card) {
   if (busy) return;

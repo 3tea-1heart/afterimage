@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../outputs/afterimage-studio/dist/half-second.html', import.meta.url),'utf8');
 const source = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {compose, fit, placement, postcard, registerPoints} = new Function(source + '\nreturn {compose, fit, placement, postcard, registerPoints};')();
+const {compose, fit, placement, postcard, registerPoints, alphaReport} = new Function(source + '\nreturn {compose, fit, placement, postcard, registerPoints, alphaReport};')();
 
 function pixel(a,b,x=.5,y=.5) {
   const result = new Uint8ClampedArray(4);
@@ -102,6 +102,53 @@ test('registration rejects implausible or ambiguous pairs', () => {
     assert.throws(()=>registerPoints([...a,...b],100,100));
 });
 
+test('shared tint keeps neutral or opposite colors grey and preserves direction', () => {
+  function render(a,b,amount) {
+    const out = new Uint8ClampedArray(4);
+    compose([...a,255],[...b,255],out,.5,.5,amount);
+    return [...out];
+  }
+  const red=[230,80,45],neutral=[80,80,80];
+  assert.deepEqual(render(red,neutral,1),render(red,neutral,0));
+  assert.deepEqual(render(neutral,red,1),render(neutral,red,0));
+  assert.deepEqual(render(red,red.map(n=>255-n),1),render(red,red.map(n=>255-n),0));
+  const warm=render(red,[255,120,95],1);
+  assert.ok(warm[0]>warm[1] && warm[0]>warm[2]);
+  assert.throws(()=>render(red,red,1.1),RangeError);
+});
+
+test('shared tint keeps alpha and changes decoded luma by at most one byte', () => {
+  const n=20000;
+  const a=new Uint8ClampedArray(n*4), b=a.slice(), plain=a.slice(), color=a.slice();
+  let seed=412;
+  for (let i=0;i<a.length;i++) {
+    a[i]=(seed=seed*16807%2147483647)%256;
+    b[i]=(seed=seed*16807%2147483647)%256;
+  }
+  for (const [ga,gb] of [[.5,.5],[1,.8],[.25,.65],[0,0]]) {
+    assert.equal(compose(a,b,plain,ga,gb),compose(a,b,color,ga,gb,1));
+    for (let i=0;i<a.length;i+=4) {
+      const alpha=color[i+3]/255;
+      assert.equal(plain[i+3],color[i+3]);
+      const y=(54*Math.round(color[i]*alpha)+183*Math.round(color[i+1]*alpha)+19*Math.round(color[i+2]*alpha))/256;
+      assert.ok(Math.abs(y-Math.round(plain[i]*alpha))<=1);
+    }
+  }
+});
+
+test('inspection distinguishes flat images, binary cutouts and a continuous mask', () => {
+  const report = (...alpha)=>alphaReport(alpha.flatMap(a=>[20,30,40,a]));
+  assert.ok(report(255,255).verdict.includes('完全不透明'));
+  assert.ok(report(0,0).verdict.includes('整张透明'));
+  assert.ok(report(128,128).verdict.includes('相同'));
+  assert.ok(report(0,255).verdict.includes('缺少半透明'));
+  const data=report(23,77,250,255);
+  assert.equal(data.min,23);
+  assert.equal(data.max,255);
+  assert.equal(data.partial,3);
+  assert.throws(()=>alphaReport([]));
+});
+
 // Optional real-canvas smoke test. Set CHROME_BIN to an installed Chrome binary.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -169,6 +216,19 @@ test('Chrome draws both scenes, flips, aligns and encodes both formats', {skip: 
         check(png.startsWith('data:image/png;base64,') && png.length > 5000, 'PNG');
         const cardDoc = new DOMParser().parseFromString(postcard(...pair.map(c=>c.toDataURL())), 'text/html');
         check(cardDoc.images.length === 2 && !cardDoc.scripts.length, 'postcard');
+        const originalA=sources[0], originalB=sources[1];
+        $('tint').value=100;
+        $('tint').dispatchEvent(new Event('input'));
+        paint();
+        const rgba=preview.mix.canvas.getContext('2d').getImageData(0,0,960,720).data;
+        check(rgba.some((v,i)=>i%4===0 && v!==rgba[i+1]),'tinted demo');
+        inspectPhoto(preview.mix.canvas,'<test>.png');
+        check($('proof').open && $('proofName').textContent==='<test>.png','inspection');
+        check($('verdict').textContent.includes('不同的透明度'),'mask');
+        $('proofView').click();
+        check(value('proofBG')===0,'black proof');
+        $('closeProof').click();
+        check(sources[0]===originalA && sources[1]===originalB && value('tint')===100,'edit preserved');
         document.body.dataset.result = 'passed';
       } catch(e) { document.body.textContent = 'failed: '+e.message; }
     </script>`;

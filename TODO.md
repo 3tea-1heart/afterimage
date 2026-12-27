@@ -4,6 +4,7 @@
 
 ## 半秒 · 2026-12-27
 
+- [x] 共同色彩滑杆与透明文件验片。8 万组像素对照中透明度与灰度版一致，合成后亮度差不超过 1 级。仍待真实照片主观评价。
 - [x] 独立实验页「半秒」支持透明 PNG、黑白与中间底色试映、里图对齐和离线原色双幕 HTML。新增 [测试](tools/verify-half-second.mjs)。V8 运行 8 项逻辑检查通过，含两轮各 65,536 组灰度配对。模拟 DOM 与 Canvas 检查了选图、交换、切换和导出流程。
 - [x] [GitHub Actions](https://github.com/3tea-1heart/afterimage/actions/runs/52064496592) 9 项测试全部通过。Chrome 无头模式以 390 × 844 和 1280 × 900 两组窗口参数检查预览、换底、对齐、交换和两种格式编码。[Pages 部署成功](https://github.com/3tea-1heart/afterimage/actions/runs/52064496602)。
 - [ ] 核对手机真机导入、下载、原文件传输与聊天软件的透明底色。V18.1 的多页排版及其余目标仍保留。
