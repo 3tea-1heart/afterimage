@@ -241,6 +241,18 @@ async function exercise() {
   find('#filmNotesList .filmPrimary').click();
   const fromFile=await until(()=>find('#filmLab iframe:not([hidden])'),'recorded frames');
   check(matches(fromFile.contentDocument),'AIZ settings recovered');
+  let regenerated;
+  editor.HTMLAnchorElement.prototype.click=function(){
+    if(this.download==='half-second.png')regenerated=fetch(this.href).then(r=>r.blob());
+    else return original.call(this);
+  };
+  try {
+    fromFile.contentDocument.getElementById('png').click();
+    const after=await until(()=>regenerated,'re-export restored PNG');
+    const before=await saved.get('half-second.png');
+    const x=new Uint8Array(await before.arrayBuffer()),y=new Uint8Array(await after.arrayBuffer());
+    check(x.length===y.length && x.every((v,i)=>v===y[i]),'same PNG bytes after AIZ reopen');
+  } finally {editor.HTMLAnchorElement.prototype.click=original;}
   find('#filmLab .filmClose').click();
   await until(()=>!find('#filmLab')&&!find('#filmNotesList'),'return after file');
   find('#filmNotes').click();
@@ -251,10 +263,29 @@ async function exercise() {
   actions().lastElementChild.click();
   actions().lastElementChild.click();
   check(!editor.afterimage.history().labPairs && find('#filmNotes').hidden,'remove confirmed');
+  find('#filmWall .filmClose').click();
+  await until(()=>!find('#filmWall'),'close after removing note');
+  const unsaved=()=>find('.project-tab.active [role=tab]').textContent.endsWith(' •');
+  check(unsaved(),'record removal requires saving');
+  let json;
+  editor.HTMLAnchorElement.prototype.click=function(){
+    if(this.download?.endsWith('.json'))json=fetch(this.href).then(r=>r.json());
+    else return original.call(this);
+  };
+  try {
+    find('#saveProject').click();
+    const data=await until(()=>json,'manual JSON save');
+    check(!data.history.tree.labPairs,'no stale record in JSON');
+    await until(()=>!unsaved(),'manual save clears marker');
+    const tabs=doc.querySelectorAll('.project-tab [role=tab]');
+    tabs[0].click();
+    await until(()=>editor.afterimage.history().labPairs?.length===1 && find('.project-tab [role=tab]')?.getAttribute('aria-selected')==='true','original project still has its note');
+    check(unsaved(),'second project save does not clear first marker');
+  } finally {editor.HTMLAnchorElement.prototype.click=original;}
 
 }
 
-test('version wall → lab → both downloads → original selection', {skip:!process.env.CHROME_BIN},async()=>{
+test('version wall → lab → AIZ reopen → identical PNG and separate project saves', {skip:!process.env.CHROME_BIN},async()=>{
   const profile = await mkdtemp(join(tmpdir(),'wall-test-'));
   const types = {'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml',
     '.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
