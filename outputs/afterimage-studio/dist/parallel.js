@@ -41,6 +41,46 @@ export function mountParallel(api){
   if(tree().nodes.some(x=>x!==n&&x.mark===text))throw Error('已有同名版本，请换一个名字');
   n.mark=text;n.filmView=v.view;commit();
  }
+ // Keep the two stills in memory. Neither a project snapshot nor the asset pool
+ // crosses the boundary. Closing the dialog discards the lab and its edits.
+ async function openLab(a,b){
+  if(!a||!b||$('filmLab'))return;
+  const d=dialog('filmLab',header('HALF SECOND','半秒 · 双图暗房')+
+   '<p role="status">准备两张底片…</p>');
+  d.setAttribute('aria-label','半秒 · 双图暗房');
+  d.querySelector('.filmClose').setAttribute('aria-label','退出暗房，放弃临时调整');
+  const frame=create('iframe');
+  frame.title='双图对齐与导出';
+  frame.hidden=true;
+  d.showModal();
+  try{
+   const images=[];
+   for(const [i,v] of [a,b].entries()){
+    notify(d,'正在渲染 '+(i?'B':'A')+' · '+v.name);
+    const canvas=await renderFrame(v,2048);
+    if(!d.open)return;
+    images.push({canvas,name:v.name});
+   }
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('暗房加载超时，请检查网络后重试')),15000);
+    const done=()=>{clearTimeout(timer);resolve()};
+    frame.addEventListener('load',done,{once:true});
+    d.addEventListener('close',done,{once:true});
+    frame.src='./half-second.html';
+    d.append(frame);
+   });
+   if(!d.open)return;
+   const receive=frame.contentWindow.loadFilmPair;
+   if(typeof receive!=='function')throw Error('未能加载暗房，请刷新页面或使用独立实验页');
+   receive(images,save);
+   d.querySelector('[role=status]').hidden=true;
+   frame.hidden=false;
+   frame.focus();
+  }catch(e){
+   frame.remove();
+   if(d.open)notify(d,'未能打开双图暗房 · '+e.message);
+  }
+ }
  function compare(a,b){
   const d=dialog('filmCompare',header('A / B　·　仅供对照','比较底片')+
    '<div class="filmModes"><button data-kind="pair">并排</button><button data-kind="split">分割</button><button data-kind="a">仅 A</button><button data-kind="b">仅 B</button></div><div class="filmPair"></div><input id="filmDivider" aria-label="分割位置" type="range" min="0" max="100" value="50" hidden><div class="filmCaptions"></div><p role="status">只读预览 · 关闭后回到原来的编辑位置</p>');
@@ -51,6 +91,7 @@ export function mountParallel(api){
   };
   divider.oninput=()=>pair.style.setProperty('--cut',divider.value+'%');
   for(const btn of d.querySelectorAll('[data-kind]'))btn.onclick=()=>select(btn.dataset.kind);
+  d.querySelector('.filmModes').append(button('送入半秒',()=>openLab(a,b),'按 A、B 顺序进入双图暗房'));
   select('pair');d.showModal();
   for(const [i,v] of [a,b].entries()){
    const side=i?'B':'A',caption=create('section'),box=create('div'),info=v.info;
@@ -72,12 +113,17 @@ export function mountParallel(api){
  async function wall(){
   ensure();
   const d=dialog('filmWall',header('AFTERIMAGE　/　18','平行底片')+
-   '<div class="filmActions"><button class="filmPrimary" id="filmSave">＋ 保存当前版本</button><button id="pinCurrent">固定当前为 A</button><button id="usePin">A / B 对照</button><button id="filmAuthor">收藏为配方</button></div><p role="status"></p><div class="filmGrid"></div><div class="filmFoot"><span></span><button id="filmDiff">对照两版</button><select id="filmSize" aria-label="导出长边"><option value="4096">作品尺寸</option><option value="1600">1600 px</option><option value="800">800 px</option></select><button id="filmExport" class="filmPrimary">导出所选</button></div>');
+   '<div class="filmActions"><button class="filmPrimary" id="filmSave">＋ 保存当前版本</button><button id="pinCurrent">固定当前为 A</button><button id="usePin">A / B 对照</button><button id="filmAuthor">收藏为配方</button></div><p role="status"></p><div class="filmGrid"></div><div class="filmFoot"><span></span><button id="filmDiff">对照两版</button><button id="filmPairLab" title="按勾选顺序放入表图 A、里图 B">送入半秒</button><select id="filmSize" aria-label="导出长边"><option value="4096">作品尺寸</option><option value="1600">1600 px</option><option value="800">800 px</option></select><button id="filmExport" class="filmPrimary">导出所选</button></div>');
   const grid=d.querySelector('.filmGrid'),chosen=new Map(),live=current();
   let generation=0,busy=false;
   const showSelection=()=>{
    d.querySelector('.filmFoot span').textContent='已选 '+chosen.size+' 版';
-   $('filmDiff').disabled=chosen.size!==2;
+   $('filmDiff').disabled=$('filmPairLab').disabled=chosen.size!==2;
+   const ids=[...chosen.keys()];
+   for(const card of grid.children){
+    const order=ids.findIndex(id=>String(id)===card.dataset.version);
+    card.dataset.frame=order<0||ids.length>2?card.dataset.number:order?'B · 里图':'A · 表图';
+   }
    $('filmExport').disabled=!chosen.size;
    $('filmExport').textContent=chosen.size>1?'导出 ZIP':'导出 PNG';
   };
@@ -86,13 +132,13 @@ export function mountParallel(api){
    const origin=tree().nodes.findLast(n=>n.filmSource)||tree().nodes[0];
    const nodes=[origin,...tree().nodes.filter(n=>n!==origin&&(n.mark||n.id===live.id||n===pinned()))];
    $('usePin').disabled=!pinned();
-   notify(d,pinned()?'已固定 A · '+label(entry(pinned(),pins.get(project()).view).info)+'　/　B 为当前编辑':'保存值得保留的画面。勾选两版可对照，多选可导出。');
+   notify(d,pinned()?'已固定 A · '+label(entry(pinned(),pins.get(project()).view).info)+'　/　B 为当前编辑':'保存值得保留的画面。先勾表图 A，再勾里图 B，点「送入半秒」。多选可导出。');
    const queue=[];
    for(const n of nodes){
     const isLive=n.id===live.id;
     const v=entry(n,isLive&&!n.mark?live.view:n.filmView),card=create('article'),img=create('button','filmThumb'),check=create('input'),name=create('label'),meta=create('small'),actions=create('div','filmRow');
     if(n===origin&&!v.mark)v.name='初始画面';
-    card.dataset.frame=String(queue.length+1).padStart(2,'0');
+    card.dataset.number=card.dataset.frame=String(queue.length+1).padStart(2,'0');
     check.type='checkbox';check.onchange=()=>{if(check.checked)chosen.set(v.id,v);else chosen.delete(v.id);showSelection()};
     card.dataset.current=String(isLive);card.dataset.version=n.id;
     name.append(check,create('strong','',v.name));
@@ -110,6 +156,7 @@ export function mountParallel(api){
   $('filmSave').onclick=()=>nameVersion(current(),refresh);
   $('pinCurrent').onclick=()=>{pin(current());d.close()};
   $('usePin').onclick=()=>compare(entry(pinned(),pins.get(project()).view),live);
+  $('filmPairLab').onclick=()=>openLab(...chosen.values());
   $('filmDiff').onclick=()=>compare(...chosen.values());
   $('filmAuthor').onclick=()=>api.author();
   $('filmExport').onclick=async()=>{

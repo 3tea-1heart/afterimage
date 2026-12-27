@@ -3,7 +3,10 @@ on:
   push:
     paths:
       - 'outputs/afterimage-studio/dist/half-second.html'
+      - 'outputs/afterimage-studio/dist/parallel.js'
+      - 'outputs/afterimage-studio/dist/parallel.css'
       - 'tools/verify-half-second.mjs'
+      - 'tools/verify-wall-lab.mjs'
       - '.github/workflows/half-second.yml'
 
 permissions:
@@ -20,4 +23,6 @@ jobs:
       - name: Check pixel math and Chrome rendering
         env:
           CHROME_BIN: google-chrome
-        run: node --test tools/verify-half-second.mjs
+        run: |
+          npm test
+          node --test tools/verify-half-second.mjs tools/verify-wall-lab.mjs

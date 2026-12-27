@@ -479,6 +479,30 @@ for (const [i,key] of ['A','B'].entries()) {
   };
 }
 
+// Only the same-origin version wall can call this function in the child frame.
+// Use its existing download adapter (including native platforms) when embedded.
+let saveToStudio = null;
+function loadFilmPair(pair, download) {
+  if (window === window.parent || pair.length !== 2 || typeof download !== 'function')
+    throw new Error('需要来自版本墙的两张底片');
+  const inputs = pair.map(({canvas,name}) => {
+    if (!canvas?.width || !canvas.height || Math.max(canvas.width,canvas.height) > 2048)
+      throw new Error('底片尺寸无效');
+    return {canvas, name:String(name)};
+  });
+  for (const [i,item] of inputs.entries()) {
+    sources[i] = item.canvas;
+    $('name'+(i?'B':'A')).textContent = item.name;
+  }
+  saveToStudio = download;
+  document.querySelector('header').hidden = true;
+  document.querySelector('footer').hidden = true;
+  document.querySelector('h1').hidden = true;
+  $('loadStatus').textContent = '';
+  resetPair();
+  $('loadStatus').textContent = '已载入两版静帧。关闭暗房将丢弃临时调整，请先导出。';
+}
+
 async function save(card) {
   if (busy) return;
   lock(true);
@@ -489,10 +513,16 @@ async function save(card) {
       ? new Blob([postcard(...pair.map(c => c.toDataURL('image/png')))],{type:'text/html;charset=utf-8'})
       : await new Promise(resolve => mix(pair).canvas.toBlob(resolve,'image/png'));
     if (!data) throw new Error();
+    const filename = card ? 'half-second-card.html' : 'half-second.png';
+    if (saveToStudio) {
+      await saveToStudio(data,filename);
+      message('已交给余像保存 '+filename+'。');
+      return;
+    }
     const a = document.createElement('a');
     const url = URL.createObjectURL(data);
     a.href = url;
-    a.download = card ? 'half-second-card.html' : 'half-second.png';
+    a.download = filename;
     document.body.append(a);
     try { a.click(); } finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
     message('已请求下载 '+a.download+'。未收到文件时，请用系统浏览器打开。');

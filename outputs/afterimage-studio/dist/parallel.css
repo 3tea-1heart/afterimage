@@ -64,4 +64,18 @@
  }
  @media(max-width:405px){.brand span{display:none!important}#wallOpen{font-size:12px!important;gap:5px}}
  @media(max-width:345px){#wallOpen{font-size:0!important;gap:0}}
+ #filmLab[open]{display:flex!important;flex-direction:column;width:min(1200px,98vw)!important;height:calc(100dvh - var(--in-top) - var(--in-bottom) - 12px)!important;padding:0!important;overflow:hidden!important}
+ #filmLab .filmHead{flex:none;padding:5px 14px;margin:0}
+ #filmLab .filmHead h2{font-size:16px!important}
+ #filmLab .filmHead small{display:none}
+ #filmLab [role=status]{padding:0 16px}
+ #filmLab iframe{flex:1;min-height:0;width:100%;border:0;background:#f6f4ec}
+ #filmLab [hidden]{display:none!important}
+ #filmPairLab:disabled{opacity:.5!important}
+ .filmGrid article:has(:checked):before{background:var(--ui-focus);color:var(--ui-stage)}
+ @media(max-width:560px){
+  #filmWall .filmFoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 0}
+  #filmWall .filmFoot span{grid-column:1/-1;font-size:12px}
+  #filmWall .filmFoot :is(button,select){min-width:0;width:100%}
+ }
 }
