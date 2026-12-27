@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>半秒 · 余像 AFTERIMAGE</title>
+<style>
+:root{--paper:#f6f4ec;--ink:#182333;--line:#c7c8c3;--red:#bc391f;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#screen{min-width:0;max-width:100%}
+#loadStatus{color:var(--red);font-size:14px}
+#loadStatus:empty{display:none}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,50px) 40px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{font:600 12px var(--mono);letter-spacing:.08em;padding:18px 0;border-bottom:2px solid}
+header b{color:var(--red)}
+a{color:inherit;text-underline-offset:4px}
+h1{font:600 clamp(35px,5vw,62px)/1.1 serif;margin:24px 0 18px;letter-spacing:.05em}
+h1 i{font-weight:400;letter-spacing:-.05em}
+h1 span{font:13px var(--mono);letter-spacing:.03em;display:inline-block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:clamp(20px,4vw,54px);align-items:start}
+.stage{position:sticky;top:12px;min-width:0}
+#view{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:210px;padding:clamp(10px,2vw,26px);background:#fff;cursor:pointer;touch-action:manipulation;border:1px solid var(--line);position:relative}
+canvas{display:block;max-width:100%;width:auto;height:auto;max-height:58vh;object-fit:contain;user-select:none}
+button,.pick{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);padding:9px 12px;min-height:44px;background:none;border-radius:4px;color:inherit;font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:disabled,.pick:has(:disabled){opacity:.55;cursor:wait}
+button:hover,.pick:hover{border-color:var(--ink)}
+button[aria-pressed=true],.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,.pick:focus-within,#view:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.modes,.pair{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.modes{grid-template-columns:repeat(4,1fr);margin:12px 0}
+.modes button{padding:6px 2px;font-size:14px}
+small,p,#note,#ratio{color:#525e69;font-size:13px}
+p{margin:8px 0}
+#note,#ratio{min-height:1.6em}
+#ratio.warn,#note.error{color:var(--red);font-weight:600}
+#size,output{font:12px var(--mono);white-space:nowrap}
+section,details{border-top:1px solid var(--line);padding:14px 0}
+section:first-child{border-color:var(--ink);padding-top:10px}
+h2,summary{font-size:16px;margin:0 0 10px;font-weight:650}
+summary{cursor:pointer;margin:0}
+em{color:var(--red);font:600 13px var(--mono);margin-right:10px}
+.pick{position:relative;display:block;overflow:hidden;padding:12px 6px;background:#fff}
+.pick.dark{background:#222e40;color:white}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.pick small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;font-weight:400}
+.link{border:none;font-size:13px;padding:0 3px;min-height:38px;text-decoration:underline;text-underline-offset:4px}
+.slider{display:grid;grid-template-columns:64px 1fr 57px;align-items:center;gap:8px;min-height:40px;font-size:14px}
+output{text-align:right}
+input[type=range]{accent-color:var(--red);width:100%;margin:0;min-width:0;height:34px}
+#grey{grid-template-columns:38px 1fr 62px}
+footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-weight:400}
+@media(max-width:800px){
+  .layout{display:block}
+  .stage{position:static}
+  header{padding:14px 0}
+  h1{margin:16px 0}
+  canvas{max-height:39vh;max-height:39svh}
+  #view{min-height:140px}
+  .modes{margin:8px 0}
+  #ratio{margin-bottom:12px}
+  button,.pick{min-height:44px}
+}
+@media(max-width:800px) and (min-height:620px){
+  .stage{position:sticky;top:0;z-index:2;background:var(--paper);padding-top:4px;border-bottom:1px solid var(--line)}
+  canvas{max-height:28vh;max-height:28svh}
+  #ratio{margin-bottom:4px}
+  .modes button{min-height:40px}
+  #grey{min-height:34px}
+  #hint,#ratio{font-size:12px}
+  html{scroll-padding-top:calc(28vh + 180px)}
+}
+@media(max-width:400px){h1 span{display:none}.modes button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+  <header><span>AFTERIMAGE　/　余像</span><b>暗房实验　01</b></header>
+  <h1>半秒 <i>Half Second</i> <span>　两张照片，一张透明底片。</span></h1>
+  <div class="layout">
+    <div class="stage">
+      <div id="view" tabindex="0" role="button" aria-label="切换白底和黑底">
+        <canvas id="screen" width="800" height="600">预览需要支持 Canvas 的浏览器。</canvas>
+      </div>
+      <div class="modes" aria-label="试映">
+        <button data-mode="light" aria-pressed="true">白底 · A</button>
+        <button data-mode="dark" aria-pressed="false">黑底 · B</button>
+        <button data-mode="align" aria-pressed="false">叠图对齐</button>
+        <button data-mode="card" aria-pressed="false">原色卡片</button>
+      </div>
+      <label class="slider" id="grey">底色<input id="bg" type="range" min="0" max="255" value="255"><output id="bgOut" for="bg">#fff</output></label>
+      <div class="row"><small id="hint">点画面切换明暗。</small><span id="size"></span></div>
+      <div id="ratio"></div>
+    </div>
+    <aside>
+      <section>
+        <h2><em>01</em>放入两幕</h2>
+        <div class="pair">
+          <label class="pick">＋ 表图 A<input type="file" id="pickA" accept="image/png,image/jpeg,image/webp"><small id="nameA">示例 · 下午四点</small></label>
+          <label class="pick dark">＋ 里图 B<input type="file" id="pickB" accept="image/png,image/jpeg,image/webp"><small id="nameB">示例 · 夜班</small></label>
+        </div>
+        <div id="loadStatus" role="status"></div>
+        <div class="row"><button id="swap" class="link">⇄ 交换表里</button><button id="demo" class="link">恢复示例</button></div>
+        <small>以 A 定画幅，B 居中裁切。透明区在 A 补白、B 补黑。限 PNG / JPEG / WebP，每张最多 32 MB。仅在本机处理，刷新即清空。</small>
+      </section>
+      <section>
+        <div class="row"><h2><em>02</em>透明底片</h2><button class="link" id="balance">均衡 50 / 50</button></div>
+        <label class="slider">白底墨量<input id="ink" type="range" min="0" max="100" value="50"><output for="ink"></output></label>
+        <label class="slider">黑底亮度<input id="glow" type="range" min="0" max="100" value="50"><output for="glow"></output></label>
+        <p>提高一边的对比度，可能会让另一幕露出来。总和不超过 100% 时，两幕可以干净分离。</p>
+      </section>
+      <details id="offsets">
+        <summary>对齐里图 B</summary>
+        <p>用眼角、鼻尖做参照。位移以画幅为单位，空白补黑。卡片也使用这份对齐。</p>
+        <label class="slider">缩放<input id="zoom" type="range" min="80" max="160" value="100" step="0.5"><output for="zoom"></output></label>
+        <label class="slider">左右<input id="dx" type="range" min="-25" max="25" value="0" step="0.1"><output for="dx"></output></label>
+        <label class="slider">上下<input id="dy" type="range" min="-25" max="25" value="0" step="0.1"><output for="dy"></output></label>
+        <button id="center" class="link">恢复居中</button>
+      </details>
+      <section>
+        <h2><em>03</em>带走</h2>
+        <div class="pair">
+          <button class="primary" id="png">透明 PNG ↓</button>
+          <button id="html">原色卡片 ↓</button>
+        </div>
+        <div id="note" role="status"></div>
+        <p>PNG 为灰度幻影坦克。请发原文件，平台压缩、改底色或去掉透明度都可能让机关失效。</p>
+        <p>卡片是独立 HTML，内含两张对齐后的彩色图，浏览器打开后点按切换。两种格式都不能用来保密。长边最多 2048 px。</p>
+      </section>
+    </aside>
+  </div>
+  <footer><span>AFTERIMAGE　 /　HALF SECOND</span><a href="./index.html" target="_blank" rel="noopener">打开余像 ↗</a></footer>
+</main>
+<noscript>请开启 JavaScript 以使用暗房。</noscript>
+<script id="core">
+// Composite in byte sRGB, the space used by a normal 2D canvas.
+// Targets on black and white differ by exactly 255 - alpha per channel.
+// Project impossible grey pairs onto the nearest equal pair before rounding.
+function compose(light, dark, result, lightGain, darkGain) {
+  if (light.length !== dark.length || light.length !== result.length || light.length % 4)
+    throw new RangeError('Mismatched RGBA buffers');
+  if (![lightGain, darkGain].every(n => n >= 0 && n <= 1 && Number.isFinite(n)))
+    throw new RangeError('Gain out of range');
+  let conflicts = 0;
+  for (let i = 0; i < result.length; i += 4) {
+    const ink = 255 - Math.round(255 - (255 - luma(light, i)) * lightGain);
+    const glow = Math.round(luma(dark, i) * darkGain);
+    const alpha = Math.min(255, ink + glow);
+    const grey = ink + glow > 255
+      ? Math.round((glow + 255 - ink) / 2)
+      : alpha ? Math.round(255 * glow / alpha) : 0;
+    if (ink + glow > 255) conflicts++;
+    result[i] = result[i + 1] = result[i + 2] = grey;
+    result[i + 3] = alpha;
+  }
+  return conflicts;
+}
+
+function luma(p, i) {
+  return (54 * p[i] + 183 * p[i+1] + 19 * p[i+2]) / 256;
+}
+
+function fit(w, h, limit) {
+  const k = Math.min(1, limit / Math.max(w, h));
+  return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+}
+
+// Translation is measured in fractions of A, independent of preview resolution.
+function placement(w, h, sw, sh, zoom, dx, dy) {
+  const k = Math.max(w / sw, h / sh) * zoom;
+  return [(w - sw*k)/2 + w*dx, (h - sh*k)/2 + h*dy, sw*k, sh*k];
+}
+
+function postcard(a, b) {
+  for (const src of [a,b]) {
+    if (!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(src))
+      throw new Error('Invalid image data');
+  }
+  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<title>半秒 · AFTERIMAGE</title>
+<style>
+body{margin:0;background:#141419;color:#eee;font:14px system-ui}
+label{display:grid;place-items:center;min-height:100vh;min-height:100dvh;cursor:pointer;touch-action:manipulation}
+img{grid-area:1/1;max-width:100vw;max-height:88vh;max-height:88dvh;user-select:none}
+input{position:absolute;opacity:0}
+input:focus-visible+label{outline:3px solid coral;outline-offset:-5px}
+input:checked+label .a,input:not(:checked)+label .b{visibility:hidden}
+span{position:fixed;bottom:2vh;letter-spacing:.12em}
+</style>
+<input type="checkbox" id="switch" aria-label="切换两幕"><label for="switch">
+<img class="a" src="${a}" alt="第一幕"><img class="b" src="${b}" alt="第二幕">
+<span>半秒　 /　点画面切换</span></label></html>`;
+}
+</script>
+<script>
+// A small two-exposure print. Both frames share the same rooftop and cables.
+function example(night) {
+  const canvas = surface(1200, 900);
+  const c = canvas.getContext('2d');
+  const sky = c.createLinearGradient(0, 0, 0, 780);
+  sky.addColorStop(0, night ? '#111b3b' : '#8dbbd5');
+  sky.addColorStop(1, night ? '#51436c' : '#ffe3bf');
+  c.fillStyle = sky;
+  c.fillRect(0, 0, 1200, 900);
+  function disc(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI*2);
+    c.fill();
+  }
+  function block(x,y,w,h,color) {
+    c.fillStyle = color;
+    c.fillRect(x,y,w,h);
+  }
+  let seed = 814;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const black = '#131b2e';
+  const cream = '#fff6cc';
+  if (night) {
+    for (let i=0; i<125; i++) disc(1200*random(), 615*random(), 0.5+random()*2, cream);
+    disc(844,237,104,cream);
+    disc(803,205,98,sky);
+  } else {
+    disc(844,237,104,'#fa5329');
+    for (let i=0; i<28; i++) block(1100*random(), 355+random()*132, 70+random()*210, 2+random()*8,'#fff8dd99');
+  }
+  for (let i=0; i<28; i++) {
+    const x = i*48, y = 490+random()*190;
+    block(x,y,60,260,night ? '#232641' : '#728196');
+    if (i%3===0) block(x+14,y-53,3,60,black);
+    for (let j=0; j<5; j++) if (random()>.45) block(x+10,y+14+j*26,18,9,night ? '#ffd378' : '#a7aeb7');
+  }
+  for (const y of [102,128,224]) {
+    c.beginPath();
+    c.moveTo(-20,y);
+    c.quadraticCurveTo(340,y+185,1260,y-217);
+    c.lineWidth = 4;
+    c.strokeStyle = black;
+    c.stroke();
+  }
+  block(153,80,17,680,black);
+  block(104,145,125,12,black);
+  block(111,120,10,32,black);
+  block(201,120,10,32,black);
+  // Light in the window, cat on the sill.
+  block(0,723,1200,177,black);
+  block(0,723,1200,12,night ? '#fa9069' : '#ed603f');
+  if (night) {
+    disc(778,561,73,black);
+    c.beginPath();
+    c.moveTo(707,560); c.lineTo(706,452); c.lineTo(752,501);
+    c.lineTo(807,501); c.lineTo(856,451); c.lineTo(848,558); c.fill();
+    c.beginPath(); c.ellipse(778,695,94,116,0,0,Math.PI*2); c.fill();
+    c.beginPath(); c.moveTo(824,710); c.bezierCurveTo(1030,701,937,544,1014,581);
+    c.strokeStyle=black; c.lineCap='round'; c.lineWidth=30; c.stroke();
+    for (const x of [752,805]) {
+      disc(x,553,11,'#ffdd62');
+      block(x-2,542,4,22,black);
+    }
+  } else {
+    block(755,617,48,107,'#ef502a');
+    block(765,630,28,23,cream);
+    for (const [x,y] of [[356,392],[444,346],[527,410]]) {
+      c.beginPath(); c.moveTo(x-28,y-15); c.lineTo(x,y-6);
+      c.lineTo(x+32,y-23); c.lineTo(x,y+4); c.fillStyle=black; c.fill();
+    }
+  }
+  c.fillStyle = cream;
+  c.font = '600 48px serif';
+  c.fillText(night ? '夜 班' : '下 午 四 点', 58,821);
+  c.font = '26px monospace';
+  c.fillText(night ? '02   /   00:12' : '01   /   16:00', 907,817);
+  return canvas;
+}
+
+const $ = id => document.getElementById(id);
+const screenCanvas = $('screen');
+const modes = [...document.querySelectorAll('[data-mode]')];
+const sliders = [...document.querySelectorAll('input[type=range]')];
+const demoNames = ['示例 · 下午四点','示例 · 夜班'];
+const sources = [example(false), example(true)];
+let mode = 'light', second = false, pending = false, busy = false;
+let preview = null, needsFrame = true, needsMix = true;
+const value = id => Number($(id).value);
+const sizes = limit => fit(sources[0].width, sources[0].height, limit);
+
+function surface(w,h) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  return canvas;
+}
+
+function frames(limit) {
+  const [w,h] = sizes(limit);
+  return sources.map((source,i) => {
+    const canvas = surface(w,h);
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    ctx.fillStyle = i ? '#000' : '#fff';
+    ctx.fillRect(0,0,w,h);
+    const rect = i ? placement(w,h,source.width,source.height,
+      value('zoom')/100, value('dx')/100, value('dy')/100) : [0,0,w,h];
+    ctx.drawImage(source, ...rect);
+    return canvas;
+  });
+}
+
+function mix(pair) {
+  const {width:w, height:h} = pair[0];
+  const canvas = surface(w,h);
+  const ctx = canvas.getContext('2d');
+  const [a,b] = pair.map(c => c.getContext('2d').getImageData(0,0,w,h).data);
+  const out = ctx.createImageData(w,h);
+  const count = compose(a,b,out.data,value('ink')/100,value('glow')/100);
+  ctx.putImageData(out,0,0);
+  return {canvas, count};
+}
+
+function redraw(reframe = false, remix = false) {
+  needsFrame ||= reframe;
+  needsMix ||= remix || reframe;
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    try { paint(); }
+    catch { message('预览失败，请换用较小的图片。',true); }
+  });
+}
+
+function paint() {
+  if (needsFrame) {
+    preview = {pair:frames(960)};
+    needsFrame = false;
+  }
+  if (needsMix) {
+    preview.mix = mix(preview.pair);
+    needsMix = false;
+  }
+  const {pair, mix:{canvas,count}} = preview;
+  const {width:w,height:h} = canvas;
+  if (screenCanvas.width !== w || screenCanvas.height !== h) {
+    screenCanvas.width = w;
+    screenCanvas.height = h;
+  }
+  const ctx = screenCanvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  const isMix = mode !== 'align' && mode !== 'card';
+  const grey = value('bg');
+  $('grey').hidden = !isMix;
+  $('view').style.background = isMix ? 'rgb('+[grey,grey,grey].join(',')+')' : '#dbd9d0';
+  $('hint').textContent = isMix ? '点画面切换黑白底。' : mode === 'align'
+    ? '两张原图各占一半。点画面返回白底。' : '卡片 · '+(second ? 'B' : 'A')+'　点画面切换。';
+  $('view').setAttribute('aria-label',$('hint').textContent);
+  if (isMix) ctx.drawImage(canvas,0,0);
+  else if (mode === 'card') ctx.drawImage(pair[Number(second)],0,0);
+  else {
+    ctx.drawImage(pair[0],0,0);
+    ctx.globalAlpha = .5;
+    ctx.drawImage(pair[1],0,0);
+    ctx.globalAlpha = 1;
+  }
+  for (const button of modes) button.setAttribute('aria-pressed', String(mode === button.dataset.mode));
+  for (const input of sliders) {
+    document.querySelector('output[for="'+input.id+'"]').textContent = input.id === 'bg'
+      ? '#'+grey.toString(16).padStart(2,'0').repeat(3) : input.value+'%';
+  }
+  $('size').textContent = sizes(2048).join(' × ')+' px';
+  $('ratio').classList.toggle('warn',!!count);
+  const ratio = 100*count/(w*h);
+  $('ratio').textContent = count
+    ? '预览冲突 '+(ratio < .1 ? '<0.1' : ratio.toFixed(1))+'% · 调低墨量或亮度可减少重影。'
+    : '透明底片 · 预览无明暗冲突';
+}
+
+function select(next) {
+  mode = next;
+  if (next === 'light' || next === 'dark') $('bg').value = next === 'light' ? 255 : 0;
+  if (next === 'card') second = false;
+  redraw();
+}
+function flip() {
+  if (mode === 'card') { second = !second; redraw(); }
+  else select(mode === 'align' || value('bg') < 128 ? 'light' : 'dark');
+}
+for (const button of modes) button.onclick = () => select(button.dataset.mode);
+$('view').onclick = flip;
+$('view').onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) flip(); }
+};
+$('bg').oninput = () => select(value('bg') === 255 ? 'light' : value('bg') ? 'grey' : 'dark');
+function changeMix(e) {
+  if (e?.target === $('glow')) select('dark');
+  else if (e?.target === $('ink') || mode === 'align' || mode === 'card') select('light');
+  redraw(false,true);
+}
+$('ink').oninput = $('glow').oninput = changeMix;
+$('balance').onclick = () => { $('ink').value = $('glow').value = 50; changeMix(); };
+function center() {
+  $('zoom').value = 100;
+  $('dx').value = $('dy').value = 0;
+}
+function align() { select('align'); redraw(true); }
+$('zoom').oninput = $('dx').oninput = $('dy').oninput = align;
+$('center').onclick = () => { center(); align(); };
+$('offsets').ontoggle = () => {
+  if ($('offsets').open) select('align');
+  else if (mode === 'align') select('light');
+};
+function message(s,error=false) {
+  $('note').textContent = s;
+  $('note').classList.toggle('error',error);
+}
+function lock(state) {
+  busy = state;
+  for (const id of ['pickA','pickB','swap','demo','png','html']) $(id).disabled = state;
+}
+
+function resetPair() {
+  center();
+  message('');
+  $('loadStatus').textContent = '';
+  select('light');
+  redraw(true);
+}
+$('swap').onclick = () => {
+  sources.reverse();
+  const old = $('nameA').textContent;
+  $('nameA').textContent = $('nameB').textContent;
+  $('nameB').textContent = old;
+  resetPair();
+};
+$('demo').onclick = () => {
+  sources[0] = example(false);
+  sources[1] = example(true);
+  $('nameA').textContent = demoNames[0];
+  $('nameB').textContent = demoNames[1];
+  $('ink').value = $('glow').value = 50;
+  resetPair();
+};
+
+async function loadPhoto(file) {
+  if (!['image/png','image/jpeg','image/webp'].includes(file.type))
+    throw new Error('请选择 PNG、JPEG 或 WebP 文件。');
+  if (file.size > 32*1024*1024) throw new Error('文件超过 32 MB，请先缩小。');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const [w,h] = fit(img.naturalWidth,img.naturalHeight,3072);
+    const canvas = surface(w,h);
+    canvas.getContext('2d').drawImage(img,0,0,w,h);
+    return canvas;
+  } catch {
+    throw new Error('无法读取图片，已保留原画面。请换较小的静态图片。');
+  } finally { URL.revokeObjectURL(url); }
+}
+for (const [i,key] of ['A','B'].entries()) {
+  const input = $('pick'+key);
+  input.onchange = async () => {
+    const file = input.files[0];
+    input.value = '';
+    if (!file || busy) return;
+    lock(true);
+    $('loadStatus').textContent = '正在读取…';
+    try {
+      sources[i] = await loadPhoto(file);
+      $('name'+key).textContent = file.name;
+      resetPair();
+      select(i ? 'dark' : 'light');
+    } catch (e) { $('loadStatus').textContent = e.message; }
+    finally { lock(false); }
+  };
+}
+
+async function save(card) {
+  if (busy) return;
+  lock(true);
+  message('正在生成…');
+  try {
+    const pair = frames(2048);
+    const data = card
+      ? new Blob([postcard(...pair.map(c => c.toDataURL('image/png')))],{type:'text/html;charset=utf-8'})
+      : await new Promise(resolve => mix(pair).canvas.toBlob(resolve,'image/png'));
+    if (!data) throw new Error();
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(data);
+    a.href = url;
+    a.download = card ? 'half-second-card.html' : 'half-second.png';
+    document.body.append(a);
+    try { a.click(); } finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
+    message('已请求下载 '+a.download+'。未收到文件时，请用系统浏览器打开。');
+  } catch { message('导出失败，尝试使用较小的图片或系统浏览器。',true); }
+  finally { lock(false); }
+}
+$('png').onclick = () => save(false);
+$('html').onclick = () => save(true);
+redraw(true);
+</script>
+</body>
+</html>

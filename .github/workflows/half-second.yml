@@ -1,0 +1,23 @@
+name: Half Second
+on:
+  push:
+    paths:
+      - 'outputs/afterimage-studio/dist/half-second.html'
+      - 'tools/verify-half-second.mjs'
+      - '.github/workflows/half-second.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check pixel math and Chrome rendering
+        env:
+          CHROME_BIN: google-chrome
+        run: node --test tools/verify-half-second.mjs

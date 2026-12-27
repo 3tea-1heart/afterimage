@@ -6,6 +6,14 @@
 
 [ChatGPT 个人首页版](https://afterimage-studio-victus.starry-globe-7276.chatgpt.site) · [V17.1 千禧电台指南](outputs/V17.1.md) · [版式与配方](outputs/V17.1-looks.jpg) · [艺术字工作台](outputs/V17.1-type.png)
 
+## [半秒 · 双图暗房 ↗](https://3tea-1heart.github.io/afterimage/half-second.html)
+
+点一下示例，看看下午四点的天台由谁值夜班。也可以放进自己的两张照片，用「叠图对齐」微调里图，拖动底色看中间态。需要离线使用时，下载[单文件实验页](outputs/afterimage-studio/dist/half-second.html)，用浏览器打开。
+
+- **透明 PNG** 在白底显示 A，黑底显示 B。两张图会变成灰度并让出一部分反差。若有重影，按「均衡 50 / 50」。发送时保留原文件，聊天软件的底色和压缩会改变效果。
+- **原色卡片** 把两张对齐后的彩色画面装进一个 HTML 文件。用浏览器打开，点一下切换。卡片包含两张图，不能用来隐藏敏感内容。
+- 照片留在本机。A 决定画幅，B 居中裁切。长边预览最多 960 px，导出最多 2048 px。冲突比例以预览像素估算。此实验页独立于主编辑器，不读写 AIZ 工程。
+
 ## 用余像做的作品
 
 [![VRChat Dejavu · 湖畔的蓝灰色网点与山影](outputs/showcase/dejavu.webp)](outputs/showcase/dejavu.webp)
@@ -129,6 +137,11 @@ Windows 用户可到 Releases 下载 `Afterimage-18.0.0-setup.exe`（未签名�
 从一组照片风格实验起步，逐步扩展到图层、短动效和拟物展示。V12 重做工作台、补充物件与本机接口；V13 加入独立调整层和分支历史；V14 加入直接绘画、选区、四角透视和本地音乐播放组件。V15 重排桌面和手机工作区，引入实时直方图、分区染色和水光等效果。音乐卡可以播放本地音频，但当前导出不包含音轨。项目代码采用 [MIT](LICENSE)，第三方资源以各自许可为准。
 
 ## 版本与更新历史
+
+### 2026-12-27 · 暗房实验 01 · 半秒
+
+- 新增独立的[双图暗房](outputs/afterimage-studio/dist/half-second.html)，含原创天台示例、灰度幻影坦克、底色试映、冲突提示、里图对齐与免脚本双幕卡片。通过 GitHub Pages 工作流交付，主编辑器版本仍为 V18.0.0。本次没有发版或更改 ChatGPT 站点、Windows 与 Android 安装包。
+- V8 运行 8 项逻辑检查通过，覆盖均衡与满对比度各 65,536 个灰度对。另用模拟 DOM 与 Canvas 检查交互和导出路径。可用 `node --test tools/verify-half-second.mjs` 复查，设置 `CHROME_BIN` 后额外检查浏览器渲染。未做手机真机与聊天平台验收。
 
 ### 2026-12-25 · 作品选登
 

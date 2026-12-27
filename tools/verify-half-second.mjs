@@ -1,0 +1,135 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../outputs/afterimage-studio/dist/half-second.html', import.meta.url),'utf8');
+const source = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const {compose, fit, placement, postcard} = new Function(source + '\nreturn {compose, fit, placement, postcard};')();
+
+function pixel(a,b,x=.5,y=.5) {
+  const result = new Uint8ClampedArray(4);
+  const clashes = compose([a,a,a,255],[b,b,b,255],result,x,y);
+  const [r,g,blue,alpha] = result;
+  const dark = Math.round(r*alpha/255);
+  return {dark, light:dark+255-alpha, clashes, grey:r===g && g===blue, alpha};
+}
+
+test('all 65,536 balanced grey pairs recover both requested tones', () => {
+  for (let a=0; a<256; a++) for (let b=0; b<256; b++) {
+    const p = pixel(a,b);
+    assert.equal(p.clashes,0);
+    assert.equal(p.dark,Math.round(b*.5));
+    assert.equal(p.light,Math.round((255+a)*.5));
+    assert.ok(p.grey);
+  }
+});
+
+test('full contrast projects only inverted pairs onto their midpoint', () => {
+  for (let a=0; a<256; a++) for (let b=0; b<256; b++) {
+    const p = pixel(a,b,1,1);
+    assert.equal(p.clashes,Number(b>a));
+    assert.equal(p.light,b>a ? Math.round((a+b)/2) : a);
+    assert.equal(p.dark,b>a ? Math.round((a+b)/2) : b);
+  }
+});
+
+test('zero coverage and zero gains are transparent without stale RGB', () => {
+  const result = new Uint8ClampedArray(8).fill(255);
+  compose(result.slice(),new Uint8ClampedArray(8),result,1,1);
+  assert.ok(result.every(x=>x===0));
+  assert.equal(pixel(17,236,0,0).alpha,0);
+});
+
+test('red, green and blue produce the expected luma on black', () => {
+  const b = [255,0,0,255,0,255,0,255,0,0,255,255];
+  const out = new Uint8ClampedArray(12);
+  assert.equal(compose(b,b,out,0,1),0);
+  assert.deepEqual([out[3],out[7],out[11]],[54,182,19]);
+});
+
+test('invalid buffers and gains fail early', () => {
+  assert.throws(()=>compose([],[],[1],0,0),RangeError);
+  assert.throws(()=>compose([1],[1],[1],0,0),RangeError);
+  for (const bad of [NaN,1.1,-.1,Infinity]) assert.throws(()=>compose([],[],[],bad,.5),RangeError);
+});
+
+test('image size and B alignment scale together at preview and export', () => {
+  assert.deepEqual(fit(1280,720,2048),[1280,720]);
+  assert.deepEqual(fit(3000,4000,2048),[1536,2048]);
+  assert.deepEqual(fit(1,10000,960),[1,960]);
+  assert.deepEqual(placement(400,300,100,200,1,0,0),[0,-250,400,800]);
+  const args = [1200,800,1.25,.17,-.12];
+  const rect = placement(800,600,...args);
+  assert.deepEqual(rect.map(n=>n*2),placement(1600,1200,...args));
+});
+
+test('postcard has two embedded frames, no script and no external fetches', () => {
+  const png = 'data:image/png;base64,AA==';
+  const card = postcard(png,png);
+  assert.equal(card.split(png).length,3);
+  assert.ok(card.includes('input:checked') && card.includes('for="switch"'));
+  assert.ok(!/https?:|<script|<iframe/i.test(card));
+  assert.throws(()=>postcard(png,png+'"><script>'));
+});
+
+test('UI script parses and all static element references resolve uniquely', () => {
+  const ui = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  new Function(source + '\n' + ui);
+  const ids = [...html.split('<script id="core">')[0].matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for (const [,id] of ui.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.includes(id),id);
+});
+
+// Optional real-canvas smoke test. Set CHROME_BIN to an installed Chrome binary.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+test('Chrome draws both scenes, flips, aligns and encodes both formats', {skip: !process.env.CHROME_BIN}, () => {
+  const dir = mkdtempSync(join(tmpdir(),'afterimage-'));
+  try {
+    const file = join(dir,'check.html');
+    // Run beside the real page scripts, without modifying the distributed HTML.
+    const checks = `<script>
+      function check(value, label) { if (!value) throw Error(label); }
+      try {
+        paint();
+        check(screenCanvas.width === 960 && screenCanvas.height === 720, 'preview');
+        check(document.documentElement.scrollWidth <= innerWidth, 'overflow');
+        check(preview.mix.count === 0, 'balance');
+        const bytes = screenCanvas.getContext('2d').getImageData(0,0,960,720).data;
+        check(bytes.some((v,i) => i%4===3 && v>0 && v<255), 'alpha');
+        $('view').click();
+        paint();
+        check(value('bg') === 0 && modes[1].getAttribute('aria-pressed') === 'true', 'flip');
+        $('dx').value = 10;
+        $('dx').dispatchEvent(new Event('input'));
+        paint();
+        check(mode === 'align' && getComputedStyle($('grey')).display === 'none', 'align');
+        $('swap').click();
+        paint();
+        check(value('dx') === 0 && $('nameA').textContent.includes('夜班'), 'swap');
+        modes[3].click();
+        $('view').click();
+        paint();
+        check(second && mode === 'card', 'card');
+        const pair = frames(2048);
+        const png = mix(pair).canvas.toDataURL('image/png');
+        check(png.startsWith('data:image/png;base64,') && png.length > 5000, 'PNG');
+        const cardDoc = new DOMParser().parseFromString(postcard(...pair.map(c=>c.toDataURL())), 'text/html');
+        check(cardDoc.images.length === 2 && !cardDoc.scripts.length, 'postcard');
+        document.body.dataset.result = 'passed';
+      } catch(e) { document.body.textContent = 'failed: '+e.message; }
+    </script>`;
+    writeFileSync(file,html.replace('</body>',()=>checks+'</body>'));
+    for (const size of ['390,844','1280,900']) {
+      const dom = execFileSync(process.env.CHROME_BIN,[
+        '--headless','--disable-gpu','--no-first-run','--disable-background-networking',
+        '--user-data-dir='+dir,'--window-size='+size,'--dump-dom',pathToFileURL(file).href,
+      ],{encoding:'utf8',timeout:30000});
+      assert.match(dom,/<body data-result="passed">/,size+' '+dom.slice(-240));
+    }
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
