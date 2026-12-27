@@ -141,6 +141,13 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
       </details>
       <section>
         <h2><em>03</em>带走</h2>
+        <div id="recordPanel" hidden>
+          <div class="pair">
+            <button id="recordPair">记入工程</button>
+            <button id="recallPair" disabled>恢复记录</button>
+          </div>
+          <p id="recordStatus" role="status"></p>
+        </div>
         <div class="pair">
           <button class="primary" id="png">透明 PNG ↓</button>
           <button id="html">原色卡片 ↓</button>
@@ -445,6 +452,7 @@ function mix(pair) {
 }
 
 function redraw(reframe = false, remix = false) {
+  if(reframe||remix)updateRecordPanel?.();
   needsFrame ||= reframe;
   needsMix ||= remix || reframe;
   if (pending) return;
@@ -684,6 +692,7 @@ function message(s,error=false) {
 }
 function lock(state) {
   busy = state;
+  updateRecordPanel?.();
   for (const id of ['pickA','pickB','swap','demo','png','html','match','proofFile']) $(id).disabled = state;
 }
 
@@ -752,7 +761,43 @@ for (const [i,key] of ['A','B'].entries()) {
 // Only the same-origin version wall can call this function in the child frame.
 // Use its existing download adapter (including native platforms) when embedded.
 let saveToStudio = null;
-function loadFilmPair(pair, download) {
+let updateRecordPanel;
+function connectRecord(inputs,link) {
+  const keys=[...adjustments,'ink','glow','tint'];
+  const read=()=>Object.fromEntries(keys.map(id=>[id,value(id)]));
+  let saved=link.saved;
+  const original=()=>inputs.every(({canvas},i)=>sources[i]===canvas);
+  const report=text=>$('recordStatus').textContent=text;
+  const sync=()=>{
+    const valid=original();
+    const same=valid && saved && keys.every(id=>value(id)===saved[id]);
+    $('recordPair').disabled=busy || !valid || !!same;
+    $('recordPair').textContent=saved?'更新记录':'记入工程';
+    $('recallPair').disabled=busy || !valid || !saved || !!same;
+    if(!valid)report('仅能记录从版本墙送入的原始两版和原顺序。');
+    else if(same)report('与记录一致。请在余像中保存工程文件，供下次打开。');
+    else report(saved?'有临时调整。更新将替换本组的旧设置。':'只记对齐、墨量、亮度与色彩。关闭后未记录的调整会丢失。');
+  };
+  const apply=()=>{
+    if(!original()||!saved||busy)return;
+    forgetAlignment();
+    for(const id of keys)$(id).value=saved[id];
+    redraw(true);
+    sync();
+  };
+  $('recordPair').onclick=()=>{
+    if(!original()||busy)return;
+    const next=read();
+    try { link.record(next);saved=next;sync(); }
+    catch(err){ report(err.message); }
+  };
+  $('recallPair').onclick=apply;
+  $('recordPanel').hidden=false;
+  updateRecordPanel=sync;
+  if(saved)apply();else sync();
+}
+
+function loadFilmPair(pair, download, link) {
   if (window === window.parent || pair.length !== 2 || typeof download !== 'function')
     throw new Error('需要来自版本墙的两张底片');
   const inputs = pair.map(({canvas,name}) => {
@@ -770,7 +815,10 @@ function loadFilmPair(pair, download) {
   document.querySelector('h1').hidden = true;
   $('loadStatus').textContent = '';
   resetPair();
-  $('loadStatus').textContent = '已载入两版静帧。关闭暗房将丢弃临时调整，请先导出。';
+  if(link?.record){
+    connectRecord(inputs,link);
+    $('loadStatus').textContent=link.saved?'已恢复这组底片的暗房记录。':'已载入两版静帧。在「带走」中可记入工程。';
+  }else $('loadStatus').textContent = '已载入两版静帧。关闭暗房将丢弃临时调整，请先导出。';
 }
 
 function proofBackground() {

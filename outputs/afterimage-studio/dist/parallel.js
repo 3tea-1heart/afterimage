@@ -42,13 +42,60 @@ export function mountParallel(api){
   n.mark=text;n.filmView=v.view;commit();
  }
  // Keep the two stills in memory. Neither a project snapshot nor the asset pool
- // crosses the boundary. Closing the dialog discards the lab and its edits.
+ // crosses the boundary. Only explicitly recorded numeric settings survive.
+ const frameTime=v=>Math.max(0,Math.min(Number(v.view?.time)||0,v.doc.duration));
+ function updatePairCount(){
+  const b=$('filmNotes');
+  if(b){b.hidden=!tree().labPairs.length;b.textContent='暗房记录 · '+tree().labPairs.length;}
+ }
+ function pairList(){
+  const history=tree(),owner=project();
+  const d=dialog('filmNotesList',header('HALF SECOND','暗房记录')+
+   '<p role="status">最近记录在前。移除记录会保留底片和历史分支。</p><div class="notes"></div>');
+  const list=d.querySelector('.notes');
+  const byId=new Map(history.nodes.map((n,i)=>[n.id,{n,i}]));
+  const title=(id,t)=>{
+   const {n,i}=byId.get(id);
+   return '#'+(i+1)+' '+versionTitle(n,i)+' · '+t.toFixed(2)+' s';
+  };
+  const active=()=>d.open&&owner===project()&&history===tree();
+  function refresh(){
+   list.replaceChildren();
+   for(const note of history.labPairs){
+    const {a,b,ta,tb}=note;
+    const row=create('section');
+    row.append(create('p','','A　'+title(a,ta)),create('p','','B　'+title(b,tb)));
+    const actions=create('div','filmActions');
+    const open=button('回到暗房',()=>{
+     if(!active())return;
+     const load=(id,time)=>entry(byId.get(id).n,{time});
+     d.close();
+     openLab(load(a,ta),load(b,tb));
+    });
+    open.className='filmPrimary';
+    const remove=button('移除',()=>{
+     if(!active())return;
+     const cancel=button('取消',()=>{actions.replaceChildren(open,remove);remove.focus()});
+     const confirm=button('确认移除记录',()=>{
+      if(!active())return;
+      if(history.forgetPair(note)){commit(true);updatePairCount()}
+      if(!history.labPairs.length)d.close();else refresh();
+     });
+     actions.replaceChildren(cancel,confirm);cancel.focus();
+    });
+    actions.append(open,remove);row.append(actions);list.append(row);
+   }
+  }
+  refresh();d.showModal();
+ }
  async function openLab(a,b){
   if(!a||!b||$('filmLab'))return;
+  const owner=project(),history=tree();
+  const key={a:a.id,b:b.id,ta:frameTime(a),tb:frameTime(b)};
   const d=dialog('filmLab',header('HALF SECOND','半秒 · 双图暗房')+
    '<p role="status">准备两张底片…</p>');
   d.setAttribute('aria-label','半秒 · 双图暗房');
-  d.querySelector('.filmClose').setAttribute('aria-label','退出暗房，放弃临时调整');
+  d.querySelector('.filmClose').setAttribute('aria-label','退出暗房，放弃未记录的调整');
   const frame=create('iframe');
   frame.title='双图对齐与导出';
   frame.hidden=true;
@@ -72,7 +119,15 @@ export function mountParallel(api){
    if(!d.open)return;
    const receive=frame.contentWindow.loadFilmPair;
    if(typeof receive!=='function')throw Error('未能加载暗房，请刷新页面或使用独立实验页');
-   receive(images,save);
+   const valid=()=>d.open&&project()===owner&&tree()===history;
+   if(!valid())throw Error('工程已切换，请重新打开');
+   receive(images,save,{
+    saved:history.findPair(key)?{...history.findPair(key)}:null,
+    record(settings){
+     if(!valid())throw Error('工程已切换，请重新打开');
+     if(history.rememberPair(key,settings)){commit(true);updatePairCount()}
+    }
+   });
    d.querySelector('[role=status]').hidden=true;
    frame.hidden=false;
    frame.focus();
@@ -113,7 +168,9 @@ export function mountParallel(api){
  async function wall(){
   ensure();
   const d=dialog('filmWall',header('AFTERIMAGE　/　18','平行底片')+
-   '<div class="filmActions"><button class="filmPrimary" id="filmSave">＋ 保存当前版本</button><button id="pinCurrent">固定当前为 A</button><button id="usePin">A / B 对照</button><button id="filmAuthor">收藏为配方</button><button id="filmTransfer">迁移配方</button></div><p role="status"></p><div class="filmGrid"></div><div class="filmFoot"><span></span><button id="filmDiff">对照两版</button><button id="filmPairLab" title="按勾选顺序放入表图 A、里图 B">送入半秒</button><select id="filmSize" aria-label="导出长边"><option value="4096">作品尺寸</option><option value="1600">1600 px</option><option value="800">800 px</option></select><button id="filmExport" class="filmPrimary">导出所选</button></div>');
+   '<div class="filmActions"><button class="filmPrimary" id="filmSave">＋ 保存当前版本</button><button id="pinCurrent">固定当前为 A</button><button id="usePin">A / B 对照</button><button id="filmNotes" hidden>暗房记录</button><button id="filmAuthor">收藏为配方</button><button id="filmTransfer">迁移配方</button></div><p role="status"></p><div class="filmGrid"></div><div class="filmFoot"><span></span><button id="filmDiff">对照两版</button><button id="filmPairLab" title="按勾选顺序放入表图 A、里图 B">送入半秒</button><select id="filmSize" aria-label="导出长边"><option value="4096">作品尺寸</option><option value="1600">1600 px</option><option value="800">800 px</option></select><button id="filmExport" class="filmPrimary">导出所选</button></div>');
+  $('filmNotes').onclick=pairList;
+  updatePairCount();
   const grid=d.querySelector('.filmGrid'),chosen=new Map(),live=current();
   let generation=0,busy=false;
   const showSelection=()=>{

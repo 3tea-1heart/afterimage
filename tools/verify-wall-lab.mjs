@@ -10,6 +10,65 @@ import { tmpdir } from 'node:os';
 import { join, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { HistoryTree } from '../outputs/afterimage-studio/dist/history-tree.js';
+import { ProjectSession } from '../outputs/afterimage-studio/dist/project-session.js';
+
+test('pair records follow ordered frames, not labels, snapshots or cursor',()=>{
+  const h=new HistoryTree('one');
+  const a=h.cursor;
+  h.finish('two');
+  const b=h.cursor;
+  const key={a,b,ta:0,tb:1.25};
+  const params={zoom:125.4,turn:-10.25,dx:2.35,dy:-1,ink:37,glow:63,tint:23};
+  const original=JSON.stringify(h.nodes);
+  assert.equal(h.rememberPair(key,{...params,a:'x',asset:'x'}),true);
+  assert.equal(h.rememberPair(key,params),false);
+  assert.deepEqual(h.findPair(key),{...key,...params});
+  assert.equal(h.findPair({...key,a:b,b:a}),undefined);
+  assert.equal(h.findPair({...key,tb:0}),undefined);
+  assert.equal(h.current.id,b);
+  assert.equal(JSON.stringify(h.nodes),original);
+  h.undo();
+  const restored=HistoryTree.from(JSON.parse(JSON.stringify(h)));
+  assert.equal(restored.cursor,a);
+  assert.deepEqual(restored.labPairs,h.labPairs);
+  restored.rememberPair(key,{...params,dx:0});
+  assert.equal(restored.labPairs.length,1);
+  assert.equal(restored.findPair(key).dx,0);
+  assert.equal(h.findPair(key).dx,2.35);
+  restored.forgetPair(key);
+  assert.equal('labPairs' in restored.toJSON(),false);
+  assert.deepEqual(HistoryTree.from(restored.toJSON()).labPairs,[]);
+});
+
+test('invalid optional notes cannot poison a valid history or displace prior settings',()=>{
+  const h=new HistoryTree('one');
+  const key={a:h.cursor,b:h.cursor,ta:0,tb:1};
+  const params={zoom:50,turn:45,dx:50,dy:-50,ink:100,glow:0,tint:0};
+  const note={...key,...params};
+  const invalid=[null,{...note,dx:'2'},{...note,zoom:200.01},{...note,turn:0.001},
+    {...note,tint:Infinity},{...note,b:'absent'},{...note,ta:NaN}];
+  const restored=HistoryTree.from({...h.toJSON(),labPairs:[...invalid,note,note]});
+  assert.deepEqual(restored.labPairs,[note]);
+  for(const x of invalid)assert.throws(()=>restored.rememberPair(x||key,x));
+  assert.deepEqual(restored.labPairs,[note]);
+  for(let tb=2;tb<=100;tb++)restored.rememberPair({...key,tb},params);
+  assert.throws(()=>restored.rememberPair({...key,tb:101},params),/100/);
+  assert.ok(restored.rememberPair(key,{...params,ink:1}));
+  assert.equal(restored.labPairs.length,100);
+});
+
+test('a note alone prompts before closing even with an unchanged canvas',async()=>{
+  let prompts=0;
+  const s=new ProjectSession({restore:async()=>{},changed(){},capture:()=>({snapshot:'one'}),
+    beforeClose:async()=>{prompts++;return false}});
+  await s.open('one');
+  s.entries[0].pairDirty=true;
+  await s.close(s.active);
+  assert.equal(prompts,1);
+  assert.equal(s.entries.length,1);
+});
+
 const dist = fileURLToPath(new URL('../outputs/afterimage-studio/dist/',import.meta.url));
 async function exercise() {
   const host = document.querySelector('iframe');
@@ -47,6 +106,28 @@ async function exercise() {
   check(frame.clientWidth>220 && frame.clientHeight>250,'usable lab viewport');
   check(lab.documentElement.scrollWidth<=frame.clientWidth+2,'lab horizontal overflow');
   check(lab.querySelector('header').hidden && lab.querySelector('footer').hidden,'embedded controls');
+  const settings={zoom:110.2,turn:2.5,dx:1.25,dy:-3.5,ink:42,glow:57,tint:32};
+  const edit=(id,n)=>{
+    get(id).value=n;
+    get(id).dispatchEvent(new frame.contentWindow.Event('input'));
+  };
+  const matches=page=>Object.entries(settings).every(([id,n])=>Number(page.getElementById(id).value)===n);
+  check(!get('recordPanel').hidden && !get('recordPair').disabled,'record button');
+  const beforeRecord=editor.afterimage.history();
+  for(const [id,n] of Object.entries(settings))edit(id,n);
+  get('recordPair').click();
+  const history=editor.afterimage.history();
+  check(history.labPairs?.length===1 && history.cursor===beforeRecord.cursor &&
+    history.nodes.length===beforeRecord.nodes.length,'metadata only / '+get('recordStatus').textContent);
+  check(find('.project-tab.active button').textContent.includes('•'),'unsaved marker');
+  edit('turn',-12);
+  get('recallPair').click();
+  check(matches(lab),'restore explicit settings');
+  get('swap').click();
+  check(get('recordPair').disabled,'reverse must not overwrite');
+  get('swap').click();
+  get('recallPair').click();
+  check(matches(lab),'original sources restored');
   // Read the exact Blobs handed to the editor download anchor in this fresh profile.
   const saved = new Map();
   const original = editor.HTMLAnchorElement.prototype.click;
@@ -70,6 +151,13 @@ async function exercise() {
   await until(()=>!find('#filmLab'),'close lab');
   check(find('#filmWall').open && first.checked && last.checked,'selection after close');
   check([first,last].every((box,i)=>box.closest('article').dataset.version===selected[i]),'original nodes');
+  find('#filmPairLab').click();
+  const again=await until(()=>find('#filmLab iframe:not([hidden])'),'same pair');
+  check(matches(again.contentDocument),'reuse on direct reopen');
+  again.contentDocument.getElementById('demo').click();
+  check(again.contentDocument.getElementById('recordPair').disabled,'demo cannot overwrite pair');
+  find('#filmLab .filmClose').click();
+  await until(()=>!find('#filmLab'),'back to wall');
   find('#filmDiff').click();
   const open = find('#filmCompare .filmModes button:last-child');
   check(open.textContent==='送入半秒','comparison route');
@@ -124,6 +212,45 @@ async function exercise() {
   storage.setItem(key,'[]');
   find('#packSubmit').click();
   check(storage.getItem(key)==='[]' && find('#recipeTransfer [role=status]').textContent.includes('其他页面'),'stale tab');
+  find('#recipeTransfer').close();
+  await until(()=>!find('#recipeTransfer'),'close transfer');
+
+  let projectFile;
+  editor.HTMLAnchorElement.prototype.click=function(){
+    if(this.download?.endsWith('.aiz'))projectFile=fetch(this.href).then(r=>r.blob());
+    else return original.call(this);
+  };
+  try {
+    find('#exportOpen').click();
+    find('#exportFormat').value='aiz';
+    find('#doExport').click();
+    const exported=await until(()=>projectFile,'download AIZ');
+    await until(()=>!find('#doExport').disabled,'finish AIZ');
+    if(find('#exportDialog').open)find('#exportDialog').close();
+    const projectBefore=editor.afterimage.projects().active;
+    const input=find('#projectFile'),files=new editor.DataTransfer();
+    files.items.add(new editor.File([exported],'pair.aiz',{type:'application/octet-stream'}));
+    input.files=files.files;
+    input.dispatchEvent(new editor.Event('change'));
+    await until(()=>editor.afterimage.projects().active!==projectBefore,'open AIZ');
+  } finally { editor.HTMLAnchorElement.prototype.click=original; }
+  check(editor.afterimage.history().labPairs?.length===1,'note round trip');
+  find('#wallOpen').click();
+  check(!find('#filmNotes').hidden,'list available without choosing frames');
+  find('#filmNotes').click();
+  find('#filmNotesList .filmPrimary').click();
+  const fromFile=await until(()=>find('#filmLab iframe:not([hidden])'),'recorded frames');
+  check(matches(fromFile.contentDocument),'AIZ settings recovered');
+  find('#filmLab .filmClose').click();
+  await until(()=>!find('#filmLab')&&!find('#filmNotesList'),'return after file');
+  find('#filmNotes').click();
+  const actions=()=>find('#filmNotesList .filmActions');
+  actions().lastElementChild.click();
+  actions().firstElementChild.click();
+  check(editor.afterimage.history().labPairs.length===1,'cancel removal');
+  actions().lastElementChild.click();
+  actions().lastElementChild.click();
+  check(!editor.afterimage.history().labPairs && find('#filmNotes').hidden,'remove confirmed');
 
 }
 

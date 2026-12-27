@@ -5,6 +5,8 @@ on:
       - 'outputs/afterimage-studio/dist/half-second.html'
       - 'outputs/afterimage-studio/dist/parallel.js'
       - 'outputs/afterimage-studio/dist/parallel.css'
+      - 'outputs/afterimage-studio/dist/history-tree.js'
+      - 'outputs/afterimage-studio/dist/project-session.js'
       - 'tools/mobile/**'
       - 'tools/verify-half-second.mjs'
       - 'tools/verify-wall-lab.mjs'
