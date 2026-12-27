@@ -141,7 +141,8 @@ Windows 用户可到 Releases 下载 `Afterimage-18.0.0-setup.exe`（未签名�
 ### 2026-12-27 · 暗房实验 01 · 半秒
 
 - 新增独立的[双图暗房](outputs/afterimage-studio/dist/half-second.html)，含原创天台示例、灰度幻影坦克、底色试映、冲突提示、里图对齐与免脚本双幕卡片。通过 GitHub Pages 工作流交付，主编辑器版本仍为 V18.0.0。本次没有发版或更改 ChatGPT 站点、Windows 与 Android 安装包。
-- V8 运行 8 项逻辑检查通过，覆盖均衡与满对比度各 65,536 个灰度对。另用模拟 DOM 与 Canvas 检查交互和导出路径。可用 `node --test tools/verify-half-second.mjs` 复查，设置 `CHROME_BIN` 后额外检查浏览器渲染。未做手机真机与聊天平台验收。
+- V8 运行 8 项逻辑检查通过，覆盖均衡与满对比度各 65,536 个灰度对。另用模拟 DOM 与 Canvas 检查交互和导出路径。可用 `node --test tools/verify-half-second.mjs` 复查，设置 `CHROME_BIN` 后额外检查浏览器渲染。
+- [GitHub Actions](https://github.com/3tea-1heart/afterimage/actions/runs/52064496592) 9 项测试全部通过。Chrome 无头模式以 390 × 844 和 1280 × 900 两组窗口参数检查预览、换底、对齐、交换和两种格式编码。[Pages 部署成功](https://github.com/3tea-1heart/afterimage/actions/runs/52064496602)。尚未实测手机相册导入、实际下载和聊天软件转发。
 
 ### 2026-12-25 · 作品选登
 
