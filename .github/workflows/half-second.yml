@@ -5,6 +5,7 @@ on:
       - 'outputs/afterimage-studio/dist/half-second.html'
       - 'outputs/afterimage-studio/dist/parallel.js'
       - 'outputs/afterimage-studio/dist/parallel.css'
+      - 'tools/mobile/**'
       - 'tools/verify-half-second.mjs'
       - 'tools/verify-wall-lab.mjs'
       - 'tools/verify-recipes.mjs'
@@ -29,3 +30,21 @@ jobs:
         run: |
           npm test
           node --test tools/verify-half-second.mjs tools/verify-wall-lab.mjs tools/verify-recipes.mjs
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/mobile/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium webkit
+      - run: npm test

@@ -143,6 +143,12 @@ Windows 用户可到 Releases 下载 `Afterimage-18.0.0-setup.exe`（未签名�
 
 ## 版本与更新历史
 
+### 2026-12-27 · 半秒触摸与离线文件检查
+
+- 新增独立的 [Playwright 测试](tools/mobile/mobile.test.mjs)，使用合成测试图，覆盖 Chromium 与 WebKit 的触摸、横竖屏切换、选图、下载、验片以及下载后重新打开卡片。依赖仅安装在 tools/mobile，不进入客户端。
+- 已做脚本语法检查。实际浏览器结果见本次工作流，未连接真实手机、相册或聊天软件。本轮不更新安装包、版本号或其他站点。
+- [上轮 71 项检查](https://github.com/3tea-1heart/afterimage/actions/runs/52066926510)和 [Pages 部署](https://github.com/3tea-1heart/afterimage/actions/runs/52066926562)均通过。
+
 ### 2026-12-27 · 作者配方迁移
 
 - 「配方 → 收藏 → 迁移作者配方」或「平行底片 → 迁移配方」。选择本机配方导出 JSON，另一台设备打开文件，核对清单后再确认。仅迁移作者配方，不包括展厅爱心标记、照片、图层、蒙版或工程历史。请先核对作者与标签。
