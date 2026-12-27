@@ -145,6 +145,7 @@ Windows 用户可到 Releases 下载 `Afterimage-18.0.0-setup.exe`（未签名�
 
 ### 2026-12-27 · 半秒触摸与离线文件检查
 
+- 首轮 Chromium 四组场景通过。WebKit 模拟器的触点数预检未通过，改为检查实际收到的可信触摸事件。
 - 新增独立的 [Playwright 测试](tools/mobile/mobile.test.mjs)，使用合成测试图，覆盖 Chromium 与 WebKit 的触摸、横竖屏切换、选图、下载、验片以及下载后重新打开卡片。依赖仅安装在 tools/mobile，不进入客户端。
 - 已做脚本语法检查。实际浏览器结果见本次工作流，未连接真实手机、相册或聊天软件。本轮不更新安装包、版本号或其他站点。
 - [上轮 71 项检查](https://github.com/3tea-1heart/afterimage/actions/runs/52066926510)和 [Pages 部署](https://github.com/3tea-1heart/afterimage/actions/runs/52066926562)均通过。

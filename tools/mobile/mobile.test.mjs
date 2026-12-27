@@ -25,7 +25,14 @@ async function openLab(browser,viewport,t) {
   page.setDefaultTimeout(6500);
   await page.goto(lab);
   await page.waitForFunction(()=>document.getElementById('screen').width===960);
-  assert.ok(await page.evaluate(()=>navigator.maxTouchPoints>0));
+  // WebKit can report maxTouchPoints=0 under emulation. Check the
+  // delivered input rather than relying on capability detection.
+  await page.evaluate(()=>{
+    document.documentElement.dataset.taps='0';
+    addEventListener('touchstart',e=>{
+      if (e.isTrusted && e.touches.length) document.documentElement.dataset.taps++;
+    },{capture:true,passive:true});
+  });
   t.after(()=>assert.deepEqual(errors,[]));
   return page;
 }
@@ -89,6 +96,7 @@ for (const engine of [chromium,webkit]) {
         const page=await openLab(browser,size,child);
         await widthFits(page);
         await page.locator('#view').tap();
+        assert.equal(await page.locator('html').getAttribute('data-taps'),'1');
         assert.equal(await page.inputValue('#bg'),'0');
         await page.locator('#view').tap();
         assert.equal(await page.inputValue('#bg'),'255');
@@ -124,6 +132,7 @@ for (const engine of [chromium,webkit]) {
       const b=await source(page,'夜班.jpg','#1122cc','image/jpeg');
       await selectFile(page,'pickA',a);
       await selectFile(page,'pickB',b);
+      assert.equal(await page.locator('html').getAttribute('data-taps'),'2');
       assert.equal(await page.innerText('#nameA'),a.name);
       assert.equal(await page.innerText('#nameB'),b.name);
       await widthFits(page);
