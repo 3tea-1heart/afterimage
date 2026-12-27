@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../outputs/afterimage-studio/dist/half-second.html', import.meta.url),'utf8');
 const source = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
-const {compose, fit, placement, postcard} = new Function(source + '\nreturn {compose, fit, placement, postcard};')();
+const {compose, fit, placement, postcard, registerPoints} = new Function(source + '\nreturn {compose, fit, placement, postcard, registerPoints};')();
 
 function pixel(a,b,x=.5,y=.5) {
   const result = new Uint8ClampedArray(4);
@@ -80,6 +80,28 @@ test('UI script parses and all static element references resolve uniquely', () =
   for (const [,id] of ui.matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.includes(id),id);
 });
 
+test('two-point registration recovers rotated, translated landscape and portrait pairs', () => {
+  for (const [w,h] of [[1600,900],[900,1600],[800,800]]) {
+    for (const zoom of [.5,.8,1,1.25,2]) for (const turn of [-45,-27,0,13,45]) {
+      const angle=turn*Math.PI/180, dx=.047,dy=-.065;
+      const b=[[w*.42,h*.46],[w*.6,h*.54]];
+      const a=b.map(([x,y])=>[
+        w*(.5+dx)+zoom*((x-w/2)*Math.cos(angle)-(y-h/2)*Math.sin(angle)),
+        h*(.5+dy)+zoom*((x-w/2)*Math.sin(angle)+(y-h/2)*Math.cos(angle))
+      ]);
+      const result=registerPoints([...a,...b],w,h);
+      for (const [key,value] of Object.entries({zoom:zoom*100,turn,dx:dx*100,dy:dy*100}))
+        assert.ok(Math.abs(result[key]-value)<1e-7,key);
+    }
+  }
+});
+
+test('registration rejects implausible or ambiguous pairs', () => {
+  const a=[[30,50],[70,50]];
+  for (const b of [[[39,50],[40,50]],[[70,50],[30,50]],[[30,50],[40,50]],[[NaN,50],[80,50]]])
+    assert.throws(()=>registerPoints([...a,...b],100,100));
+});
+
 // Optional real-canvas smoke test. Set CHROME_BIN to an installed Chrome binary.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -111,6 +133,33 @@ test('Chrome draws both scenes, flips, aligns and encodes both formats', {skip: 
         $('swap').click();
         paint();
         check(value('dx') === 0 && $('nameA').textContent.includes('夜班'), 'swap');
+        $('offsets').open=true;
+        $('match').click();
+        check(anchors.open && locator.width===1200, 'open point picker');
+        function place(x,y) {
+          const r=locator.getBoundingClientRect();
+          cursor=null;
+          locate({clientX:r.left+x*r.width,clientY:r.top+y*r.height});
+          storePoint();
+        }
+        locator.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+        locator.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+        check(points[0][0]===601,'keyboard point');
+        place(.501,.5);
+        check(points.length===1 && $('pointError').textContent,'coincident landmarks');
+        $('backPoint').click();
+        check(points.length===0, 'undo landmark');
+        place(.35,.4); place(.75,.4); place(.25,.5); place(.65,.5);
+        paint();
+        check(!anchors.open && value('dx')===10 && value('dy')===-10, 'registration');
+        check(value('turn')===0 && value('zoom')===100, 'point scale');
+        $('undoAlign').click();
+        check(value('dx')===0 && value('dy')===0 && $('undoAlign').hidden, 'undo transform');
+        $('match').click();
+        place(.35,.4); place(.75,.4); place(.65,.5); place(.25,.5);
+        check(anchors.open && points.length===2 && $('pointError').textContent, 'reversed points');
+        $('cancelPoints').click();
+        check(value('dx')===0 && value('dy')===0, 'cancel transform');
         modes[3].click();
         $('view').click();
         paint();

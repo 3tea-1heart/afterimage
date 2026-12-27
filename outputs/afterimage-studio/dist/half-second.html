@@ -74,6 +74,16 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
   html{scroll-padding-top:calc(28vh + 180px)}
 }
 @media(max-width:400px){h1 span{display:none}.modes button{font-size:13px}}
+#anchors{width:min(96vw,960px);max-height:96dvh;padding:12px 14px;border:1px solid var(--ink);background:var(--paper);color:inherit;overflow:auto}
+#anchors::backdrop{background:#121829c9}
+#anchors h2{margin:0}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;position:relative;background:var(--ink);margin:8px 0}
+#locator{min-width:0;max-height:calc(92dvh - 220px);max-width:100%;width:auto;height:auto;cursor:crosshair;touch-action:none;outline-offset:-3px}
+#locator:focus-visible{outline:3px solid coral}
+#loupe{position:absolute;left:6px;top:6px;width:min(24vw,104px);height:auto;max-height:none;pointer-events:none;border-radius:100%;border:2px solid white;box-shadow:0 2px 12px #0006}
+#pointError{color:var(--red);font-size:14px}
+#undoAlign{font-size:13px}
+@media(max-height:440px){#steps{font-size:12px;margin:2px 0}#locator{max-height:52dvh}}
 </style>
 </head>
 <body>
@@ -114,10 +124,12 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
       </section>
       <details id="offsets">
         <summary>对齐里图 B</summary>
-        <p>用眼角、鼻尖做参照。位移以画幅为单位，空白补黑。卡片也使用这份对齐。</p>
-        <label class="slider">缩放<input id="zoom" type="range" min="80" max="160" value="100" step="0.5"><output for="zoom"></output></label>
-        <label class="slider">左右<input id="dx" type="range" min="-25" max="25" value="0" step="0.1"><output for="dx"></output></label>
-        <label class="slider">上下<input id="dy" type="range" min="-25" max="25" value="0" step="0.1"><output for="dy"></output></label>
+        <p>用两张原图上的同一对位置对齐，例如左右眼角。画幅外补黑，卡片也使用这份调整。</p>
+        <div class="row"><button id="match" class="primary">两点对齐</button><button id="undoAlign" hidden>撤销对齐</button></div>
+        <label class="slider">缩放<input id="zoom" type="range" min="50" max="200" value="100" step="0.1"><output for="zoom"></output></label>
+        <label class="slider">旋转<input id="turn" type="range" min="-45" max="45" step="0.05" value="0"><output for="turn"></output></label>
+        <label class="slider">左右<input id="dx" type="range" min="-50" max="50" value="0" step="0.05"><output for="dx"></output></label>
+        <label class="slider">上下<input id="dy" type="range" min="-50" max="50" value="0" step="0.05"><output for="dy"></output></label>
         <button id="center" class="link">恢复居中</button>
       </details>
       <section>
@@ -134,6 +146,22 @@ footer{margin-top:18px;border-top:1px solid var(--line);border-bottom:0;font-wei
   </div>
   <footer><span>AFTERIMAGE　 /　HALF SECOND</span><a href="./index.html" target="_blank" rel="noopener">打开余像 ↗</a></footer>
 </main>
+<dialog id="anchors" aria-labelledby="stepTitle">
+  <div class="row">
+    <h2 id="stepTitle" aria-live="polite">两点对齐</h2>
+    <button class="link" id="cancelPoints">取消</button>
+  </div>
+  <p id="steps">按同一顺序点选两个位置，例如左右眼角。可按住拖动，松手落点。</p>
+  <div class="sheet">
+    <canvas id="locator" tabindex="0" role="application" aria-label="点选位置，也可用方向键移动，回车落点" aria-describedby="steps"></canvas>
+    <canvas id="loupe" width="208" height="208" hidden aria-hidden="true"></canvas>
+  </div>
+  <div class="row">
+    <button id="backPoint">撤回一点</button>
+    <button id="retryPoints" class="link">重新选点</button>
+  </div>
+  <div id="pointError" role="status"></div>
+</dialog>
 <noscript>请开启 JavaScript 以使用暗房。</noscript>
 <script id="core">
 // Composite in byte sRGB, the space used by a normal 2D canvas.
@@ -172,6 +200,29 @@ function fit(w, h, limit) {
 function placement(w, h, sw, sh, zoom, dx, dy) {
   const k = Math.max(w / sw, h / sh) * zoom;
   return [(w - sw*k)/2 + w*dx, (h - sh*k)/2 + h*dy, sw*k, sh*k];
+}
+
+// Two pairs of corresponding points define a similarity transform. Work in
+// actual pixels, not normalized coordinates (which distort non-square frames).
+function registerPoints(points,w,h) {
+  if (points.length !== 4 || !(w>0 && h>0) ||
+      points.some(([x,y])=>!(x>=0 && x<=w && y>=0 && y<=h)))
+    throw new Error('请在照片内选取四个点。');
+  const [a,b,c,d] = points;
+  const ax=b[0]-a[0], ay=b[1]-a[1], bx=d[0]-c[0], by=d[1]-c[1];
+  const lenA=Math.hypot(ax,ay), lenB=Math.hypot(bx,by);
+  if (Math.min(lenA,lenB)<Math.max(3,.025*Math.min(w,h)))
+    throw new Error('两点太近。请换两个距离较远的参照点。');
+  const theta=Math.atan2(by*-ax+bx*ay, bx*ax+by*ay);
+  const k=lenA/lenB, u=k*Math.cos(theta), v=k*Math.sin(theta);
+  const x=c[0]-w/2, y=c[1]-h/2;
+  const dx=(a[0]-w/2-u*x+v*y)/w, dy=(a[1]-h/2-v*x-u*y)/h;
+  const turn=theta*180/Math.PI;
+  if (Math.abs(turn)>45.00001)
+    throw new Error('旋转超过 45°。请检查两张图的点选顺序。');
+  if (k<.5-1e-8 || k>2+1e-8 || Math.max(Math.abs(dx),Math.abs(dy))>.500001)
+    throw new Error('超出缩放或位移范围。请先裁成相近构图。');
+  return {zoom:k*100,turn,dx:dx*100,dy:dy*100};
 }
 
 function postcard(a, b) {
@@ -296,7 +347,7 @@ function surface(w,h) {
   return canvas;
 }
 
-function frames(limit) {
+function frames(limit, unaligned = false) {
   const [w,h] = sizes(limit);
   return sources.map((source,i) => {
     const canvas = surface(w,h);
@@ -304,8 +355,15 @@ function frames(limit) {
     ctx.fillStyle = i ? '#000' : '#fff';
     ctx.fillRect(0,0,w,h);
     const rect = i ? placement(w,h,source.width,source.height,
-      value('zoom')/100, value('dx')/100, value('dy')/100) : [0,0,w,h];
+      unaligned ? 1 : value('zoom')/100,0,0) : [0,0,w,h];
+    if (i && !unaligned) {
+      ctx.save();
+      ctx.translate(w*(.5+value('dx')/100),h*(.5+value('dy')/100));
+      ctx.rotate(value('turn')*Math.PI/180);
+      ctx.translate(-w/2,-h/2);
+    }
     ctx.drawImage(source, ...rect);
+    if (i && !unaligned) ctx.restore();
     return canvas;
   });
 }
@@ -368,7 +426,7 @@ function paint() {
   for (const button of modes) button.setAttribute('aria-pressed', String(mode === button.dataset.mode));
   for (const input of sliders) {
     document.querySelector('output[for="'+input.id+'"]').textContent = input.id === 'bg'
-      ? '#'+grey.toString(16).padStart(2,'0').repeat(3) : input.value+'%';
+      ? '#'+grey.toString(16).padStart(2,'0').repeat(3) : input.value+(input.id==='turn'?'°':'%');
   }
   $('size').textContent = sizes(2048).join(' × ')+' px';
   $('ratio').classList.toggle('warn',!!count);
@@ -401,12 +459,155 @@ function changeMix(e) {
 }
 $('ink').oninput = $('glow').oninput = changeMix;
 $('balance').onclick = () => { $('ink').value = $('glow').value = 50; changeMix(); };
+const adjustments = ['zoom','turn','dx','dy'];
+const locator = $('locator'), loupe = $('loupe'), anchors = $('anchors');
+let points = [], samples, pointer = null, cursor = null, previousAlignment;
+function forgetAlignment() {
+  previousAlignment = null;
+  $('undoAlign').hidden = true;
+}
+function drawPoints() {
+  const index = points.length;
+  const src = samples[index<2 ? 0 : 1];
+  const ctx = locator.getContext('2d');
+  const w=src.width;
+  ctx.drawImage(src,0,0);
+  const unit = w/Math.max(1,locator.getBoundingClientRect().width);
+  function cross(c,[x,y],s) {
+    c.beginPath();
+    c.arc(x,y,8*s,0,Math.PI*2);
+    for (const dir of [-1,1]) {
+      c.moveTo(x+dir*3*s,y); c.lineTo(x+dir*13*s,y);
+      c.moveTo(x,y+dir*3*s); c.lineTo(x,y+dir*13*s);
+    }
+    c.lineWidth=4*s; c.strokeStyle='#101520'; c.stroke();
+    c.lineWidth=2*s; c.strokeStyle='#fff275'; c.stroke();
+  }
+  if (index%2) cross(ctx,points[index-1],unit);
+  $('stepTitle').textContent = (index+1)+' / 4　'+(index<2?'表图 A':'里图 B')+' · 第'+(index%2+1)+'点';
+  $('backPoint').disabled = !index;
+  loupe.hidden = !cursor;
+  if (cursor) {
+    cross(ctx,cursor,unit);
+    const l=loupe.getContext('2d'), side=Math.max(8,unit*28);
+    l.fillStyle='#121829'; l.fillRect(0,0,208,208);
+    l.drawImage(src,cursor[0]-side/2,cursor[1]-side/2,side,side,0,0,208,208);
+    cross(l,[104,104],2);
+    loupe.style.left=cursor[0]<w/2?'auto':'6px';
+    loupe.style.right=cursor[0]<w/2?'6px':'auto';
+  }
+}
+function storePoint() {
+  if (!cursor) return;
+  points.push(cursor);
+  cursor=null;
+  $('pointError').textContent='';
+  if (points.length===2) {
+    const [[x,y],[u,v]]=points;
+    if (Math.hypot(x-u,y-v)<Math.max(3,.025*Math.min(locator.width,locator.height))) {
+      points.pop();
+      $('pointError').textContent='两点太近。请重新选择第二个位置。';
+    }
+  }
+  if (points.length===4) {
+    try {
+      const settings = registerPoints(points,locator.width,locator.height);
+      previousAlignment = adjustments.map(id=>$(id).value);
+      for (const id of adjustments) $(id).value = settings[id].toFixed(2);
+      $('undoAlign').hidden=false;
+      anchors.close();
+      align();
+      return;
+    } catch (e) {
+      $('pointError').textContent=e.message+' 已保留表图两点，可重选里图。';
+      points.length=2;
+    }
+  }
+  drawPoints();
+}
+function locate(e) {
+  const r=locator.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  cursor = x>=0 && x<=1 && y>=0 && y<=1 ? [x*locator.width,y*locator.height] : null;
+  drawPoints();
+}
+locator.onpointerdown=e=>{
+  if (pointer!==null || e.button!==0) return;
+  pointer=e.pointerId;
+  locator.setPointerCapture(pointer);
+  locate(e);
+};
+locator.onpointermove=e=>{ if (pointer===e.pointerId) locate(e); };
+locator.onpointerup=e=>{
+  if (pointer!==e.pointerId) return;
+  pointer=null;
+  locate(e);
+  storePoint();
+};
+locator.onlostpointercapture=locator.onpointercancel=e=>{
+  if (pointer!==e.pointerId) return;
+  pointer=cursor=null;
+  if (anchors.open) drawPoints();
+};
+locator.onkeydown=e=>{
+  if (pointer!==null || !['ArrowUp','ArrowRight','ArrowLeft','ArrowDown','Enter',' '].includes(e.key)) return;
+  e.preventDefault();
+  const w=locator.width,h=locator.height;
+  cursor ||= [w/2,h/2];
+  if (e.key==='Enter' || e.key===' ') {
+    if (!e.repeat) storePoint();
+    return;
+  }
+  const step=e.shiftKey?10:1;
+  cursor[0]=Math.max(0,Math.min(w,cursor[0]+step*((e.key==='ArrowRight')-(e.key==='ArrowLeft'))));
+  cursor[1]=Math.max(0,Math.min(h,cursor[1]+step*((e.key==='ArrowDown')-(e.key==='ArrowUp'))));
+  drawPoints();
+};
+function rewind(clearAll) {
+  points.length=clearAll?0:Math.max(0,points.length-1);
+  pointer=cursor=null;
+  $('pointError').textContent='';
+  drawPoints();
+}
+$('match').onclick=()=>{
+  try {
+    samples=frames(1440,true);
+    locator.width=samples[0].width;
+    locator.height=samples[0].height;
+    anchors.showModal();
+    rewind(true);
+    locator.focus();
+  } catch {
+    anchors.close();
+    message('无法打开对齐窗口，请用下方滑杆手动调整。',true);
+  }
+};
+$('retryPoints').onclick=()=>rewind(true);
+$('backPoint').onclick=()=>rewind(false);
+$('cancelPoints').onclick=()=>anchors.close();
+anchors.onclose=()=>{
+  if (anchors.open) return;
+  samples=null;
+  points=[];
+  pointer=cursor=null;
+  locator.width=locator.height=1;
+  loupe.getContext('2d').clearRect(0,0,208,208);
+};
+$('undoAlign').onclick=()=>{
+  if (!previousAlignment) return;
+  adjustments.forEach((id,i)=>$(id).value=previousAlignment[i]);
+  forgetAlignment();
+  align();
+};
+
 function center() {
+  forgetAlignment();
+  $('turn').value = 0;
   $('zoom').value = 100;
   $('dx').value = $('dy').value = 0;
 }
 function align() { select('align'); redraw(true); }
-$('zoom').oninput = $('dx').oninput = $('dy').oninput = align;
+$('turn').oninput = $('zoom').oninput = $('dx').oninput = $('dy').oninput = align;
 $('center').onclick = () => { center(); align(); };
 $('offsets').ontoggle = () => {
   if ($('offsets').open) select('align');
@@ -418,7 +619,7 @@ function message(s,error=false) {
 }
 function lock(state) {
   busy = state;
-  for (const id of ['pickA','pickB','swap','demo','png','html']) $(id).disabled = state;
+  for (const id of ['pickA','pickB','swap','demo','png','html','match']) $(id).disabled = state;
 }
 
 function resetPair() {
