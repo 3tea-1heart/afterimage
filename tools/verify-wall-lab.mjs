@@ -77,6 +77,54 @@ async function exercise() {
   find('#filmLab .filmClose').click();
   await until(()=>!find('#filmLab'),'cancel rendering');
   check(find('#filmCompare').open,'comparison after cancel');
+  find('#filmCompare .filmClose').click();
+  await until(()=>!find('#filmCompare'),'close comparison');
+  find('#filmAuthor').click();
+  const form=find('#filmRecipe form');
+  form.elements.namedItem('name').value='底片 01';
+  form.elements.namedItem('strength').value='0';
+  form.requestSubmit();
+  await until(()=>!find('#filmRecipe'),'save favorite');
+  find('#filmTransfer').click();
+  check(find('#packSubmit').disabled,'no implicit export');
+  find('#packAll').click();
+  let captured;
+  editor.HTMLAnchorElement.prototype.click=function(){captured=fetch(this.href).then(r=>r.text());};
+  try {
+    find('#packSubmit').click();
+    await until(()=>captured,'export author recipes');
+  } finally {editor.HTMLAnchorElement.prototype.click=original;}
+  const pack=JSON.parse(await captured);
+  check(pack.recipes[0].name==='底片 01' && pack.recipes[0].strength===0,'recipe and strength');
+  check(!JSON.stringify(pack).includes('demo-photo.jpg'),'asset omitted');
+  const key='afterimage-recipes', storage=editor.localStorage, before=storage.getItem(key);
+  async function read(raw) {
+    const input=find('#packFile');
+    const files=new editor.DataTransfer();
+    files.items.add(new editor.File([raw],'samples.json',{type:'application/json'}));
+    input.files=files.files;
+    input.dispatchEvent(new editor.Event('change'));
+    await until(()=>!find('#packOpen').disabled,'reading pack');
+  }
+  await read(JSON.stringify(pack));
+  check(find('#packSubmit').disabled && find('.packOutcome').textContent.includes('跳过'),'same settings');
+  await read('not JSON');
+  check(storage.getItem(key)===before && find('#packSubmit').disabled,'bad input did not write');
+  pack.recipes[0].strength=55;
+  await read(JSON.stringify(pack));
+  check(find('.packOutcome').textContent.includes('另存为'),'non-destructive preview');
+  check(storage.getItem(key)===before,'confirmation required');
+  find('#packSubmit').click();
+  await until(()=>!find('#recipeTransfer'),'import confirmed');
+  check(JSON.parse(storage.getItem(key)).length===2,'two separate versions');
+  find('#filmWall .filmClose').click();
+  await until(()=>!find('#filmWall'),'close wall');
+  find('#packShortcut').click();
+  await read(JSON.stringify({...pack,recipes:[{...pack.recipes[0],name:'new'}]}));
+  storage.setItem(key,'[]');
+  find('#packSubmit').click();
+  check(storage.getItem(key)==='[]' && find('#recipeTransfer [role=status]').textContent.includes('其他页面'),'stale tab');
+
 }
 
 test('version wall → lab → both downloads → original selection', {skip:!process.env.CHROME_BIN},async()=>{

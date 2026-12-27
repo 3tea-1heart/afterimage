@@ -1,3 +1,4 @@
+import {recipeTransfer} from './recipe-transfer.js';
 import {mountParallel,authorForm} from './parallel.js';
 import {groupAt,stamp,scaleGroup,detach,copyEffects} from './film.js';
 import {discoverRecipes,discoverEffects,startCategory} from './discover.js';
@@ -48,7 +49,12 @@ const scopeId=()=>$('effectScope').value==='all'?'all':selected;
 const editable=l=>!!l&&!l.locked&&!l.hidden&&clipAlpha(l,time,state.duration)>0;
 let refreshSelection,refreshSequence,exportSpan,refreshMaskBar;let paletteReady=false;let picking=false,comparePosition=.5,viewZoom=0,panX=0,panY=0,panMode=false,cropMode=false,groupMode=true,savedState=null;let groupDrag=null;
 let selected=null,tab='presets',category='精选',playing=false,time=0,compare=false,dirty=true,importMode='base',exporting=false,exportCancel=false;let favorites=[];
-try{favorites=JSON.parse(localStorage.getItem('afterimage-recipes')||'[]');if(!Array.isArray(favorites))favorites=[]}catch{}
+let recipeStorageRaw;
+try{
+ const raw=localStorage.getItem('afterimage-recipes');
+ const items=JSON.parse(raw??'[]');
+ if(Array.isArray(items)){favorites=items;recipeStorageRaw=raw}
+}catch{}
 const cv=$('canvas'),ctx=cv.getContext('2d');
 function tell(s){$('status').textContent=s;$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(tell.timer);tell.timer=setTimeout(()=>$('toast').style.opacity=0,2800)}
 // 撤销快照不重复存图片 base64：同一份 src 用占位符代替，还原时再从表里取回。
@@ -125,7 +131,13 @@ async function renderLibrary(){const hostScroll=nextLibraryScroll??$('libraryCon
  $('search').placeholder=tab==='presets'?(category==='收藏'?'搜索收藏':'搜索配方或效果名'):tab==='effects'?'搜索全部效果':tab==='templates'?'搜索模板':'搜索元素';
  const result=$('searchResult');
  if(result)result.hidden=!searching;
- if(tab==='templates'){renderTemplates(host,q);return}if(tab==='presets'){const list=discoverRecipes(PRESETS,favorites,EFFECTS,category,q);if(result&&q)result.textContent=(category==='收藏'?'收藏':'全部配方')+' · '+list.length+' 项匹配　清除';host.innerHTML=list.length?'<div class="preset-grid"></div>':(q?'<div class="empty">没有匹配的配方，请换个关键词或分类。</div>':'<div class="empty">这里还没有配方。<br>调整效果后，点击「收藏配方」。</div>');const grid=host.firstElementChild;if(!list.length)return;const sig=thumbSignature()+'|'+$('effectScope').value+':'+selected;lastLibrarySignature=sig;const pending=[];for(const p of list){const b=document.createElement('button');b.className='preset-card'+(currentRecipe()===p.name?' selected':'');b.dataset.preset=p.name;b.innerHTML=`<canvas width="112" height="96"></canvas><strong>${esc(p.name)}</strong><small>${esc(p.en||'MY RECIPE')}</small>`;b.onclick=event=>applyPreset(p,event.shiftKey||recipeMode==='append');
+ if(tab==='templates'){renderTemplates(host,q);return}if(tab==='presets'){const list=discoverRecipes(PRESETS,favorites,EFFECTS,category,q);if(result&&q)result.textContent=(category==='收藏'?'收藏':'全部配方')+' · '+list.length+' 项匹配　清除';host.innerHTML=list.length?'<div class="preset-grid"></div>':(q?'<div class="empty">没有匹配的配方，请换个关键词或分类。</div>':'<div class="empty">这里还没有配方。<br>调整效果后，点击「收藏配方」。</div>');const grid=host.firstElementChild;
+ if(category==='收藏'){
+  const shortcut=document.createElement('button');
+  shortcut.id='packShortcut';shortcut.textContent='迁移作者配方 · 导入 / 导出';shortcut.onclick=transferRecipes;
+  host.prepend(shortcut);
+ }
+ if(!list.length)return;const sig=thumbSignature()+'|'+$('effectScope').value+':'+selected;lastLibrarySignature=sig;const pending=[];for(const p of list){const b=document.createElement('button');b.className='preset-card'+(currentRecipe()===p.name?' selected':'');b.dataset.preset=p.name;b.innerHTML=`<canvas width="112" height="96"></canvas><strong>${esc(p.name)}</strong><small>${esc(p.en||'MY RECIPE')}</small>`;b.onclick=event=>applyPreset(p,event.shiftKey||recipeMode==='append');
  const wrap=document.createElement('div'),plus=document.createElement('button');
  wrap.className='recipe-choice';plus.className='append-one';plus.textContent='＋';
  plus.title='叠加「'+p.name+'」 · 也可 Shift 点击配方';plus.setAttribute('aria-label',plus.title);
@@ -331,6 +343,23 @@ async function exportVideoLegacy(out,x,fps,total,quality=.86){if(!window.MediaRe
 async function exportGif(){const mode=$('gifDither')?.value||'fs',dither=mode==='off'?false:mode==='bayer'?true:'fs',{side,width,height,fps,total}=gifPlan(exportDoc,exportSpan),delay=exportSpan.length*100/total;const out=newCanvas(width,height),x=out.getContext('2d',{willReadFrequently:true}),frames=[];for(let i=0;i<total;i++){if(exportCancel)throw new Error('__cancelled');x.clearRect(0,0,out.width,out.height);if(exportDoc.transparent){x.fillStyle=exportDoc.background;x.fillRect(0,0,out.width,out.height)}const frame=await renderFrame(side,Math.min(exportSpan.end-1e-6,exportSpan.start+i/fps));x.drawImage(frameSource(frame),0,0);releaseFrame(frame);frames.push(quantizeFrame(x.getImageData(0,0,out.width,out.height).data,out.width,dither));$('exportProgress').value=Math.min(90,Math.round((i+1)/total*90));$('exportStatus').textContent=`正在渲染 GIF ${i+1}/${total} 帧`;if(i%4===0)await new Promise(r=>setTimeout(r))}$('exportStatus').textContent='正在编码 GIF…';await new Promise(r=>setTimeout(r,30));const bytes=encodeGif({width:out.width,height:out.height,frames,delay});if(exportCancel)throw new Error('__cancelled');const blob=new Blob([bytes],{type:'image/gif'});await download(blob,'余像-动图-'+Date.now()+'.gif');$('exportProgress').value=100;$('exportStatus').textContent=`已导出 GIF ${out.width}×${out.height} · ${total} 帧 · ${+fps.toFixed(2)} fps · ${(blob.size/1024/1024).toFixed(2)} MB`;tell('GIF 动图已导出')}
 $('importBase').onclick=()=>{importMode='base';$('imageFile').click()};$('addImage').onclick=()=>{importMode='layer';$('imageFile').click()};$('imageFile').onchange=e=>importImage(e.target.files[0]);$('openProject').onclick=()=>$('projectFile').click();$('projectFile').onchange=e=>loadProject(e.target.files[0]);$('saveProject').onclick=saveProject;$('undo').onclick=()=>undoAction();$('redo').onclick=()=>undoAction(true);$('compare').onclick=()=>{compare=!compare;$('compare').setAttribute('aria-pressed',compare);$('compareLine').hidden=$('compareControl').hidden=!compare;dirty=true};$('reset').onclick=()=>{const target=effectTarget();if(!target)return;checkpoint();state.effects=state.effects.filter(e=>e.target!==target);state.recipe=state.effects.length?'自定义配方':'原始画面';$('recipeIntensity').disabled=true;markPresetSelection();renderStack();change();scheduleLibraryRefresh()};$('newText').onclick=()=>addElement('text');$('addEffectHint').onclick=()=>{tab='effects';category='全部';updateTab()};$('play').onclick=()=>{playing=!playing;playStart=0};$('time').oninput=()=>{playing=false;playStart=0;time=Number($('time').value)/1000*state.duration;dirty=true};$('duration').onchange=()=>{checkpoint();const next=Number($('duration').value);for(const l of state.layers)if(l.timing){l.timing.start=Math.min(l.timing.start,next-.05);l.timing.end=Math.max(l.timing.start+.05,Math.min(l.timing.end,next))}state.duration=next;delete state.workArea;time=0;playStart=0;change()};$('bgColor').onchange=()=>{checkpoint();state.background=$('bgColor').value;change()};$('transparent').onchange=()=>{checkpoint();state.transparent=$('transparent').checked;change()};$('ratio').onchange=()=>{if($('ratio').value==='original')return;checkpoint();const ratio=Number($('ratio').value),ow=state.width,oh=state.height;if(ow/oh>ratio)state.width=Math.round(oh*ratio);else state.height=Math.round(ow/ratio);const dx=(state.width-ow)/2,dy=(state.height-oh)/2;state.layers.forEach(l=>{l.x+=dx;l.y+=dy});$('ratio').value='original';hydrate();tell('已居中裁切画幅；原图保留，可拖动调整构图')};
 function updateTab(){if(activeLibraryTab!==tab){libraryPositions[activeLibraryTab]=$('libraryContent').scrollTop;nextLibraryScroll=libraryPositions[tab]||0;activeLibraryTab=tab;}document.body.dataset.library=tab;ui?.sync();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));libraryCategories();renderLibrary()}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;category=startCategory(tab);nextLibraryScroll=0;$('search').value='';updateTab()});$('search').oninput=()=>{nextLibraryScroll=0;renderLibrary()};$('saveRecipe').onclick=()=>editRecipe();
+function persistRecipes(list) {
+ const key='afterimage-recipes';
+ if(localStorage.getItem(key)!==recipeStorageRaw)
+  throw Error('本机收藏已在其他页面改变，请保存工程并刷新后再试');
+ const text=JSON.stringify(list);
+ localStorage.setItem(key,text);
+ recipeStorageRaw=text;
+ favorites=list;
+ thumbCache.clear();
+}
+function transferRecipes(){
+ recipeTransfer({favorites,effects:EFFECTS,save:download,commit(list,count){
+  persistRecipes(list);
+  tab='presets';category='收藏';nextLibraryScroll=0;$('search').value='';
+  updateTab();tell('已导入 '+count+' 条作者配方');
+ }});
+}
 function editRecipe(old){
  const id=scopeId(),chain=structuredClone(inScope(state.effects,id));
  if(!old&&!chain.length){
@@ -339,7 +368,7 @@ function editRecipe(old){
  }
  for(const e of chain){delete e.film;delete e.id;delete e.open;e.target='all'}
  const recipe=old||{name:currentRecipe()||'我的配方',en:'MY RECIPE',cat:'收藏',chain,strength:100,usage:id==='all'?'整幅作品':currentLayer()?.type==='adjustment'?'调整图层':'当前图层'};
- const persist=list=>{localStorage.setItem('afterimage-recipes',JSON.stringify(list));favorites=list;thumbCache.clear();renderLibrary();tell('已更新「配方 → 收藏」')};
+ const persist=list=>{persistRecipes(list);renderLibrary();tell('已更新「配方 → 收藏」')};
  authorForm({...recipe,strength:recipe.strength??100,usage:recipe.usage||'当前图层'},v=>{
   if(favorites.some(f=>f!==old&&f.name===v.name))throw Error('已有同名配方');
   persist(old?favorites.map(f=>f===old?v:f):[v,...favorites]);
@@ -890,7 +919,7 @@ syncPin=mountParallel({
  effects:EFFECTS,project:()=>projectSession.active,tree:()=>activeHistory,pack:packState,unpack:unpackState,
  view:()=>({selected,target:scopeId(),time}),pause(){playing=false;endProof()},
  bound:key=>{try{return Object.values(JSON.parse(localStorage.getItem('afterimage-hotkeys')||'{}')).includes(key)}catch{return false}},
- commit(){updateHistory();renderHistoryTree();persistDraft()},tell,save:download,author:()=>editRecipe(),
+ commit(){updateHistory();renderHistoryTree();persistDraft()},tell,save:download,author:()=>editRecipe(),transfer:transferRecipes,
  async renderFrame(v,size){
   await document.fonts.ready;
   await Promise.all(v.doc.layers.filter(l=>l.type==='image').map(l=>imageLoad(l.src)));

@@ -7,6 +7,9 @@ on:
       - 'outputs/afterimage-studio/dist/parallel.css'
       - 'tools/verify-half-second.mjs'
       - 'tools/verify-wall-lab.mjs'
+      - 'tools/verify-recipes.mjs'
+      - 'outputs/afterimage-studio/dist/recipe-*.js'
+      - 'outputs/afterimage-studio/dist/app.js'
       - '.github/workflows/half-second.yml'
 
 permissions:
@@ -25,4 +28,4 @@ jobs:
           CHROME_BIN: google-chrome
         run: |
           npm test
-          node --test tools/verify-half-second.mjs tools/verify-wall-lab.mjs
+          node --test tools/verify-half-second.mjs tools/verify-wall-lab.mjs tools/verify-recipes.mjs

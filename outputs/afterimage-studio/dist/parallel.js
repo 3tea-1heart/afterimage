@@ -113,7 +113,7 @@ export function mountParallel(api){
  async function wall(){
   ensure();
   const d=dialog('filmWall',header('AFTERIMAGE　/　18','平行底片')+
-   '<div class="filmActions"><button class="filmPrimary" id="filmSave">＋ 保存当前版本</button><button id="pinCurrent">固定当前为 A</button><button id="usePin">A / B 对照</button><button id="filmAuthor">收藏为配方</button></div><p role="status"></p><div class="filmGrid"></div><div class="filmFoot"><span></span><button id="filmDiff">对照两版</button><button id="filmPairLab" title="按勾选顺序放入表图 A、里图 B">送入半秒</button><select id="filmSize" aria-label="导出长边"><option value="4096">作品尺寸</option><option value="1600">1600 px</option><option value="800">800 px</option></select><button id="filmExport" class="filmPrimary">导出所选</button></div>');
+   '<div class="filmActions"><button class="filmPrimary" id="filmSave">＋ 保存当前版本</button><button id="pinCurrent">固定当前为 A</button><button id="usePin">A / B 对照</button><button id="filmAuthor">收藏为配方</button><button id="filmTransfer">迁移配方</button></div><p role="status"></p><div class="filmGrid"></div><div class="filmFoot"><span></span><button id="filmDiff">对照两版</button><button id="filmPairLab" title="按勾选顺序放入表图 A、里图 B">送入半秒</button><select id="filmSize" aria-label="导出长边"><option value="4096">作品尺寸</option><option value="1600">1600 px</option><option value="800">800 px</option></select><button id="filmExport" class="filmPrimary">导出所选</button></div>');
   const grid=d.querySelector('.filmGrid'),chosen=new Map(),live=current();
   let generation=0,busy=false;
   const showSelection=()=>{
@@ -159,6 +159,7 @@ export function mountParallel(api){
   $('filmPairLab').onclick=()=>openLab(...chosen.values());
   $('filmDiff').onclick=()=>compare(...chosen.values());
   $('filmAuthor').onclick=()=>api.author();
+  $('filmTransfer').onclick=()=>api.transfer();
   $('filmExport').onclick=async()=>{
    if(busy)return;busy=true;
    const list=[...chosen.values()],size=Number($('filmSize').value),files=[],names=[];
@@ -210,7 +211,7 @@ export function authorForm(recipe,onSave,onDelete){
   '<form><label>名称<input name="name" maxlength="40" required></label><label>作者<input name="author" maxlength="40" placeholder="可选"></label><label>标签<input name="tags" maxlength="100" placeholder="胶片、夜景"></label><label>推荐照片<input name="suitable" maxlength="100" placeholder="例如，暖光逆光人像"></label><label>建议范围<select name="usage"><option>当前图层</option><option>整幅作品</option><option>调整图层</option></select></label><label>默认强度 %<input name="strength" type="number" min="0" max="200" required></label><p role="status">保存在本机「配方 → 收藏」。应用时以当前作用对象为准。</p><button class="filmPrimary">保存配方</button></form>');
  const form=d.querySelector('form');
  for(const field of form.elements)if(field.name)field.value=recipe[field.name]??'';
- if(onDelete)form.append(button('删除配方',e=>{e.preventDefault();if(confirm('从本机移除此配方？')){onDelete();d.close()}}));
+ if(onDelete)form.append(button('删除配方',e=>{e.preventDefault();if(confirm('从本机移除此配方？')){try{onDelete();d.close()}catch(err){notify(d,err.message)}}}));
  form.onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(form));values.name=values.name.trim();values.strength=Number(values.strength);
   try{if(!values.name)throw Error('请输入名称');onSave({...recipe,...values});d.close()}catch(err){notify(d,err.message)}};
  d.showModal();form.elements.namedItem('name').select();

@@ -79,3 +79,19 @@
   #filmWall .filmFoot :is(button,select){min-width:0;width:100%}
  }
 }
+
+@layer parallel {
+ #recipeTransfer[open]{width:min(510px,95vw)!important}
+ #recipeTransfer input[hidden]{display:none!important}
+ #recipeTransfer .packSelect{display:flex;gap:12px;align-items:center;margin:14px 0 6px}
+ #recipeTransfer input[type=checkbox]{width:19px!important;height:19px!important;flex:none;cursor:pointer}
+ #packList{max-height:min(38dvh,410px);overflow:auto;overscroll-behavior:contain}
+ #packList label{display:flex;flex-wrap:nowrap;min-height:48px;cursor:pointer;padding:8px;border-block-start:1px solid var(--edge)}
+ #packList label:has(:checked){background:var(--tint)}
+ #packList span{min-width:0;overflow-wrap:anywhere}
+ #packList small{display:block}
+ #recipeTransfer .packOutcome{color:var(--ui-focus)!important}
+ #packSubmit{width:100%;min-height:42px}
+ #recipeTransfer :disabled{opacity:.55!important}
+ #packShortcut{display:block!important;width:100%;margin-bottom:10px;min-height:39px}
+}
